@@ -45,8 +45,8 @@
       events: ["47. Konferencja i Warsztaty „Geometria Analityczna i Algebraiczna” (2027)"]
     },
     {
-      city: "Triest, Włochy", lat: 45.6495, lng: 13.7768, past: false,
-      events: ["Trieste Algebraic Geometry Summer School (2027)"]
+      city: "Turyn, Włochy", lat: 45.0703, lng: 7.6869, past: false,
+      events: ["TAGSS VI - Commutative Algebra and Algebraic Geometry (2027)"]
     }
   ];
 

@@ -7,6 +7,29 @@
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
+  // Menu na telefonie: przycisk „Menu” otwiera i zamyka listę podstron
+  var nav = document.querySelector(".nav");
+  var toggle = document.querySelector(".nav__toggle");
+  if (nav && toggle) {
+    var setOpen = function (open) {
+      nav.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    toggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setOpen(!nav.classList.contains("is-open"));
+    });
+    document.addEventListener("click", function (e) {
+      if (!nav.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+
   var svg = document.getElementById("curve");
   if (!svg) return;
   var NS = "http://www.w3.org/2000/svg";

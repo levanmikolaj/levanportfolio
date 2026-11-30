@@ -1,0 +1,1002 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sprytne dzielenie u Ahmesa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: wyprawa do starożytnego Egiptu – jeden ekran, u góry etapy i piramida postępu, w środku etap, przewodnik Ahmes w rogu. Jasny, „papirusowy” wygląd. */
+:root{
+  --sky:#f8eed6; --sky2:#efdcb4; --card:#fffdf7; --ink:#2a2140; --muted:#6a5d78; --line:#e6d2ad;
+  --blue:#1f5aa6; --blue-d:#143d78; --blue-s:#e1eafa; --sun:#f2b632; --sun-s:#fff1c9; --leaf:#2a9a64; --leaf-s:#d9f2e4;
+  --berry:#d02f5a; --berry-s:#ffe0e8; --grape:#6d43c9; --grape-s:#ece4ff; --orange:#f07c1f; --orange-s:#ffe6cf; --teal:#178f9a; --sea:#c0582b; --sea-s:#fbe3d6;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif; --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+html{font-size:clamp(14px,.3vw + .95vh + 3px,21px);height:100%;overflow:hidden}
+body{margin:0;height:100%;background:var(--sky);color:var(--ink);font-family:var(--body);
+  background-image:radial-gradient(circle at 10% 15%,#fff8e8 0 7%,transparent 7.5%),radial-gradient(circle at 88% 8%,#fff8e8 0 5%,transparent 5.5%),radial-gradient(circle at 75% 95%,var(--sky2) 0 13%,transparent 13.5%)}
+.tower{position:fixed;left:1vw;bottom:-2vh;height:46vh;width:auto;opacity:.13;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;height:100%;box-sizing:border-box;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:8px;
+  padding-block:10px 12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.08;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+.top,.tabs,.bottom{flex:none}
+.station{min-height:min(60vh,520px)}
+.m{white-space:nowrap}
+.z{color:var(--orange)}
+
+/* nagłówek */
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-size:1.45rem;font-weight:700;color:var(--blue-d)}
+.brand small{color:var(--muted);font-size:.82rem}
+.tright{display:flex;gap:8px;align-items:center}
+.tbtn{min-height:44px;padding:5px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:8px}
+.tbtn.hutch{background:var(--sun);border-color:#d99a0f;padding-left:6px}
+.tbtn.hutch svg{width:34px;height:34px}
+.tbtn.hutch b{font-family:var(--display);font-size:1.15rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;position:relative;scrollbar-width:none;padding-bottom:2px}
+.tab{flex:none;display:flex;align-items:center;gap:7px;min-height:40px;padding:3px 12px 3px 4px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:.84rem}
+.tab b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue-s);color:var(--blue-d);font-family:var(--display)}
+.tab.done b{background:var(--leaf);color:#fff}
+.tab[aria-current="step"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab[aria-current="step"] b{background:#fff;color:var(--blue-d)}
+
+/* etap */
+.station{flex:1 1 auto;min-height:0;overflow:auto;background:var(--card);border:3px solid var(--line);border-radius:26px;padding:clamp(12px,1.5vw,22px);display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 0 var(--line)}
+.shead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.shead > div{min-width:0;flex:1 1 360px}
+.eyebrow{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.shead h2{font-size:clamp(1.45rem,1.5vw + 1.5vh,2.3rem);color:var(--blue-d)}
+.lead{margin:3px 0 0;color:var(--muted);font-size:.98rem;max-width:70ch}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:50px;padding:8px 18px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:1rem;box-shadow:0 4px 0 var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.pri{background:var(--blue);border-color:var(--blue-d);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+.btn.gold{background:var(--sun);border-color:#d99a0f;box-shadow:0 4px 0 #d99a0f}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
+.chip{min-height:44px;min-width:52px;padding:4px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.on{border-color:var(--blue);background:var(--blue-s);color:var(--blue-d)}
+.chip.done{border-color:var(--leaf);background:var(--leaf-s);color:var(--leaf)}
+.label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.fb{min-height:1.4em;font-weight:800;font-size:1.02rem}.fb.ok{color:var(--leaf)}.fb.no{color:var(--berry)}.fb.info{color:var(--muted)}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;flex:1 1 auto;min-height:0}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.panel{background:var(--sky);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.big{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.story{font-size:clamp(1.05rem,.75vw + 1vh,1.5rem);font-weight:700;line-height:1.35}
+.eqline{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,1.3vw + 1.8vh,2.6rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.pop{animation:popin .45s cubic-bezier(.2,1.6,.4,1) both}@keyframes popin{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+
+/* start */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(12px,3vw,40px);align-items:center;flex:1}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.hero h2{font-size:clamp(2.4rem,3vw + 3vh,4.8rem);color:var(--blue-d)}
+.hero .kick{font-family:var(--display);font-weight:700;color:var(--berry);font-size:1.25rem}
+.goals{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:1.06rem;font-weight:700}
+.goals li::marker{color:var(--leaf)}
+.author{border-top:2px dashed var(--line);padding-top:10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.author b{font-family:var(--display);font-size:1.4rem}
+.heroart{display:flex;align-items:flex-end;gap:0}
+.heroart .leo{height:clamp(180px,38vh,360px);width:auto}
+.heroart .rab{height:clamp(80px,16vh,150px);width:auto;margin-left:-20px}
+
+/* historia */
+.tl{display:flex;flex-direction:column;gap:8px}
+.tcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--sky);border-radius:16px;padding:8px 12px;border:2px solid transparent;text-align:left}
+.tcard .yr{font-family:var(--display);font-weight:700;color:var(--blue-d);background:var(--blue-s);border-radius:12px;padding:6px 10px;min-width:5.6em;text-align:center;font-size:1rem}
+.tcard p{font-weight:700;font-size:.98rem;line-height:1.3}
+.fact{background:var(--sun-s);border:2px dashed #d99a0f;border-radius:16px;padding:8px 12px;font-weight:800}
+.roman{font-family:Georgia,"Times New Roman",serif;letter-spacing:.06em}
+
+/* kropki */
+.drow{display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;row-gap:10px}
+.dcard{width:clamp(48px,5.4vw,84px);aspect-ratio:3/4;border-radius:12px;border:3px solid var(--ink);background:#fff;display:grid;grid-template-columns:repeat(2,1fr);place-items:center;padding:calc(clamp(48px,5.4vw,84px)*.1);box-sizing:border-box;box-shadow:0 4px 0 var(--line);transition:background .25s}
+.dcard i{display:block;width:62%;aspect-ratio:1;border-radius:50%;background:var(--ink)}
+.dgap{width:clamp(16px,1.5vw,26px);border:0;background:none;padding:0;position:relative}
+.dgap::before{content:"";position:absolute;left:50%;top:6%;bottom:6%;border-left:3px dotted var(--line)}
+.dgap.cut::before{border-left:4px dashed var(--berry)}
+.dgap.cut::after{content:"✂";position:absolute;left:50%;top:-14px;transform:translateX(-50%);color:var(--berry);font-size:1.1rem;font-weight:800}
+.calc{display:flex;flex-direction:column;gap:4px}
+.calc .eqline{font-size:clamp(1.2rem,1vw + 1.4vh,2rem)}
+
+/* tabela pozycyjna */
+.pv{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff}
+.pv .h{font-size:.68rem;font-weight:800;text-align:center;padding:4px 2px;background:var(--sun-s);border-right:2px solid var(--line);line-height:1.1;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.pv .h:last-child{border-right:0}
+.pvrow{grid-column:1/-1;position:relative;height:clamp(64px,11vh,110px);background:repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 2px),var(--line) calc(100%/7 - 2px) calc(100%/7))}
+.pvd{position:absolute;top:0;bottom:0;width:calc(100%/7);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:clamp(2rem,2.6vw + 2.4vh,4.2rem);transition:left .9s cubic-bezier(.3,1.25,.5,1)}
+.pvd.zero{color:var(--orange);animation:popin .5s cubic-bezier(.2,1.6,.4,1) both}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{min-height:66px;border-radius:18px;border:3px solid var(--line);background:var(--card);font-family:var(--display);font-weight:700;font-size:clamp(1.2rem,1vw + 1.3vh,1.9rem);box-shadow:0 5px 0 var(--line);white-space:nowrap}
+.opt.ok{border-color:var(--leaf);background:var(--leaf-s);color:var(--leaf);box-shadow:0 5px 0 var(--leaf)}
+.opt.no{border-color:var(--berry);background:var(--berry-s);color:var(--berry);box-shadow:0 5px 0 var(--berry)}
+
+/* odkładanie zer */
+.ztiles{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.dt{min-width:1.15em;height:1.5em;display:grid;place-items:center;border-radius:14px;border:3px solid var(--ink);background:#fff;font-family:var(--display);font-weight:700;font-size:clamp(2rem,2.2vw + 2.4vh,3.8rem);padding:0 .08em;box-shadow:0 5px 0 var(--line)}
+.dt.zb{background:var(--orange-s);color:var(--orange);border-color:var(--orange)}
+.dt.gone{visibility:hidden}
+.ztiles .op{font-family:var(--display);font-weight:700;font-size:clamp(2rem,2vw + 2vh,3.4rem);margin:0 .2em}
+.zsp{width:.4em}
+.basket{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:72px;border:3px dashed var(--orange);border-radius:18px;background:var(--orange-s);padding:6px 12px}
+.basket .dt{font-size:clamp(1.4rem,1.4vw + 1.6vh,2.4rem)}
+
+/* pary */
+.ftiles{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;min-height:clamp(90px,14vh,140px)}
+.ftile{min-width:1.6em;height:1.45em;border-radius:20px;border:4px solid var(--ink);background:#fff;font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,2.6vw + 3vh,4.6rem);padding:0 .2em;box-shadow:0 6px 0 var(--line);transition:transform .2s}
+.ftile.sel{background:var(--sun);transform:translateY(-8px);box-shadow:0 12px 0 #d99a0f}
+.ftile.smart{background:var(--leaf-s);border-color:var(--leaf);color:var(--leaf)}
+.ftiles .dot{font-family:var(--display);font-weight:700;font-size:clamp(2rem,2vw + 2vh,3.4rem)}
+.rada{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.flip{min-height:58px;border-radius:14px;border:2px solid var(--line);background:#fff;font-family:var(--display);font-weight:700;font-size:clamp(1rem,.8vw + 1vh,1.4rem);box-shadow:0 4px 0 var(--line);white-space:nowrap}
+.flip.on{background:var(--sun-s);border-color:#d99a0f}
+
+/* siatki */
+.gridbox{width:100%;touch-action:none;user-select:none;display:flex;justify-content:center;cursor:pointer}
+.gridbox svg{width:100%;height:auto;max-height:30vh}
+#o-grid svg{max-height:26vh}
+#q-ans .answer{font-size:clamp(1.25rem,.9vw + 1.5vh,2.1rem);line-height:1.7}
+
+/* schody */
+.stairs{display:flex;align-items:flex-end;gap:6px;height:clamp(150px,30vh,300px)}
+.step{flex:1;border:3px solid var(--ink);border-radius:14px 14px 0 0;background:#fff;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding-top:6px;font-family:var(--display);font-weight:700;font-size:1.2rem;position:relative;cursor:pointer;box-sizing:border-box}
+.step small{font-family:var(--body);font-size:.66rem;font-weight:800;color:var(--muted);text-align:center;line-height:1.1;padding:0 3px}
+.step.done{background:var(--leaf-s);border-color:var(--leaf)}
+.step.cur{background:var(--sun)}
+.step .who{position:absolute;bottom:100%;width:min(100%,70px);height:auto}
+.dots3{display:flex;gap:8px}.dots3 i{width:22px;height:22px;border-radius:50%;background:var(--line)}.dots3 i.on{background:var(--leaf)}
+
+/* zadania */
+.tgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;flex:1 1 auto;min-height:0}
+@media (max-width:900px){.tgrid{grid-template-columns:1fr}}
+.tleft{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tnav{display:flex;gap:6px;flex-wrap:wrap}
+.tnav button{min-height:40px;min-width:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-family:var(--display);font-weight:700;font-size:1rem}
+.tnav button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tnav button.done{background:var(--leaf-s);border-color:var(--leaf);color:var(--leaf)}
+.vis{background:var(--sky);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;min-height:110px;overflow:hidden}
+.vis svg{max-width:100%;height:auto}
+.ans{display:flex;flex-direction:column;gap:8px;min-width:0}
+.answer{font-size:clamp(1rem,.6vw + 1.05vh,1.4rem);font-weight:700;line-height:2.05}
+.answer .ln{white-space:nowrap}
+.blank{display:inline-block;min-width:2.8em;height:1.7em;line-height:1;vertical-align:middle;border:3px dashed var(--muted);border-radius:12px;background:var(--card);font-family:var(--display);font-weight:700;font-size:1.05em;color:var(--sea);padding:0 .3em;margin:0 .1em;white-space:nowrap}
+.blank.act{border-style:solid;border-color:var(--sea);background:var(--sea-s)}
+.blank.ok{border-style:solid;border-color:var(--leaf);background:var(--leaf-s);color:var(--leaf)}
+.blank.no{border-color:var(--berry);background:var(--berry-s);color:var(--berry)}
+.pad{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:540px;--k:clamp(42px,6vh,58px)}
+.key{height:var(--k);border-radius:14px;border:2px solid var(--line);background:var(--card);font-family:var(--display);font-weight:700;font-size:calc(var(--k)*.48);box-shadow:0 4px 0 var(--line);user-select:none}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.key.del{color:var(--berry);grid-column:span 2}
+.key.go{grid-column:span 2;background:var(--leaf);border-color:var(--leaf);color:#fff;font-family:var(--body);font-size:1rem;font-weight:800;box-shadow:0 4px 0 #1b6d45}
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%}
+.vgrid button{min-height:40px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:.78rem;line-height:1.1;padding:2px}
+.vgrid button.on{background:var(--leaf-s);border-color:var(--leaf);color:var(--leaf)}
+.price{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.item{background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:110px}
+.item b{font-family:var(--display);font-size:1.1rem}
+.tag{background:var(--sun);border-radius:8px;padding:1px 10px;font-family:var(--display);font-weight:700}
+
+/* paski */
+.bars{display:flex;flex-direction:column;gap:8px;width:100%}
+.bar{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:10px;align-items:center}
+.bar .who{font-weight:800;font-size:.9rem}
+.track{position:relative;height:clamp(28px,4.2vh,42px)}
+.seg{position:absolute;top:0;bottom:0;border:2px solid var(--ink);border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:.9rem;overflow:hidden;transition:width .6s cubic-bezier(.3,1.3,.5,1)}
+.seg.big{background:var(--sun)}.seg.small{background:var(--teal);color:#fff}.seg.extra{background:var(--orange);color:#fff}
+
+/* turniej */
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;flex:1 1 auto;min-height:0}
+@media (max-width:860px){.arena{grid-template-columns:1fr}}
+.boss{background:linear-gradient(180deg,#3b2366,#6d3fa8);border-radius:22px;padding:14px;color:#fff;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:space-between;position:relative;overflow:hidden;min-height:250px}
+.boss .nm{font-family:var(--display);font-size:1.35rem;font-weight:700;align-self:stretch;display:flex;justify-content:space-between;gap:10px}
+.hpbar{align-self:stretch;height:20px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden;border:2px solid rgba(255,255,255,.5)}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5e7e,#f2b632);transition:width .5s}
+.boss svg{height:clamp(130px,25vh,250px);width:auto}
+.boss.hit svg{animation:hit .4s}@keyframes hit{20%{transform:translateX(-12px) rotate(-6deg);filter:brightness(1.8)}60%{transform:translateX(10px) rotate(4deg)}}
+.dmg{position:absolute;font-family:var(--display);font-weight:700;font-size:2.4rem;color:var(--sun);text-shadow:0 3px 0 #3b2366;animation:dmg .9s ease-out forwards;pointer-events:none}
+@keyframes dmg{from{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1;transform:translateY(-10px) scale(1.2)}to{transform:translateY(-70px);opacity:0}}
+.hearts{font-size:1.6rem;color:var(--berry);letter-spacing:3px}
+.timer{height:8px;border-radius:999px;background:var(--line);overflow:hidden}.timer i{display:block;height:100%;background:var(--sea)}
+
+/* podsumowanie */
+.meth{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mcard{background:var(--sky);border-radius:16px;padding:8px 12px;border:2px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:2px}
+.mcard b{font-family:var(--display);font-size:1.1rem;color:var(--blue-d)}
+.mcard span{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goldq{font-family:var(--display);font-weight:600;font-size:clamp(1.3rem,1.2vw + 1.6vh,2.3rem);color:var(--blue-d);background:var(--sun-s);border-radius:18px;padding:10px 16px;border:3px solid var(--sun);line-height:1.2}
+
+/* dół */
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bottom .btn{min-height:44px;padding:4px 16px}
+.count{color:var(--muted);font-weight:800}
+
+/* przewodnik */
+.guide{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:flex-end;gap:6px;pointer-events:none;animation:gin .55s cubic-bezier(.2,1.5,.4,1) both}
+.guide.big{left:0;right:0;justify-content:center}
+.guide.leave{animation:gout .35s ease forwards}
+@keyframes gin{from{transform:translateY(110%)}to{transform:none}}@keyframes gout{to{transform:translateY(120%);opacity:0}}
+.guide svg{width:clamp(90px,15vh,150px);height:auto}
+.guide.big svg{width:clamp(140px,28vh,260px)}
+.bubble{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:10px 16px;max-width:min(440px,60vw);margin-bottom:clamp(50px,9vh,110px);box-shadow:5px 5px 0 var(--line)}
+.guide.big .bubble{margin-bottom:clamp(90px,18vh,200px)}
+.bubble b{display:block;font-family:var(--display);font-size:clamp(1.15rem,.8vw + 1.4vh,1.8rem);line-height:1.15}
+.bubble span{display:block;color:var(--muted);font-weight:700;margin-top:3px}
+.bubble span:empty{display:none}
+.hopper{position:fixed;bottom:max(6px,env(safe-area-inset-bottom,0px));left:-140px;z-index:31;pointer-events:none;animation:hopx 2.6s linear forwards}
+.hopper svg{width:clamp(70px,11vh,120px);height:auto;animation:hopy .43s cubic-bezier(.3,0,.7,1) infinite alternate;transform-origin:50% 100%}
+@keyframes hopx{to{left:calc(100vw + 40px)}}
+@keyframes hopy{from{transform:translateY(0) scaleY(.88)}to{transform:translateY(-12vh) scaleY(1.04)}}
+
+/* nakładki */
+.overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;background:var(--blue);color:#fff;cursor:pointer;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
+.overlay.bunny{background:var(--leaf)}
+.overlay .rays{position:absolute;left:50%;top:50%;width:250vmax;height:250vmax;margin:-125vmax 0 0 -125vmax;background:repeating-conic-gradient(rgba(255,255,255,.09) 0 9deg,transparent 9deg 18deg);animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+.ibox{position:relative;display:flex;flex-direction:column;align-items:center;gap:2vh;text-align:center;width:min(1000px,100%);cursor:default}
+.ikick{font-family:var(--display);font-weight:700;font-size:clamp(1.4rem,4.5vh,3rem);letter-spacing:.1em;text-transform:uppercase;animation:fade .4s both}
+.inum{font-family:var(--display);font-weight:700;font-size:clamp(6rem,30vh,20rem);line-height:.85;color:var(--sun);text-shadow:0 .05em 0 rgba(0,0,0,.2);animation:boom .75s cubic-bezier(.2,1.7,.4,1) .1s both;transition:font-size .5s;white-space:nowrap}
+.ititle{font-family:var(--display);font-weight:600;font-size:clamp(1.6rem,5.5vh,3.6rem);animation:fade .4s .45s both}
+.ibadge{background:rgba(255,255,255,.14);border:2px solid #fff;border-radius:999px;padding:4px 18px;font-weight:800;font-size:clamp(.95rem,2.2vh,1.3rem);animation:fade .4s .6s both}
+.itext,.igo{display:none}
+.overlay.read .inum{font-size:clamp(3rem,11vh,7rem)}.overlay.read .ititle{font-size:clamp(1.3rem,3.6vh,2.4rem)}
+.overlay.read .itext{display:block;background:#fff;color:var(--ink);border-radius:26px;padding:3vh clamp(16px,4vw,52px);font-size:clamp(1.25rem,1.3vw + 2.3vh,2.6rem);font-weight:700;line-height:1.35;max-width:34ch;box-shadow:0 12px 0 rgba(0,0,0,.18);animation:cardin .55s cubic-bezier(.2,1.5,.4,1) both}
+.itext .w{display:inline-block;animation:fade .35s both}
+.overlay.read .igo,.igo.show{display:inline-flex;background:var(--sun);color:var(--ink);border:0;font-weight:800;font-size:clamp(1.15rem,3vh,1.7rem);min-height:clamp(56px,8.5vh,80px);padding:8px 40px;border-radius:20px;box-shadow:0 8px 0 rgba(0,0,0,.2);animation:fade .4s both,pulse 1.5s 1.4s ease-in-out infinite;align-items:center}
+.itap{position:absolute;bottom:max(14px,env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:.9rem;opacity:.75}
+.overlay.read .itap{display:none}
+.overlay.out{animation:zout .45s ease forwards;pointer-events:none}
+@keyframes zout{to{opacity:0;transform:scale(1.12)}}
+@keyframes boom{from{transform:scale(0) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes cardin{from{opacity:0;transform:scale(.6) translateY(40px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.bnrow{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:900px}
+.bnrow svg{width:clamp(36px,6vh,64px);height:auto;animation:popin .5s cubic-bezier(.2,1.6,.4,1) both}
+.bnrow .new{filter:drop-shadow(0 0 8px #fff)}
+.station.enter > *{animation:fade .45s both}.station.enter > *:nth-child(2){animation-delay:.07s}.station.enter > *:nth-child(n+3){animation-delay:.14s}
+
+/* Królikarnia */
+#hutch{position:fixed;inset:0;z-index:35;background:rgba(42,33,64,.55);display:grid;place-items:center;padding:16px}
+.hcard{width:min(900px,100%);max-height:100%;overflow:auto;background:var(--sun-s);border:4px solid var(--ink);border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.seq{display:flex;gap:6px;flex-wrap:wrap}
+.seq span{min-width:44px;height:44px;border-radius:12px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.2rem;padding:0 6px}
+.seq span.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.hgrid{display:flex;flex-wrap:wrap;gap:2px}
+.hgrid svg{width:34px;height:auto}
+@media (max-width:700px),(max-height:520px){html{overflow:auto}html,body{height:auto}.app{height:auto}.station{overflow:visible}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- dodatki: sprytne dzielenie ---- */
+.hiero{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-end;justify-content:center;min-height:clamp(56px,9vh,110px);background:#f3e2b8;border:3px solid #b8893a;border-radius:14px;padding:10px 14px;box-shadow:inset 0 0 0 4px #f8edd0}
+.hiero svg{height:clamp(38px,6.5vh,80px);width:auto;animation:popin .5s cubic-bezier(.2,1.6,.4,1) both}
+.hgrp{display:flex;gap:3px;align-items:flex-end}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-weight:800;font-size:.85rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend svg{height:30px;width:auto}
+.xt{position:relative}
+.xt.crossed{opacity:.45}
+.xt.crossed::after{content:"";position:absolute;left:-8%;right:-8%;top:50%;height:6px;background:var(--berry);border-radius:3px;transform:rotate(-28deg)}
+.calcx{font-family:"Courier New",monospace;font-weight:700;background:#c9d8b8;border:4px solid #4b5a3a;border-radius:12px;padding:6px 14px;font-size:clamp(1.2rem,1vw + 1.4vh,2rem);color:#1e2a12;text-align:right;min-width:12ch;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.pvd.fall{animation:fall .8s ease-in .55s forwards}
+@keyframes fall{to{transform:translateY(90%) rotate(20deg);opacity:0}}
+.plates{display:flex;flex-wrap:wrap;gap:clamp(6px,1vw,14px);justify-content:center}
+.plate{--pw:clamp(84px,8vw,124px);width:var(--pw);height:var(--pw);flex:none;border-radius:50%;background:radial-gradient(circle,#fff 0 58%,#efe4cc 59% 70%,#dccaa4 71%);display:flex;flex-wrap:wrap;gap:3px;align-content:center;justify-content:center;padding:calc(var(--pw)*.2);box-sizing:border-box;position:relative}
+.plate .n{position:absolute;bottom:-6px;right:-4px;background:var(--blue);color:#fff;font-family:var(--display);font-weight:700;border-radius:999px;min-width:30px;height:30px;display:grid;place-items:center;font-size:.95rem;padding:0 4px}
+.ck{display:block;width:clamp(15px,1.4vw,22px);height:clamp(15px,1.4vw,22px);border-radius:50%;background:radial-gradient(circle at 32% 34%,#4a2a0c 0 11%,transparent 12%),radial-gradient(circle at 66% 44%,#4a2a0c 0 10%,transparent 11%),radial-gradient(circle at 44% 70%,#4a2a0c 0 10%,transparent 11%),radial-gradient(circle at 35% 30%,#f3cd85,#c98a3c 72%);border:2px solid #6b4110;animation:popin .3s both}
+.pk{display:grid;place-items:center;width:clamp(18px,1.6vw,26px);height:clamp(14px,1.2vw,20px);border-radius:4px;background:var(--sun);border:2px solid #8a5a10;font-size:.62rem;font-weight:800;animation:popin .3s both}
+.pile{display:flex;flex-wrap:wrap;gap:3px;min-height:30px;padding:8px;background:var(--sun-s);border-radius:14px;max-width:100%}
+.btbox{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.tray{min-width:clamp(90px,10vw,150px);min-height:clamp(64px,10.5vh,124px);border:3px solid var(--ink);border-radius:16px;background:#fff;padding:8px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;position:relative}
+.tray .n{position:absolute;bottom:-12px;right:-8px;background:var(--blue);color:#fff;font-family:var(--display);font-weight:700;border-radius:999px;min-width:34px;height:30px;display:grid;place-items:center}
+.rod{width:clamp(10px,.9vw,14px);height:clamp(50px,8vh,96px);background:repeating-linear-gradient(180deg,var(--leaf) 0 9%,#1b6d45 9% 10%);border:2px solid #124a2f;border-radius:3px;animation:popin .35s both}
+.unit{width:clamp(10px,.9vw,14px);height:clamp(10px,.9vw,14px);background:var(--orange);border:2px solid #8a420b;border-radius:3px;animation:popin .35s both}
+.srcpile{display:flex;gap:4px;align-items:flex-end;flex-wrap:wrap;min-height:clamp(56px,9vh,104px);padding:8px 12px;background:var(--sun-s);border-radius:14px;border:2px dashed #c99a2e}
+.chunkbar{display:flex;width:100%;box-sizing:border-box;flex:none;height:clamp(34px,5vh,50px);border:3px solid var(--ink);border-radius:12px;overflow:hidden;font-family:var(--display);font-weight:700}
+.chunkbar div{display:grid;place-items:center;transition:flex-grow .5s;white-space:nowrap;overflow:hidden}
+.dtab{display:grid;grid-template-columns:auto;gap:6px 0;justify-content:center;font-family:var(--display);font-weight:700;font-size:clamp(1.3rem,1.2vw + 1.6vh,2.4rem)}
+.dtab button{min-width:4.2em;border:3px solid var(--line);background:#fff;font:inherit;padding:0 .4em;display:flex;justify-content:space-between;gap:.6em;border-radius:12px;box-shadow:0 4px 0 var(--line);animation:popin .4s both}
+.dtab button.on{background:var(--sun);border-color:#b8893a}
+.dtab button i{font-style:normal;color:var(--muted)}
+.dtab button.on i{color:var(--ink)}
+.pyr svg{width:100%;height:auto;max-height:46vh}
+.pyr .drop{animation:drop .9s cubic-bezier(.3,1.4,.5,1) .3s both}
+@keyframes drop{from{transform:translateY(-60vh)}to{transform:none}}
+.seg.ghost{background:repeating-linear-gradient(-45deg,rgba(23,143,154,.22) 0 6px,transparent 6px 12px);border-style:dashed;border-color:var(--teal)}
+.overlay.bunny{background:#a87a2c}
+.overlay{background:var(--blue)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="h1" viewBox="0 0 14 60"><rect x="3" y="4" width="8" height="52" rx="3" fill="#1f5aa6" stroke="#2a2140" stroke-width="2"/></symbol>
+  <symbol id="h10" viewBox="0 0 40 60"><path d="M6 56 V26 Q20 -2 34 26 V56" fill="none" stroke="#2a2140" stroke-width="11" stroke-linecap="round"/><path d="M6 56 V26 Q20 -2 34 26 V56" fill="none" stroke="#c0582b" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="h100" viewBox="0 0 50 60"><path d="M25 56 C8 56 4 40 12 30 C20 20 36 24 34 36 C32 46 18 44 19 36 C20 30 28 31 27 36" fill="none" stroke="#2a2140" stroke-width="8" stroke-linecap="round"/><path d="M25 56 C8 56 4 40 12 30 C20 20 36 24 34 36 C32 46 18 44 19 36 C20 30 28 31 27 36 M25 56 C40 56 46 40 44 20 L44 4" fill="none" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/><path d="M25 56 C40 56 46 40 44 20 L44 4" fill="none" stroke="#2a2140" stroke-width="8" stroke-linecap="round" opacity=".0"/></symbol>
+  <symbol id="h1000" viewBox="0 0 44 60"><path d="M22 58 V24" stroke="#2a2140" stroke-width="7" stroke-linecap="round"/><path d="M22 58 V24" stroke="#2a9a64" stroke-width="3.5" stroke-linecap="round"/><path d="M22 4 C30 10 32 20 22 26 C12 20 14 10 22 4Z M10 10 C18 12 22 20 20 26 C12 24 8 18 10 10Z M34 10 C26 12 22 20 24 26 C32 24 36 18 34 10Z" fill="#e2366b" stroke="#2a2140" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 40 C30 34 38 36 40 42 C32 46 26 44 22 40Z" fill="#2a9a64" stroke="#2a2140" stroke-width="2"/></symbol>
+  <symbol id="cat" viewBox="0 0 100 112">
+    <g stroke="#2a2140" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M70 100 C96 98 98 70 84 64" fill="none" stroke-width="7"/><path d="M70 100 C96 98 98 70 84 64" fill="none" stroke="#3b3550" stroke-width="3"/>
+      <path d="M26 108 C20 80 30 62 50 62 C70 62 80 80 74 108Z" fill="#3b3550"/>
+      <path d="M28 18 L36 40 L22 42Z M72 18 L64 40 L78 42Z" fill="#3b3550"/>
+      <circle cx="50" cy="48" r="24" fill="#3b3550"/>
+      <path d="M32 72 Q50 82 68 72" fill="none" stroke="#e0a526" stroke-width="6"/>
+    </g>
+    <path d="M30 22 L35 36 L26 37Z M70 22 L65 36 L74 37Z" fill="#ffb3c4"/>
+    <ellipse cx="41" cy="46" rx="5.5" ry="6.5" fill="#9be15d"/><ellipse cx="59" cy="46" rx="5.5" ry="6.5" fill="#9be15d"/>
+    <ellipse cx="41" cy="46" rx="2" ry="5" fill="#2a2140"/><ellipse cx="59" cy="46" rx="2" ry="5" fill="#2a2140"/>
+    <path d="M46 56 L54 56 L50 60Z" fill="#ffb3c4"/>
+    <path d="M50 60 Q50 64 46 64 M50 60 Q50 64 54 64" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    <path d="M28 56 L14 54 M28 60 L14 62 M72 56 L86 54 M72 60 L86 62" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="50" cy="80" r="5" fill="#e0a526" stroke="#2a2140" stroke-width="2"/>
+  </symbol>
+</svg>
+<svg class="tower" viewBox="0 0 300 200" aria-hidden="true"><path d="M10 200 L130 40 L250 200Z M170 200 L240 110 L300 200Z" fill="#94631f"/></svg>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>Sprytne dzielenie u skryby Ahmesa</h1><small>Matematyka z kluczem 4 · dział III, temat 5 · autor: Mikołaj Le Van</small></div>
+    <div class="tright">
+      <button class="tbtn hutch" id="pyrbtn" type="button"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 28 L20 3 L38 28Z" fill="#e0b25c" stroke="#2a2140" stroke-width="2.5" stroke-linejoin="round"/></svg>Piramida <b id="pyrn">0/13</b></button>
+      <button class="tbtn" id="snd" type="button" aria-pressed="true">Dźwięk: wł.</button>
+      <button class="tbtn" id="fs" type="button">Pełny ekran</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Etapy lekcji"></nav>
+
+  <!-- 0 TEMAT -->
+  <section class="station" id="start" data-name="Start">
+    <div class="hero">
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="eyebrow">Matematyka z kluczem 4 · dział III „Mnożenie i dzielenie” · temat 5</div>
+        <div class="kick">Temat lekcji</div>
+        <h2>Sprytne dzielenie</h2>
+        <div class="label">Dziś nauczysz się</div>
+        <ul class="goals">
+          <li>dzielić przez 10, 100, 1000,</li>
+          <li>dzielić liczby zakończone zerami,</li>
+          <li>skreślać tyle samo zer w dzielnej i w dzielniku,</li>
+          <li>dzielić „po kawałku”,</li>
+          <li>sprawdzać dzielenie mnożeniem.</li>
+        </ul>
+        <p class="lead" style="font-size:1.05rem;color:var(--ink);font-weight:700">Przenosimy się do starożytnego Egiptu, do skryby Ahmesa. Za każdy ukończony etap dokładamy warstwę piramidy. Czy zbudujemy ją do samego szczytu?</p>
+        <div class="author"><span class="label">Autor lekcji</span><b>Mikołaj Le Van</b></div>
+      </div>
+      <div class="heroart"><div id="hero-ahm"></div><svg class="rab bob" viewBox="0 0 100 112" aria-hidden="true"><use href="#cat"/></svg></div>
+    </div>
+  </section>
+
+  <!-- 1 HISTORIA -->
+  <section class="station" id="hist" data-name="Skryba Ahmes" hidden>
+    <div class="shead"><div><div class="eyebrow">Rys historyczny · Egipt, ok. 1550 r. p.n.e.</div><h2>Skryba Ahmes i Papirus Rhinda</h2>
+      <p class="lead">Ponad 3500 lat temu skryba Ahmes przepisał na papirusie zadania z matematyki. To jeden z najstarszych podręczników na świecie!</p></div></div>
+    <div class="split">
+      <div class="tl">
+        <div class="tcard"><span class="yr">ok. 1550 p.n.e.</span><p>Ahmes przepisuje na zwój papirusu starszą księgę. Zwój ma ponad 5 metrów długości.</p></div>
+        <div class="tcard"><span class="yr">84 zadania</span><p>Są w nim zadania o dzieleniu chlebów między robotników, o polach i o piramidach.</p></div>
+        <div class="tcard"><span class="yr">1858</span><p>Szkot Alexander Rhind kupuje papirus w Egipcie. Dlatego nazywamy go Papirusem Rhinda. Dziś leży w muzeum w Londynie.</p></div>
+        <div class="fact">Egipcjanie nie mieli zera! Każdy rząd wielkości miał swój znak. Spójrz na legendę i dziel przez 10.</div>
+        <div class="legend"><span><svg viewBox="0 0 14 60"><use href="#h1"/></svg>= 1</span><span><svg viewBox="0 0 40 60"><use href="#h10"/></svg>= 10</span><span><svg viewBox="0 0 50 60"><use href="#h100"/></svg>= 100</span><span><svg viewBox="0 0 44 60"><use href="#h1000"/></svg>= 1000</span></div>
+      </div>
+      <div class="panel">
+        <div class="label">Dzielenie przez 10 po egipsku</div>
+        <div class="row"><div class="row" id="hh-ex"></div><button class="btn gold" id="hh-div" type="button">Podziel przez 10</button><button class="btn" id="hh-reset" type="button">Od nowa</button></div>
+        <div class="hiero" id="hh"></div>
+        <p style="font-weight:700;font-size:.92rem" id="hh-txt"></p>
+        <div class="h-ans"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 SKREŚLAMY ZERA -->
+  <section class="station" id="skresl" data-name="Skreślamy zera" hidden>
+    <div class="shead"><div><div class="eyebrow">Na dobry początek · s. 114</div><h2>Skreślamy zera</h2>
+      <p class="lead">Dotykaj zer na końcu liczb, żeby je skreślić. Skreślaj po jednym zerze w każdej liczbie – aż zabraknie zer w dzielniku.</p></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><div class="row"><span class="label">Cyfra</span><div class="row" id="s-dig"></div></div><div class="row"><span class="label">Zera w dzielniku</span><div class="row" id="s-z"></div></div></div></div>
+    <div class="ztiles" id="s-tiles"></div>
+    <div class="split">
+      <div class="panel"><div class="eqline" id="s-eq"></div><div class="fb info" id="s-info"></div><div class="row"><span class="label">Kalkulator</span><div class="calcx" id="s-calc">0</div><button class="btn" id="s-calcb" type="button">Sprawdź na kalkulatorze</button></div></div>
+      <div class="ans" id="s-ans"></div>
+    </div>
+  </section>
+
+  <!-- 3 POZIOM A -->
+  <section class="station" id="maszyna" data-name="Przez 10, 100, 1000" hidden>
+    <div class="shead"><div><div class="eyebrow">Przykłady z kluczem · poziom A · s. 115</div><h2>Zera uciekają z tabeli</h2>
+      <p class="lead">Dzielimy przez 10, 100, 1000… Cyfry przesuwają się w prawo, a zera z końca wypadają z tabeli.</p></div>
+      <div class="row" id="m-ex"></div></div>
+    <div class="pv" id="pv"></div>
+    <div class="split">
+      <div class="panel"><div class="eqline" id="m-eq"></div><div class="row"><button class="btn gold" id="m-run" type="button">Podziel w tabeli</button><button class="btn" id="m-reset" type="button">Od nowa</button></div><div class="fb" id="m-info"></div></div>
+      <div class="ans" id="m-ans"></div>
+    </div>
+  </section>
+
+  <!-- 5 ODKŁADAM ZERA -->
+  <section class="station" id="odklad" data-name="Odkładam zera" hidden>
+    <div class="shead"><div><div class="eyebrow">Przykłady z kluczem · poziom B · s. 115</div><h2>Odkładam zera, dzielę, dokładam</h2>
+      <p class="lead">Zera są tylko w dzielnej. Odłóż je do kosza, podziel to, co zostało, i dołóż zera do wyniku. Uwaga: czasem jedno zero trzeba zostawić!</p></div>
+      <div class="row" id="o-ex"></div></div>
+    <div class="ztiles" id="o-tiles"></div>
+    <div class="split">
+      <div class="panel"><div class="label">Kosz na zera (dotknij, żeby oddać zero)</div><div class="basket" id="o-basket"></div><div class="fb info" id="o-info"></div></div>
+      <div class="ans" id="o-ans"></div>
+    </div>
+  </section>
+
+  <!-- 6 SKRACAM ZERA -->
+  <section class="station" id="skrac" data-name="Zera w obu liczbach" hidden>
+    <div class="shead"><div><div class="eyebrow">Przykłady z kluczem · poziom C · s. 116</div><h2>Tyle samo zer w obu liczbach</h2>
+      <p class="lead">350 ciasteczek dla 70 osób to tak samo jak 35 ciasteczek dla 7 osób – każdy dostaje 5. Skreślaj po jednym zerze w obu liczbach!</p></div>
+      <div class="row" id="k-ex"></div></div>
+    <div class="ztiles" id="k-tiles"></div>
+    <div class="split">
+      <div class="panel"><div class="eqline" id="k-eq"></div><div class="fb info" id="k-info"></div></div>
+      <div class="ans" id="k-ans"></div>
+    </div>
+  </section>
+
+  <!-- 7 KLOCKI -->
+  <section class="station" id="klocki" data-name="Klocki 72 : 3" hidden>
+    <div class="shead"><div><div class="eyebrow">Przykłady z kluczem · poziom D · s. 116</div><h2>Rozdajemy dziesiątki i jedności</h2>
+      <p class="lead" id="b-lead"></p></div>
+      <div class="row" id="b-ex"></div></div>
+    <div class="row" style="align-items:flex-start"><span class="label" style="padding-top:8px">Do rozdania</span><div class="srcpile" id="b-pile" style="flex:1"></div></div>
+    <div class="btbox" id="b-trays"></div>
+    <div class="split">
+      <div class="panel"><div class="row"><button class="btn pri" id="b-tens" type="button">Rozdaj dziesiątki</button><button class="btn gold" id="b-swap" type="button">Wymień dziesiątkę na 10 jedności</button><button class="btn pri" id="b-ones" type="button">Rozdaj jedności</button><button class="btn" id="b-reset" type="button">Od nowa</button></div><div class="fb info" id="b-fb"></div></div>
+      <div class="ans" id="b-ans"></div>
+    </div>
+  </section>
+
+  <!-- 8 PO KAWAŁKU -->
+  <section class="station" id="kawalki" data-name="Po kawałku" hidden>
+    <div class="shead"><div><div class="eyebrow">Przykłady z kluczem · poziom D · s. 116</div><h2>Dzielenie „po kawałku”</h2>
+      <p class="lead">Rozłóż dzielną na dwa kawałki, które łatwo dzielą się przez dzielnik. Kawałki wybierasz sam!</p></div>
+      <div class="row" id="p-ex"></div></div>
+    <div class="chunkbar" id="p-bar"></div>
+    <div class="split">
+      <div class="panel" id="p-help"></div>
+      <div class="ans" id="p-ans"></div>
+    </div>
+  </section>
+
+  <!-- 9 AHMES -->
+  <section class="station" id="ahmes" data-name="Sposób Ahmesa" hidden>
+    <div class="shead"><div><div class="eyebrow">Brakujący czynnik · jak dzielili Egipcjanie</div><h2>Sposób skryby Ahmesa</h2>
+      <p class="lead" id="a-lead"></p></div>
+      <div class="row" id="a-ex"></div></div>
+    <div class="split">
+      <div class="panel" style="align-items:center"><div class="row" style="justify-content:center"><span class="label">razy</span><span class="label" style="margin-left:3em">daje</span></div><div class="dtab" id="a-tab"></div><div class="row"><button class="btn gold" id="a-dbl" type="button">Podwój</button><button class="btn" id="a-reset" type="button">Od nowa</button></div><div class="eqline" id="a-sum" style="font-size:clamp(1.1rem,1vw + 1.3vh,2rem)"></div></div>
+      <div class="ans" id="a-ans"></div>
+    </div>
+  </section>
+
+  <!-- 10 ZADANIE Z KLUCZEM -->
+  <section class="station" id="klucz" data-name="Zadanie z kluczem" hidden>
+    <div class="shead"><div><div class="eyebrow">Zadanie z kluczem · s. 117</div><h2>Schody na piramidę</h2>
+      <p class="lead">Rozwiąż i sprawdź mnożeniem trzy przykłady z poziomu, a wejdziesz stopień wyżej. Na szczycie czeka tytuł Mistrza!</p></div></div>
+    <div class="split">
+      <div class="panel" style="gap:8px"><div class="stairs" id="q-stairs"></div><div class="row" style="justify-content:space-between"><div class="dots3" id="q-dots"></div><span class="count" id="q-lvl"></span></div></div>
+      <div class="ans" id="q-ans"></div>
+    </div>
+  </section>
+
+  <!-- 11 ZADANIA 1–5 -->
+  <section class="station task" id="z117" data-name="Zadania s. 117" data-set="A" hidden>
+    <div class="shead"><div><div class="eyebrow">Zadania 1–5 · s. 117</div><h2 class="ttitle"></h2></div></div>
+    <div class="tgrid">
+      <div class="tleft"><div class="tnav"></div><div class="story tstory"></div><div class="vis"></div></div>
+      <div class="ans"><div class="tans"></div><div class="row"><button class="btn tprev" type="button">← Poprzednie</button><button class="btn pri tnextb" type="button">Następne zadanie →</button></div></div>
+    </div>
+  </section>
+
+  <!-- 12 ZADANIA 6–12 -->
+  <section class="station task" id="z118" data-name="Zadania s. 118" data-set="B" hidden>
+    <div class="shead"><div><div class="eyebrow">Zadania 6–8, 10, 12 · s. 118</div><h2 class="ttitle"></h2></div></div>
+    <div class="tgrid">
+      <div class="tleft"><div class="tnav"></div><div class="story tstory"></div><div class="vis"></div></div>
+      <div class="ans"><div class="tans"></div><div class="row"><button class="btn tprev" type="button">← Poprzednie</button><button class="btn pri tnextb" type="button">Następne zadanie →</button></div></div>
+    </div>
+  </section>
+
+  <!-- 13 SFINKS -->
+  <section class="station" id="turniej" data-name="Zagadki Sfinksa" hidden>
+    <div class="shead"><div><div class="eyebrow">Wielki finał · u stóp piramidy</div><h2>Zagadki Sfinksa</h2>
+      <p class="lead">Sfinks przepuszcza tylko tych, którzy rozwiążą jego zagadki. Każda dobra odpowiedź to punkt, szybka – podwójny cios. Za błąd klasa traci serce.</p></div></div>
+    <div class="arena">
+      <div class="boss" id="b-boss"><div class="nm"><span>Sfinks</span><span id="b-hpt">100/100</span></div><div class="hpbar"><i id="b-hp" style="width:100%"></i></div><div id="b-mon" class="bob"></div><div style="font-weight:800;font-size:.9rem;opacity:.85" id="b-said"></div></div>
+      <div class="panel" style="gap:12px">
+        <div class="row" style="justify-content:space-between"><span class="hearts" id="b-hearts"></span><span class="count" id="b-combo"></span></div>
+        <div class="timer"><i id="b-timer" style="width:100%"></i></div>
+        <div class="big" id="b-q" style="font-size:clamp(1.8rem,2vw + 2.6vh,3.4rem);white-space:nowrap">Gotowi?</div>
+        <div class="opts" id="b-opts" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+        <div class="row" style="justify-content:space-between"><div class="fb" id="b-fb"></div><button class="btn pri" id="b-go" type="button">Do zagadek!</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 PODSUMOWANIE -->
+  <section class="station" id="final" data-name="Podsumowanie" hidden>
+    <div class="shead"><div><div class="eyebrow">Podsumowanie · s. 119</div><h2>Sprytne sposoby dzielenia</h2></div></div>
+    <div class="split">
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div class="meth">
+          <div class="mcard"><b>Pomijam zera</b><span>245 000 : 100 = 2450</span></div>
+          <div class="mcard"><b>Odkładam zera</b><span>63 000 : 7 → 63 : 7 = 9 → 9000</span></div>
+          <div class="mcard"><b>Skreślam tyle samo zer</b><span>56 000 : 800 = 560 : 8 = 70</span></div>
+          <div class="mcard"><b>Po kawałku</b><span>72 : 3 = (60 + 12) : 3 = 24</span></div>
+        </div>
+        <div class="goldq">Zawsze sprawdzaj: iloraz · dzielnik = dzielna.</div>
+        <div class="panel"><div class="label">Co o tym myślę? Który sposób na 72 : 3 podoba Ci się najbardziej?</div>
+          <div class="row" id="f-vote"><button class="chip" type="button">(60 + 12) : 3</button><button class="chip" type="button">(30 + 30 + 12) : 3</button><button class="chip" type="button">(33 + 33 + 6) : 3</button><button class="chip" type="button">sposób Ahmesa</button></div><div class="fb" id="f-fb"></div></div>
+      </div>
+      <div class="panel">
+        <div class="label">Ostatni kamień piramidy</div>
+        <p style="font-weight:700">Podziel „po kawałku” i sprawdź mnożeniem. Wtedy na szczycie stanie złoty kamień!</p>
+        <div class="ans" id="f-ans"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bottom">
+    <button class="btn" id="prev" type="button">← Wstecz</button>
+    <span class="count" id="count"></span>
+    <button class="btn pri" id="next" type="button">Dalej →</button>
+  </footer>
+</div>
+
+<div class="guide" id="guide" hidden><div class="bubble"><b id="g-msg"></b><span id="g-sub"></span></div><div id="g-leo"></div></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="overlay" id="intro" hidden><div class="rays"></div><div class="ibox"><div class="ikick" id="i-kick"></div><div class="inum" id="i-num"></div><div class="ititle" id="i-title"></div><div class="ibadge" id="i-badge"></div><div class="itext" id="i-text"></div><button class="igo" id="i-go" type="button">Rozwiązujemy!</button></div><div class="itap">Dotknij, aby zobaczyć treść</div></div>
+<div class="overlay bunny" id="bunny" hidden><div class="rays"></div><div class="ibox"><div class="ikick">Nowa warstwa piramidy!</div><div class="pyr" id="bn-row" style="width:min(560px,90vw)"></div><div class="ititle" id="bn-title"></div><div class="ibadge" id="bn-sub"></div><button class="igo show" id="bn-go" type="button">Budujemy dalej!</button></div></div>
+<div id="hutch" hidden><div class="hcard"><div class="row" style="justify-content:space-between"><h2 style="font-size:2rem">Nasza piramida</h2><button class="btn" id="hutchclose" type="button">Zamknij</button></div>
+  <p style="font-weight:700">Piramidy budowano z tysięcy kamiennych bloków, a skrybowie tacy jak Ahmes liczyli, ilu robotników potrzeba i ile chleba dla nich upiec. Za każdy ukończony etap dokładamy jedną warstwę.</p>
+  <div class="label" id="h-cnt"></div><div class="pyr" id="h-pyr"></div></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+function showErr(e){try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#fff;border:2px solid #d02f5a;color:#d02f5a;border-radius:10px;padding:6px 10px;font:700 13px system-ui;max-width:60vw';document.body.appendChild(d)}d.textContent='Błąd: '+(e&&e.message||e)}catch(_){}}
+window.addEventListener('error',ev=>showErr(ev.error||ev.message));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NBSP=' ';
+const fmt=n=>{const s=String(n);return Math.abs(n)>=10000?s.replace(/\B(?=(\d{3})+(?!\d))/g,NBSP):s};
+function NB(s){if(s==null)return s;s=String(s);
+  for(let k=0;k<2;k++)s=s.replace(/(^|[\s(„–])([aiouwzAIOUWZ]) /g,'$1$2'+NBSP);
+  s=s.replace(/ ([·=+−:→<>]) /g,NBSP+'$1'+NBSP).replace(/(\d) (?=\d{3}(?!\d))/g,'$1'+NBSP).replace(/(\d) (zł|gr|kg|km|min|h|godz\.|tys\.)/g,'$1'+NBSP+'$2').replace(/ – /g,NBSP+'– ').replace(/\( /g,'(').replace(/(\)) (:)/g,'$1'+NBSP+'$2');return s}
+function fixTree(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement&&/SCRIPT|STYLE/.test(n.parentElement.tagName))continue;const t=NB(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}}
+const tz=n=>(String(n).match(/0+$/)||[''])[0].length;
+const INK='#2a2140';
+
+/* ======================= postacie ======================= */
+function ahmSVG(extra=''){const L=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+  return `<svg viewBox="0 0 150 170" ${extra} aria-hidden="true">
+  <path d="M14 170 C16 128 44 116 75 116 C106 116 134 128 136 170Z" fill="#c48a5a" ${L}/>
+  <path d="M30 136 C50 152 100 152 120 136 L112 124 C96 136 54 136 38 124Z" fill="#1f5aa6" ${L}/>
+  <path d="M36 128 C54 142 96 142 114 128" fill="none" stroke="#e0a526" stroke-width="5"/>
+  <path d="M42 132 C58 146 92 146 108 132" fill="none" stroke="#0f8f8a" stroke-width="4"/>
+  <path d="M36 52 C34 20 116 20 114 52 L120 104 C110 108 104 100 104 92 L46 92 C46 100 40 108 30 104Z" fill="#1d1a2a" ${L}/>
+  <circle cx="75" cy="72" r="32" fill="#c48a5a" ${L}/>
+  <path d="M42 56 C46 30 104 30 108 56 C96 46 54 46 42 56Z" fill="#1d1a2a" ${L}/>
+  <path d="M52 72 Q60 66 68 72 Q60 78 52 72Z M82 72 Q90 66 98 72 Q90 78 82 72Z" fill="#fff" stroke="${INK}" stroke-width="2.5"/>
+  <circle cx="60" cy="72" r="3.8" fill="${INK}"/><circle cx="90" cy="72" r="3.8" fill="${INK}"/>
+  <path d="M48 70 L54 72 M102 70 L96 72" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M52 62 Q60 58 68 62 M82 62 Q90 58 98 62" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="54" cy="86" r="5.5" fill="#e98a7a" opacity=".6"/><circle cx="96" cy="86" r="5.5" fill="#e98a7a" opacity=".6"/>
+  <path d="M75 78 Q72 85 77 86" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M63 92 Q75 102 87 92" fill="#fff" ${L}/>
+  <g transform="translate(94 120) rotate(-10)"><rect x="0" y="4" width="50" height="32" rx="3" fill="#f3e2b8" ${L}/><rect x="-4" y="0" width="8" height="40" rx="4" fill="#d9b874" stroke="${INK}" stroke-width="3"/><rect x="46" y="0" width="8" height="40" rx="4" fill="#d9b874" stroke="${INK}" stroke-width="3"/>
+  <path d="M14 30 V16 Q20 6 26 16 V30" fill="none" stroke="#c0582b" stroke-width="4" stroke-linecap="round"/><rect x="32" y="12" width="4" height="18" rx="2" fill="#1f5aa6"/><rect x="39" y="12" width="4" height="18" rx="2" fill="#1f5aa6"/></g>
+  </svg>`}
+function bossSVG(){const L=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+  return `<svg viewBox="0 0 220 170" aria-hidden="true">
+  <path d="M70 150 C66 110 96 96 140 98 C186 100 206 120 204 150Z" fill="#d9a85a" ${L}/>
+  <path d="M204 140 C222 132 218 108 206 112" fill="none" ${L}/>
+  <rect x="40" y="140" width="72" height="18" rx="9" fill="#d9a85a" ${L}/><rect x="150" y="140" width="56" height="18" rx="9" fill="#d9a85a" ${L}/>
+  <path d="M30 96 C24 50 46 20 76 20 C106 20 128 50 122 96 L110 120 L42 120Z" fill="#1f5aa6" ${L}/>
+  ${[0,1,2,3,4].map(i=>`<path d="M${36+i*2} ${56+i*13} H${116-i*2}" stroke="#e0a526" stroke-width="5" opacity=".9"/>`).join('')}
+  <path d="M50 52 C50 34 102 34 102 52 L100 92 C96 108 56 108 52 92Z" fill="#e0b277" ${L}/>
+  <path d="M58 60 Q66 55 72 60 M80 60 Q86 55 94 60" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="65" cy="68" rx="4.5" ry="3.5" fill="${INK}"/><ellipse cx="87" cy="68" rx="4.5" ry="3.5" fill="${INK}"/>
+  <path d="M76 70 L73 82 L79 82" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M66 92 Q76 88 86 92" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+  <rect x="70" y="100" width="12" height="20" rx="3" fill="#1f5aa6" ${L} stroke-width="3"/>
+  <path d="M46 34 C60 26 92 26 106 34" fill="none" stroke="#e0a526" stroke-width="6"/>
+  </svg>`}
+const catSVG=(cls='')=>`<svg class="${cls}" viewBox="0 0 100 112" aria-hidden="true"><use href="#cat"/></svg>`;
+$('#hero-ahm').innerHTML=ahmSVG('class="leo bob"');
+
+/* ======================= dźwięk i efekty ======================= */
+let AC=null,soundOn=true;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,dt,type,v,len,f2){const a=ac();if(!a||!soundOn)return;const t=a.currentTime+.01+dt,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len*.8);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+len+.05)}
+const ding=()=>{tone(880,0,'triangle',.18,.3);tone(1318,.07,'triangle',.14,.4)};
+const buzz=()=>{tone(180,0,'sawtooth',.1,.25);tone(140,.08,'sawtooth',.08,.25)};
+const fanfare=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.09,'triangle',.15,.55));
+const whoosh=()=>[392,523,659,784].forEach((f,i)=>tone(f,i*.06,'square',.05,.2));
+const meow=dt=>{tone(620,dt,'triangle',.16,.34,900);tone(900,dt+.16,'sine',.12,.3,520)};
+const thud=dt=>{tone(120,dt,'sine',.3,.25,60);tone(240,dt,'triangle',.08,.15,90)};
+$('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'Dźwięk: wł.':'Dźwięk: wył.';$('#snd').setAttribute('aria-pressed',soundOn)};
+$('#fs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else{const p=d.documentElement.requestFullscreen?.();p&&p.catch&&p.catch(()=>{})}}catch(e){}};
+function confetti(){if(reduced)return;const c=$('#confetti'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const cols=['#e0a526','#1f5aa6','#0f8f8a','#c0582b','#e2366b','#2a9a64'],ps=Array.from({length:150},(_,i)=>{const s=i%2?1:-1;return{x:W/2+s*W*.1,y:H*.6,vx:s*(3+Math.random()*10)*(W/1200)+(Math.random()-.5)*4,vy:-(9+Math.random()*14)*(H/900),r:Math.random()*6,vr:(Math.random()-.5)*.3,w:7+Math.random()*9,h:5+Math.random()*6,c:cols[i%6]}});
+  const t0=performance.now();cancelAnimationFrame(confetti.raf);const step=n=>{const el=n-t0;x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.35*(H/900);p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-el/2600);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(el<2600)confetti.raf=requestAnimationFrame(step);else x.clearRect(0,0,W,H)};confetti.raf=requestAnimationFrame(step)}
+
+/* przewodnik Ahmes i skacząca kotka Miu */
+let gT=null;
+const PRAISE=['Wspaniale, skrybo!','Ahmes jest zachwycony!','Świetnie podzielone!','Tak liczą mistrzowie z Egiptu!','Brawo! Miu mruczy z radości!','Faraon byłby dumny!'];
+function guide(msg,sub='',big=false,ms){const g=$('#guide');clearTimeout(gT);g.hidden=true;g.classList.remove('leave');g.classList.toggle('big',big);
+  $('#g-leo').innerHTML=ahmSVG('class="bob"');$('#g-msg').textContent=NB(msg);$('#g-sub').textContent=NB(sub);void g.offsetWidth;g.hidden=false;gT=setTimeout(hideGuide,ms||(big?4200:2600))}
+function hideGuide(){const g=$('#guide');if(g.hidden)return;g.classList.add('leave');setTimeout(()=>{g.hidden=true;g.classList.remove('leave')},reduced?0:350)}
+function hop(){if(reduced){meow(0);return}document.querySelectorAll('.hopper').forEach(h=>h.remove());const h=document.createElement('div');h.className='hopper';h.innerHTML=catSVG();document.body.appendChild(h);meow(0);for(let i=1;i<6;i++)tone(300+i*60,i*.43,'sine',.08,.12,700+i*60);meow(2.3);setTimeout(()=>h.remove(),2700)}
+function win(sub,big){ding();if(big){confetti();fanfare()}guide(pick(PRAISE),sub,big);hop()}
+
+/* ======================= piramida (warstwa za każdy etap) ======================= */
+const TOTAL=13;
+let DONE=new Set();try{DONE=new Set(JSON.parse(localStorage.getItem('sprytne-dzielenie')||'[]'))}catch(e){}
+DONE=new Set([...DONE].filter(k=>k!=='ciastka'&&document.getElementById(k)));
+function saveDone(){try{localStorage.setItem('sprytne-dzielenie',JSON.stringify([...DONE]))}catch(e){}}
+function pyrSVG(n,newIdx=-1,dark=false){const W=400,H=260,h=H/TOTAL;let s=`<rect x="0" y="${H}" width="${W}" height="14" fill="#d9b874"/>`;
+  for(let i=0;i<TOTAL;i++){const w=W*(TOTAL-i)/TOTAL,x=(W-w)/2,y=H-(i+1)*h,top=i===TOTAL-1,done=i<n;
+    s+=`<g class="${i===newIdx?'drop':''}"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(h-1.5).toFixed(1)}" rx="2" fill="${done?(top?'#ffd447':(i%2?'#e0b25c':'#d4a24a')):'none'}" stroke="${done?INK:(dark?'rgba(255,255,255,.75)':'#b8893a')}" stroke-width="${done?2:1.5}" ${done?'':'stroke-dasharray="5 4"'}/>${done&&!top?[...Array(Math.max(1,Math.floor(w/40)))].map((_,k)=>`<line x1="${(x+(k+.5)*w/Math.max(1,Math.floor(w/40))).toFixed(1)}" y1="${(y+2).toFixed(1)}" x2="${(x+(k+.5)*w/Math.max(1,Math.floor(w/40))).toFixed(1)}" y2="${(y+h-3).toFixed(1)}" stroke="${INK}" stroke-width="1" opacity=".35"/>`).join(''):''}</g>`}
+  return `<svg viewBox="-10 -10 ${W+20} ${H+30}" aria-hidden="true">${s}</svg>`}
+function renderHutch(){$('#pyrn').textContent=`${DONE.size}/${TOTAL}`;$('#h-cnt').textContent=NB(`Ukończone etapy: ${DONE.size} z ${TOTAL}`);$('#h-pyr').innerHTML=pyrSVG(DONE.size);renderTabs()}
+$('#pyrbtn').onclick=()=>{$('#hutch').hidden=false};$('#hutchclose').onclick=()=>{$('#hutch').hidden=true};$('#hutch').onclick=e=>{if(e.target.id==='hutch')$('#hutch').hidden=true};
+function reward(key,sub){if(DONE.has(key)){win(sub,true);return}
+  DONE.add(key);saveDone();const n=Math.min(DONE.size,TOTAL);renderHutch();ding();
+  setTimeout(()=>{const o=$('#bunny');$('#bn-row').innerHTML=pyrSVG(n,n-1,true);$('#bn-title').textContent=NB(sub||'Etap ukończony!');
+    $('#bn-sub').textContent=NB(n>=TOTAL?'Piramida gotowa – złoty kamień na szczycie!':`Warstwa ${n} z ${TOTAL}`);
+    o.hidden=false;o.classList.remove('out');confetti();fanfare();thud(1.05);meow(1.4);setTimeout(()=>{try{$('#bn-go').focus()}catch(e){}},100)},500)}
+$('#bn-go').onclick=()=>{const o=$('#bunny');o.classList.add('out');setTimeout(()=>{o.hidden=true;o.classList.remove('out')},reduced?0:450)};
+
+/* animacja wejścia zadania */
+let introT=null,introCb=null;
+function playIntro({kick,num,title,badge,text},cb){const o=$('#intro');introCb=cb||null;clearTimeout(introT);o.hidden=true;o.className='overlay';
+  $('#i-kick').textContent=kick;$('#i-num').textContent=num;$('#i-title').textContent=NB(title);$('#i-badge').textContent=badge;$('#i-badge').hidden=!badge;
+  $('#i-text').innerHTML=NB(text).split(' ').map((w,i)=>`<span class="w" style="animation-delay:${.2+i*.045}s">${w}</span>`).join(' ');
+  void o.offsetWidth;o.hidden=false;confetti();whoosh();introT=setTimeout(toRead,reduced?300:1600)}
+function toRead(){const o=$('#intro');clearTimeout(introT);if(o.hidden||o.classList.contains('read'))return;o.classList.add('read');setTimeout(()=>{try{$('#i-go').focus({preventScroll:true})}catch(e){}},60)}
+function closeIntro(){const o=$('#intro');if(o.hidden||o.classList.contains('out'))return;o.classList.add('out');setTimeout(()=>{o.hidden=true;o.className='overlay';const st=stations[cur];st.classList.remove('enter');void st.offsetWidth;st.classList.add('enter');introCb&&introCb()},reduced?0:420)}
+$('#intro').onclick=e=>{if(e.target.closest('#i-go'))return;if(!$('#intro').classList.contains('read'))toRead()};$('#i-go').onclick=closeIntro;
+
+/* ======================= klawiatura i pola odpowiedzi ======================= */
+const PADS={};
+function makePad(host,api){host.className='pad';host.innerHTML=['1','2','3','4','5','del','6','7','8','9','0','go'].map(k=>k==='del'?'<button type="button" class="key del" data-k="del" aria-label="Usuń">⌫</button>':k==='go'?'<button type="button" class="key go" data-k="go">Sprawdź</button>':`<button type="button" class="key" data-k="${k}">${k}</button>`).join('');
+  host.onclick=e=>{const b=e.target.closest('.key');if(!b)return;const k=b.dataset.k;k==='del'?api.back():k==='go'?api.check():api.digit(k)}}
+// tpl: tekst z {} ; blanks: [{v, traps:[[wartość, podpowiedź]], hint}] lub {test:val=>true|'podpowiedź'}
+function makeAnswer(host,{tpl,blanks,general,onDone}){const st={v:blanks.map(()=>''),ok:blanks.map(()=>false),act:0,done:false};let bi=0;
+  const html=NB(tpl).split('\n').map(line=>`<span class="ln">${line.split('{}').map((t,i,a)=>t+(i<a.length-1?`<button type="button" class="blank" data-i="${bi++}" aria-label="Pole ${bi}"></button>`:'')).join('')}</span>`).join('<br>');
+  host.innerHTML=`<div class="answer">${html}</div><div class="fb"></div><div></div>`;
+  const bl=[...host.querySelectorAll('.blank')],fb=host.querySelector('.fb');
+  const draw=()=>bl.forEach((b,i)=>{b.textContent=st.v[i]?fmt(+st.v[i]):NBSP;b.className='blank'+(st.ok[i]?' ok':'')+(i===st.act&&!st.done&&!st.ok[i]?' act':'')});
+  host.querySelector('.answer').onclick=e=>{const b=e.target.closest('.blank');if(!b||st.done)return;const i=+b.dataset.i;if(!st.ok[i]){st.act=i;draw()}};
+  const nextOpen=()=>{const i=st.ok.findIndex((o,j)=>!o&&j>st.act);return i>=0?i:st.ok.findIndex(o=>!o)};
+  const say=(c,t)=>{fb.className='fb '+c;fb.textContent=NB(t)};
+  const api={digit(d){if(st.done||st.ok[st.act])return;if(st.v[st.act].length<10&&!(st.v[st.act]==='0'))st.v[st.act]+=d;fb.textContent='';draw()},
+    back(){if(st.done||st.ok[st.act])return;st.v[st.act]=st.v[st.act].slice(0,-1);draw()},
+    check(){if(st.done)return;const i=st.act;
+      if(st.v[i]===''){const e=st.v.findIndex((x,j)=>!st.ok[j]&&x!=='');if(e<0){say('info','Wpisz liczbę w zaznaczone pole.');return}st.act=e;draw();return api.check()}
+      const val=+st.v[i],B=blanks[i];let ok,msg=null;
+      if(B.test){const r=B.test(val);ok=r===true;if(!ok)msg=r}else ok=val===B.v;
+      if(ok){st.ok[i]=true;ding();B.onOk&&B.onOk(val);if(st.ok.every(Boolean)){st.done=true;draw();say('ok','Wszystko się zgadza!');onDone&&onDone(st.v.map(Number));return}
+        say('ok','Dobrze! Uzupełnij następne pole.');st.act=nextOpen();draw();return}
+      const trap=(B.traps||[]).find(t=>t[0]===val);buzz();bl[i].classList.add('no','shake');
+      say('no',msg||(trap?trap[1]:(B.hint||general||'Jeszcze nie. Sprawdź mnożeniem: iloraz · dzielnik = dzielna.')));
+      setTimeout(()=>{st.v[i]='';draw()},900)}};
+  makePad(host.lastElementChild,api);draw();return api}
+
+/* ======================= nawigacja ======================= */
+const stations=[...document.querySelectorAll('.station')];let cur=0;
+function renderTabs(){const t=$('#tabs');t.innerHTML='';stations.forEach((s,i)=>{const b=document.createElement('button');b.type='button';const d=DONE.has(s.id);b.className='tab'+(d?' done':'');b.setAttribute('aria-current',i===cur?'step':'false');
+  b.innerHTML=`<b>${d?'✓':i+1}</b>${s.dataset.name}`;b.onclick=()=>go(i);t.appendChild(b)})}
+const ENTER={};
+function go(i){cur=Math.max(0,Math.min(stations.length-1,i));stations.forEach((s,j)=>s.hidden=j!==cur);renderTabs();
+  $('#prev').disabled=cur===0;$('#next').disabled=cur===stations.length-1;$('#count').textContent=`Etap ${cur+1} z ${stations.length}`;
+  const s=stations[cur];s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');
+  try{if(location.hash!=='#'+s.id)history.replaceState(null,'','#'+s.id)}catch(e){}
+  try{const t=$('#tabs'),b=t.children[cur];if(b.offsetLeft<t.scrollLeft||b.offsetLeft+b.offsetWidth>t.scrollLeft+t.clientWidth)t.scrollLeft=b.offsetLeft-t.clientWidth/2+b.offsetWidth/2}catch(e){}
+  try{document.scrollingElement.scrollTop=0}catch(e){}
+  try{ENTER[s.id]&&ENTER[s.id]()}catch(e){showErr(e)}}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+window.addEventListener('hashchange',()=>{const i=stations.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i)});
+document.addEventListener('keydown',e=>{if(!$('#intro').hidden){if(['Enter',' ','ArrowRight'].includes(e.key)){e.preventDefault();$('#intro').classList.contains('read')?closeIntro():toRead()}return}
+  if(!$('#bunny').hidden){if(e.key==='Enter'||e.key==='Escape')$('#bn-go').click();return}
+  const pad=PADS[stations[cur].id];const api=pad&&pad();if(api&&(/^[0-9]$/.test(e.key)||e.key==='Backspace'||e.key==='Enter')){e.preventDefault();e.key==='Backspace'?api.back():e.key==='Enter'?api.check():api.digit(e.key);return}
+  if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+function exChips(host,list,label,onPick){let act=0;const done=new Set();
+  const draw=()=>{host.innerHTML=list.map((x,i)=>`<button type="button" class="chip ${i===act?'on':''} ${done.has(i)?'done':''}" data-i="${i}">${done.has(i)?'✓ ':''}${NB(label(x,i))}</button>`).join('')};
+  host.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;act=+b.dataset.i;draw();onPick(act)};
+  return{draw,get act(){return act},set act(v){act=v;draw()},done,mark(i){done.add(i);draw()},next(){return list.findIndex((_,i)=>!done.has(i))}}}
+// gdy wszystkie przykłady rozwiązane – warstwa piramidy, inaczej następny przykład
+function exDone(ch,i,key,sub,msg,load){ch.mark(i);if(ch.done.size===ch.done.size&&ch.next()<0)setTimeout(()=>reward(key,sub),900);else{win(msg);setTimeout(()=>{const n=ch.next();if(n>=0)load(n)},2600)}}
+
+/* ======================= 1 historia: hieroglify ======================= */
+const HEX=[2400,3500,1200];const HS=['h1','h10','h100','h1000'],HVB=['0 0 14 60','0 0 40 60','0 0 50 60','0 0 44 60'];
+const HH={i:0,n:2400,api:null};PADS.hist=()=>HH.api;
+const hhChips=exChips($('#hh-ex'),HEX,x=>String(x),i=>hhLoad(i));
+function hhDraw(){const ds=String(HH.n).split('').map(Number).reverse();let h='';for(let p=ds.length-1;p>=0;p--){if(!ds[p])continue;h+=`<span class="hgrp">${Array.from({length:ds[p]},(_,k)=>`<svg viewBox="${HVB[p]}" style="animation-delay:${k*.05}s"><use href="#${HS[p]}"/></svg>`).join('')}</span>`}
+  $('#hh').innerHTML=h;$('#hh-txt').textContent=NB(`Tak Egipcjanin zapisałby liczbę ${fmt(HH.n)}. Przy dzieleniu przez 10 każdy znak zamieniamy na znak o jeden stopień mniejszy.`)}
+function hhLoad(i){HH.i=i;hhChips.act=i;HH.n=HEX[i];hhDraw();$('#hh-div').disabled=false;
+  HH.api=makeAnswer($('#hist .h-ans'),{tpl:`${HEX[i]} : 10 = {}\nSprawdzenie: {} · 10 = ${HEX[i]}`,blanks:[{v:HEX[i]/10,traps:[[HEX[i]/100,'Za dużo! Dzielimy przez 10 – pomijamy tylko jedno zero.'],[HEX[i]-10,'To odejmowanie. Dzielimy!']]},{v:HEX[i]/10}],
+    onDone:()=>{if(HH.n===HEX[i]){HH.n/=10;hhDraw();whoosh()}hhChips.mark(i);if(hhChips.next()<0)setTimeout(()=>reward('hist','Dzielisz jak egipski skryba!'),900);else{win('Znaki zmalały 10 razy!');setTimeout(()=>{const n=hhChips.next();if(n>=0)hhLoad(n)},2600)}}})}
+$('#hh-div').onclick=()=>{if(HH.n%10){guide('Nie da się dalej!','Brak znaku dziesiątki – ta liczba nie dzieli się już przez 10 bez reszty.');return}HH.n/=10;whoosh();hhDraw()};
+$('#hh-reset').onclick=()=>{HH.n=HEX[HH.i];hhDraw()};
+hhChips.draw();hhLoad(0);
+
+/* ======================= 2 skreślamy zera (Na dobry początek) ======================= */
+// tiles: dzielna : dzielnik, zera na końcu do skreślania
+function crossTiles(host,a,b,st,onChange){const t=(n,side)=>{const s=String(n),k=tz(n),cr=side==='a'?st.ca:st.cb;return s.split('').map((d,j)=>{const zi=j-(s.length-k);if(zi<0)return `<span class="dt">${d}</span>`;const crossed=zi>=k-cr;return `<button type="button" class="dt zb xt ${crossed?'crossed':''}" data-s="${side}" aria-label="Skreśl zero">0</button>`}).join('')};
+  host.innerHTML=t(a,'a')+'<span class="op">:</span>'+t(b,'b');
+  host.onclick=e=>{const z=e.target.closest('.zb');if(!z)return;const side=z.dataset.s,max=tz(side==='a'?a:b),key=side==='a'?'ca':'cb';
+    if(z.classList.contains('crossed'))st[key]--;else if(st[key]<max)st[key]++;tone(side==='a'?520:700,0,'triangle',.1,.12);crossTiles(host,a,b,st,onChange);onChange()}}
+const S={d:7,z:2,ca:0,cb:0,api:null,built:false};PADS.skresl=()=>S.api;
+$('#s-dig').innerHTML=[2,3,4,5,6,7,8,9].map(d=>`<button type="button" class="chip" data-d="${d}">${d}</button>`).join('');
+$('#s-z').innerHTML=[1,2,3,4].map(z=>`<button type="button" class="chip" data-z="${z}">${z}</button>`).join('');
+$('#s-dig').onclick=e=>{const b=e.target.closest('.chip');if(b){S.d=+b.dataset.d;sLoad()}};$('#s-z').onclick=e=>{const b=e.target.closest('.chip');if(b){S.z=+b.dataset.z;sLoad()}};
+function sNums(){return[S.d*100000,S.d*10**S.z]}
+function sUpd(){const [a,b]=sNums(),ra=a/10**S.ca,rb=b/10**S.cb,info=$('#s-info');$('#s-eq').innerHTML=NB(`${fmt(ra)} : ${fmt(rb)}`);
+  if(S.ca!==S.cb){info.className='fb no';info.textContent=NB(S.ca>S.cb?'Skreśl też zero w dzielniku – w obu liczbach tyle samo!':'Skreśl też zero w dzielnej – w obu liczbach tyle samo!')}
+  else if(S.cb<S.z){info.className='fb info';info.textContent=NB(S.cb?`Skreślono po ${S.cb}. Skreślaj dalej, aż zabraknie zer w dzielniku.`:'Skreślaj po jednym zerze w każdej liczbie.')}
+  else{info.className='fb ok';info.textContent=NB(`W dzielniku nie ma już zer. Zostało ${fmt(ra)} : ${S.d}.`);if(!S.built)sBuild(ra)}}
+function sBuild(ra){S.built=true;const q=ra/S.d;
+  S.api=makeAnswer($('#s-ans'),{tpl:`${fmt(ra)} : ${S.d} = {}`,blanks:[{v:q,traps:[[q*10,'Za dużo zer. Podziel jeszcze raz.'],[q/10,'Za mało zer.']]}],
+    onDone:()=>{$('#s-calc').textContent='?';guide('Teraz kalkulator!','Sprawdź, czy wyszło to samo.');}})}
+function sLoad(){S.ca=0;S.cb=0;S.built=false;S.api=null;document.querySelectorAll('#s-dig .chip').forEach(b=>b.classList.toggle('on',+b.dataset.d===S.d));document.querySelectorAll('#s-z .chip').forEach(b=>b.classList.toggle('on',+b.dataset.z===S.z));
+  const [a,b]=sNums();$('#s-calc').textContent='0';$('#s-ans').innerHTML=`<div class="story">${NB('Najpierw skreśl zera. Potem wpiszesz wynik.')}</div>`;
+  crossTiles($('#s-tiles'),a,b,S,sUpd);sUpd()}
+$('#s-calcb').onclick=()=>{const [a,b]=sNums();const c=$('#s-calc');c.textContent=`${a}÷${b}`;tone(900,0,'square',.05,.08);setTimeout(()=>{c.textContent=String(a/b);tone(1200,0,'square',.05,.1);
+  if(S.built&&S.api===null)return;const ansOk=$('#s-ans .blank.ok');if(ansOk)reward('skresl','Kalkulator potwierdza!');else guide('Kalkulator już wie…','A Ty? Skreśl zera i podziel!')},700)};
+sLoad();
+
+/* ======================= 3 poziom A: tabela pozycyjna ======================= */
+const MEX=[[90,10],[245000,100],[7400000,1000],[40000,100,'quiz']];
+const M={i:0,api:null,ran:false};PADS.maszyna=()=>M.api;
+const mChips=exChips($('#m-ex'),MEX,(x,i)=>x[2]?'Quiz':`${'abc'[i]}) ${fmt(x[0])} : ${fmt(x[1])}`,i=>mLoad(i));
+const PVH=['miliony','setki tysięcy','dziesiątki tysięcy','tysiące','setki','dziesiątki','jedności'];
+function mDraw(shift){const [a,m]=MEX[M.i],ds=String(a).split(''),k=String(m).length-1;let h=PVH.map(t=>`<div class="h">${t}</div>`).join('')+'<div class="pvrow">';
+  ds.forEach((d,j)=>{const col=7-ds.length+j,isZ=j>=ds.length-k;h+=`<span class="pvd ${shift&&isZ?'fall':''}" style="left:calc(${col} * 100% / 7)" ${shift&&!isZ?`data-to="${col+k}"`:''}>${d}</span>`});
+  $('#pv').innerHTML=h+'</div>';if(shift)requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#pv .pvd[data-to]').forEach(s=>s.style.left=`calc(${s.dataset.to} * 100% / 7)`)))}
+function mLoad(i){M.i=i;M.ran=false;mChips.act=i;const [a,m,q]=MEX[i];$('#m-eq').innerHTML=NB(`${fmt(a)} : ${fmt(m)} = ?`);$('#m-info').textContent='';mDraw(false);
+  if(q){$('#m-ans').innerHTML=`<div class="story">${NB('Ile jest równy wynik dzielenia 40 000 : 100?')}</div><div class="opts">${[4,40,400,4000].map((v,j)=>`<button class="opt" type="button" data-v="${v}">${'ABCD'[j]}) ${fmt(v)}</button>`).join('')}</div><div class="fb" id="m-qfb"></div>`;M.api=null;
+    $('#m-ans .opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const v=+b.dataset.v,fb=$('#m-qfb');if(v===400){b.classList.add('ok');fb.className='fb ok';fb.textContent=NB('Tak! Pomijamy dwa zera: 40 000 → 400. Sprawdzenie: 400 · 100 = 40 000.');mRun();mDone(i)}else{b.classList.add('no','shake');buzz();fb.className='fb no';fb.textContent=NB(v===4000?'Dzielimy przez 100 – pomijamy dwa zera, nie jedno.':v===40?'Za dużo zer pominiętych. 100 ma tylko dwa zera.':'Zostaw trzy cyfry: pomijamy tylko dwa zera.')}};return}
+  M.api=makeAnswer($('#m-ans'),{tpl:`${fmt(a)} : ${fmt(m)} = {}\nSprawdzenie: {} · ${fmt(m)} = ${fmt(a)}`,blanks:[{v:a/m,traps:[[a/m*10,'Za mało zer pominiętych. Ile zer ma dzielnik?'],[a/m/10,'Za dużo zer pominiętych.'],[a-m,'To odejmowanie! Dzielimy.']].filter(t=>Number.isInteger(t[0]))},{v:a/m}],
+    general:`Dzielimy przez ${fmt(m)}, więc pomijamy ${String(m).length-1} ${String(m).length-1===1?'zero':'zera'}.`,onDone:()=>{mRun();mDone(i)}})}
+function mRun(){if(M.ran)return;M.ran=true;mDraw(true);whoosh();const k=String(MEX[M.i][1]).length-1;$('#m-info').className='fb ok';$('#m-info').textContent=NB(`Cyfry przesunęły się o ${k} ${k===1?'miejsce':'miejsca'} w prawo!`)}
+function mDone(i){mChips.mark(i);if(mChips.next()<0)setTimeout(()=>reward('maszyna','Mistrz pomijania zer!'),1400);else{win('Zera wypadły!');setTimeout(()=>{const n=mChips.next();if(n>=0)mLoad(n)},2400)}}
+$('#m-run').onclick=()=>{M.ran?(M.ran=false,mDraw(false),$('#m-info').textContent=''):mRun()};$('#m-reset').onclick=()=>mLoad(M.i);
+mChips.draw();mLoad(0);
+
+/* ======================= 5 odkładam zera (poziom B) ======================= */
+const OEX=[[63000,7],[4000,8],[21000,3]];
+const O={i:0,out:0,api:null};PADS.odklad=()=>O.api;
+const oChips=exChips($('#o-ex'),OEX,(x,i)=>`${'abc'[i]}) ${fmt(x[0])} : ${x[1]}`,i=>oLoad(i));
+function oRender(){const [N,d]=OEX[O.i],s=String(N),k=tz(N);
+  $('#o-tiles').innerHTML=s.split('').map((c,j)=>{const zi=j-(s.length-k);if(zi<0)return `<span class="dt">${c}</span>`;return `<button type="button" class="dt zb ${zi>=k-O.out?'gone':''}" data-z="1" aria-label="Odłóż zero">0</button>`}).join('')+`<span class="op">:</span><span class="dt">${d}</span>`;
+  $('#o-basket').innerHTML=O.out?Array.from({length:O.out},()=>'<button type="button" class="dt zb pop" data-b="1" aria-label="Oddaj zero">0</button>').join(''):`<span class="count">${NB('Dotknij zer na końcu dzielnej')}</span>`;
+  const base=N/10**O.out,info=$('#o-info');
+  if(!O.out){info.className='fb info';info.textContent=NB('Zera są tylko w dzielnej. Odłóż je do kosza.')}
+  else if(base%d){info.className='fb no';info.textContent=NB(`${base} nie dzieli się przez ${d}! Oddaj jedno zero z kosza – weź ${base*10}.`)}
+  else{info.className='fb ok';info.textContent=NB(`Zostało ${base} : ${d}. To znasz z tabliczki! W koszu ${O.out} ${O.out===1?'zero':'zera'}.`)}}
+$('#o-tiles').onclick=e=>{const b=e.target.closest('.dt.zb');if(!b||b.classList.contains('gone'))return;const k=tz(OEX[O.i][0]);if(O.out<k){O.out++;tone(400+O.out*120,0,'triangle',.12,.15);oRender()}};
+$('#o-basket').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;O.out--;tone(300,0,'triangle',.12,.15);oRender()};
+function oLoad(i){O.i=i;oChips.act=i;O.out=0;oRender();const [N,d]=OEX[i];const k=tz(N);let j=k;while(j>0&&(N/10**j)%d)j--;const base=N/10**j,q=N/d;
+  O.api=makeAnswer($('#o-ans'),{tpl:`Bez zer: ${base} : ${d} = {}\nDokładam {} ${j===1?'zero':'zera'}\n${fmt(N)} : ${d} = {}\nSprawdzenie: {} · ${d} = ${fmt(N)}`,
+    blanks:[{v:base/d},{v:j,traps:[[k,`${N/10**k} nie dzieli się przez ${d}, więc jedno zero zostało w ${base}. Dokładamy tylko ${j}.`]]},{v:q,traps:[[q*10,`Za dużo zer! ${base} : ${d} = ${base/d} i dokładamy tylko ${j} ${j===1?'zero':'zera'}.`],[base/d,'Dołóż odłożone zera do wyniku!'],[q/10,'Za mało zer.']].filter(t=>Number.isInteger(t[0]))},{v:q}],
+    onDone:()=>exDone(oChips,i,'odklad','Odkładasz i dokładasz zera!',NB(`${fmt(N)} : ${d} = ${fmt(q)}`),oLoad)})}
+oChips.draw();oLoad(0);
+
+/* ======================= 6 zera w obu liczbach (poziom C) ======================= */
+const KEX=[[42000,600,'quiz'],[720,80],[56000,800],[2000,40]];
+const K={i:0,ca:0,cb:0,api:null,built:false};PADS.skrac=()=>K.api;
+const kChips=exChips($('#k-ex'),KEX,(x,i)=>x[2]?'Quiz':`${'abc'[i-1]}) ${fmt(x[0])} : ${x[1]}`,i=>kLoad(i));
+function kUpd(){const [a,b]=KEX[K.i],ra=a/10**K.ca,rb=b/10**K.cb,info=$('#k-info');$('#k-eq').innerHTML=NB(`${fmt(ra)} : ${fmt(rb)}`);
+  if(K.ca!==K.cb){info.className='fb no';info.textContent=NB('Skreślaj po tyle samo zer w obu liczbach!')}
+  else if(K.cb<tz(b)){info.className='fb info';info.textContent=NB('Skreślaj dalej, aż zabraknie zer w dzielniku.')}
+  else{info.className='fb ok';info.textContent=NB(`Zostało ${fmt(ra)} : ${rb} – iloraz się nie zmienił!`);if(!K.built){K.built=true;const q=a/b;
+    K.api=makeAnswer($('#k-ans'),{tpl:`${fmt(ra)} : ${rb} = {}\nSprawdzenie: {} · ${fmt(b)} = ${fmt(a)}`,blanks:[{v:q,traps:[[q*10,'Za dużo. Sprawdź mnożeniem!'],[q/10,'Za mało. Sprawdź mnożeniem!']].filter(t=>Number.isInteger(t[0]))},{v:q}],
+      onDone:()=>exDone(kChips,K.i,'skrac','Skreślasz zera jak mistrz!',NB(`${fmt(a)} : ${b} = ${q}`),kLoad)})}}}
+function kLoad(i){K.i=i;kChips.act=i;K.ca=0;K.cb=0;K.built=false;K.api=null;const [a,b,q]=KEX[i];
+  if(q){$('#k-tiles').innerHTML=`<span class="eqline">${NB('42 000 : 600')}</span>`;$('#k-eq').innerHTML='';$('#k-info').className='fb info';$('#k-info').textContent=NB('Skreśl w myślach tyle samo zer w obu liczbach.');
+    $('#k-ans').innerHTML=`<div class="story">${NB('Które działanie ma taki sam wynik jak 42 000 : 600?')}</div><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['42 : 6','420 : 6','4200 : 6'].map((t,j)=>`<button class="opt" type="button" data-j="${j}">${'ABC'[j]}) ${NB(t)}</button>`).join('')}</div><div class="fb" id="k-qfb"></div>`;
+    $('#k-ans .opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const j=+b.dataset.j,fb=$('#k-qfb');if(j===1){b.classList.add('ok');fb.className='fb ok';fb.textContent=NB('Tak! W 600 są dwa zera, więc skreślamy dwa zera w 42 000: 420 : 6 = 70.');exDone(kChips,i,'skrac','Skreślasz zera jak mistrz!','Dobrze!',kLoad)}else{b.classList.add('no','shake');buzz();fb.className='fb no';fb.textContent=NB(j===0?'Skreśliłeś trzy zera w 42 000, a w 600 są tylko dwa.':'Skreśliłeś jedno zero, a w 600 są dwa.')}};return}
+  $('#k-ans').innerHTML=`<div class="story">${NB('Skreśl zera – potem wpiszesz wynik.')}</div>`;crossTiles($('#k-tiles'),a,b,K,kUpd);kUpd()}
+kChips.draw();kLoad(0);
+
+/* ======================= 7 klocki: 72 : 3 ======================= */
+const BEX=[[72,3],[52,4]];
+const B={i:0,t:0,u:0,trays:[],api:null};PADS.klocki=()=>B.api;
+const bChips=exChips($('#b-ex'),BEX,(x,i)=>`${'ab'[i]}) ${x[0]} : ${x[1]}`,i=>bLoad(i));
+function bRender(){const d=BEX[B.i][1];$('#b-pile').innerHTML=(B.t||B.u)?'<i class="rod"></i>'.repeat(B.t)+'<i class="unit"></i>'.repeat(B.u):`<span class="count">${NB('Wszystko rozdane!')}</span>`;
+  $('#b-trays').innerHTML=B.trays.map(t=>`<div class="tray">${'<i class="rod"></i>'.repeat(t.t)}${'<i class="unit"></i>'.repeat(t.u)}<span class="n">${t.t*10+t.u}</span></div>`).join('');
+  $('#b-tens').disabled=B.t<d;$('#b-swap').disabled=!(B.t>0&&B.t<d);$('#b-ones').disabled=B.t>=d||B.u<d;
+  const fb=$('#b-fb');fb.className='fb info';
+  if(B.t>=d)fb.textContent=NB(`Masz ${B.t} dziesiątek. Rozdaj je po równo.`);
+  else if(B.t>0)fb.textContent=NB(`Została ${B.t} dziesiątka – za mało dla ${d} osób. Wymień ją na 10 jedności!`);
+  else if(B.u>=d)fb.textContent=NB(`Masz ${B.u} jedności. Rozdaj je po równo.`);
+  else{fb.className='fb ok';fb.textContent=NB(`Każdy dostał ${B.trays[0].t} ${B.trays[0].t===1?'dziesiątkę':'dziesiątki'} i ${B.trays[0].u} jedności, czyli ${B.trays[0].t*10+B.trays[0].u}!`)}}
+$('#b-tens').onclick=()=>{const d=BEX[B.i][1];if(B.t<d)return;B.trays.forEach(t=>t.t++);B.t-=d;tone(500,0,'triangle',.1,.12);bRender()};
+$('#b-swap').onclick=()=>{B.t--;B.u+=10;whoosh();bRender()};
+$('#b-ones').onclick=()=>{const d=BEX[B.i][1];if(B.u<d)return;B.trays.forEach(t=>t.u++);B.u-=d;tone(700,0,'triangle',.08,.1);bRender()};
+$('#b-reset').onclick=()=>bLoad(B.i);
+function bLoad(i){B.i=i;bChips.act=i;const [n,d]=BEX[i];B.t=Math.floor(n/10);B.u=n%10;B.trays=Array.from({length:d},()=>({t:0,u:0}));
+  $('#b-lead').textContent=NB(`${n} to ${B.t} dziesiątek i ${B.u} jedności. Rozdaj je ${d} osobom. Gdy dziesiątek jest za mało, wymień jedną na 10 jedności.`);bRender();
+  const q=n/d,T=Math.floor(q/10)*10*d,R=n-T;
+  B.api=makeAnswer($('#b-ans'),{tpl:`${n} : ${d} = (${T} + ${R}) : ${d} = {} + {} = {}\nSprawdzenie: {} · ${d} = ${n}`,blanks:[{v:T/d,traps:[[T,`Podziel ${T} przez ${d}.`]]},{v:R/d},{v:q,traps:[[T/d+R,`Podziel też ${R} przez ${d}.`]]},{v:q}],
+    general:'Spójrz na talerze: ile dziesiątek i jedności dostał każdy?',onDone:()=>exDone(bChips,i,'klocki','Rozdajesz dziesiątki i jedności!',NB(`${n} : ${d} = ${q}`),bLoad)})}
+bChips.draw();bLoad(0);
+
+/* ======================= 8 po kawałku ======================= */
+const PEX=[[117,9,'quiz'],[51,3],[721,7],[192,6]];
+const P={i:0,api:null,c:0};PADS.kawalki=()=>P.api;
+const pChips=exChips($('#p-ex'),PEX,(x,i)=>x[2]?'Quiz: 117 : 9':`${'abc'[i-1]}) ${x[0]} : ${x[1]}`,i=>pLoad(i));
+function pBar(n,c){const bar=$('#p-bar');if(!c){bar.innerHTML=`<div style="flex:1;background:var(--sun-s)">${n}</div>`;return}bar.innerHTML=`<div style="flex:${c};background:var(--leaf-s);color:var(--leaf)">${c}</div><div style="flex:${n-c};background:var(--orange-s);color:#a2500d;border-left:3px dashed var(--ink)">${n-c}</div>`}
+const friendly=d=>[1,2,3,4,5,6,7,8,9,10,20,30].map(k=>k*d*10).filter(v=>v>=10&&v<1000).slice(0,8);
+function pLoad(i){P.i=i;pChips.act=i;const [n,d,q]=PEX[i];pBar(n,0);
+  if(q){$('#p-help').innerHTML=`<div class="label">Wskazówka</div><p style="font-weight:700">${NB('Kawałki muszą łatwo dzielić się przez 9.')}</p>`;P.api=null;
+    $('#p-ans').innerHTML=`<div class="story">${NB('Która z równości pomoże wykonać dzielenie 117 : 9?')}</div><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${['117 = 100 + 10 + 7','117 = 100 + 17','117 = 110 + 7','117 = 90 + 27'].map((t,j)=>`<button class="opt" type="button" data-j="${j}" style="font-size:clamp(1rem,.8vw + 1.1vh,1.5rem)">${'ABCD'[j]}) ${NB(t)}</button>`).join('')}</div><div class="fb" id="p-qfb"></div>`;
+    $('#p-ans .opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const j=+b.dataset.j,fb=$('#p-qfb');if(j===3){b.classList.add('ok');pBar(117,90);fb.className='fb ok';fb.textContent=NB('Tak! 90 : 9 = 10 i 27 : 9 = 3, razem 13.');exDone(pChips,i,'kawalki','Dzielisz po kawałku!','Dobry wybór!',pLoad)}else{b.classList.add('no','shake');buzz();fb.className='fb no';fb.textContent=NB(j===0?'100, 10 ani 7 nie dzielą się przez 9.':j===1?'Ani 100, ani 17 nie dzielą się przez 9.':'110 i 7 nie dzielą się przez 9.')}};return}
+  $('#p-help').innerHTML=`<div class="label">Liczby, które łatwo dzielą się przez ${d}</div><div class="row">${friendly(d).filter(v=>v<n).map(v=>`<span class="chip" style="display:inline-grid;place-items:center">${v}</span>`).join('')}</div><p style="font-weight:700">${NB(`Wybierz pierwszy kawałek. Drugi kawałek to reszta: ${n} − pierwszy.`)}</p>`;
+  P.api=makeAnswer($('#p-ans'),{tpl:`Pierwszy kawałek: {}`,blanks:[{test:v=>{if(v<=0||v>=n)return `Kawałek musi być mniejszy od ${n}.`;if(v%d)return `${v} nie dzieli się przez ${d}. Spróbuj innej liczby.`;if((n-v)%d)return `Drugi kawałek to ${n-v} – on nie dzieli się przez ${d}. Spróbuj innego.`;return true}}],
+    onDone:([c])=>{P.c=c;pBar(n,c);setTimeout(()=>{const q=n/d;
+      P.api=makeAnswer($('#p-ans'),{tpl:`${n} : ${d} = (${c} + ${n-c}) : ${d} = {} + {} = {}\nSprawdzenie: {} · ${d} = ${n}`,blanks:[{v:c/d},{v:(n-c)/d},{v:q,traps:[[c/d+(n-c),`Podziel też ${n-c} przez ${d}.`]]},{v:q}],
+        onDone:()=>exDone(pChips,i,'kawalki','Dzielisz po kawałku!',NB(`${n} : ${d} = ${q}`),pLoad)})},700)}})}
+pChips.draw();pLoad(0);
+
+/* ======================= 9 sposób Ahmesa (podwajanie) ======================= */
+const AEX=[[72,3],[168,7],[45,3]];
+const A={i:0,rows:[],sel:new Set(),api:null,shown:false};PADS.ahmes=()=>A.api;
+const aChips=exChips($('#a-ex'),AEX,(x,i)=>`${'abc'[i]}) ${x[0]} : ${x[1]}`,i=>aLoad(i));
+function aRender(){const [n,d]=AEX[A.i];$('#a-tab').innerHTML=A.rows.map((r,j)=>`<button type="button" class="${A.sel.has(j)?'on':''}" data-j="${j}"><span>${A.sel.has(j)?'✓ ':''}${r}</span><i>→</i><span>${r*d}</span></button>`).join('');
+  const sv=[...A.sel].sort((a,b)=>a-b),sum=sv.reduce((s,j)=>s+A.rows[j]*d,0),k=sv.reduce((s,j)=>s+A.rows[j],0),el=$('#a-sum');
+  el.innerHTML=sv.length?NB(`${sv.map(j=>A.rows[j]*d).join(' + ')} = ${sum}`)+(sum===n?' ✓':sum>n?NB(' – za dużo!'):''):NB(`Zaznacz wiersze, które razem dają ${n}.`);el.style.color=sum===n?'var(--leaf)':sum>n?'var(--berry)':'';
+  $('#a-dbl').disabled=A.rows[A.rows.length-1]*2*d>n;
+  if(sum===n&&!A.shown){A.shown=true;guide('Znalezione!',NB(`Zaznaczone „razy”: ${sv.map(j=>A.rows[j]).join(' + ')}. Dodaj je!`));
+    A.api=makeAnswer($('#a-ans'),{tpl:`${n} : ${d} = ${sv.map(j=>A.rows[j]).join(' + ')} = {}\nSprawdzenie: {} · ${d} = ${n}`,blanks:[{v:k},{v:k}],onDone:()=>exDone(aChips,A.i,'ahmes','Dzielisz jak Ahmes!',NB(`${n} : ${d} = ${k}`),aLoad)})}}
+$('#a-tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;A.sel.has(j)?A.sel.delete(j):A.sel.add(j);tone(600+j*80,0,'triangle',.08,.1);aRender()};
+$('#a-dbl').onclick=()=>{A.rows.push(A.rows[A.rows.length-1]*2);whoosh();aRender()};
+$('#a-reset').onclick=()=>aLoad(A.i);
+function aLoad(i){A.i=i;aChips.act=i;A.rows=[1];A.sel=new Set();A.shown=false;const [n,d]=AEX[i];
+  $('#a-lead').textContent=NB(`Ahmes pytał: „${d} razy ile daje ${n}?”. Podwajał liczbę ${d}, a potem wybierał wiersze, które razem dają ${n}.`);
+  A.api=null;$('#a-ans').innerHTML=`<div class="story">${NB(`Podwajaj, dopóki wynik nie przekroczy ${n}. Potem zaznacz wiersze.`)}</div><div class="fb info">${NB('Dzielenie to szukanie brakującego czynnika: '+d+' · ? = '+n)}</div>`;aRender()}
+aChips.draw();aLoad(0);
+
+/* ======================= 10 zadanie z kluczem ======================= */
+const LV=[
+ {n:'A',d:'pomijam zera',q:[[250,10,[[2500,'Dzielimy – pomijamy zero, a nie dopisujemy.']]],[18000,1000,[[180,'Pomijamy 3 zera, bo 1000 ma trzy zera.']]],[2760000,100,[[2760,'Pomijamy tylko 2 zera.'],[276000,'Pomiń 2 zera, nie jedno.']]]]},
+ {n:'B',d:'odkładam zera',q:[[5600,8,[[7,'Dołóż dwa zera: 56 : 8 = 7 → 700.']]],[48000,6,[[8,'Dołóż trzy zera!'],[80000,'Za dużo zer.']]],[4000,8,[[5000,'4 nie dzieli się przez 8 – weź 40. Dokładasz tylko dwa zera.'],[5,'Dołóż dwa zera.']]]]},
+ {n:'C',d:'skreślam zera',q:[[72000,900,[[8,'W 900 są dwa zera – skreśl po dwa: 720 : 9.']]],[4000,40,[[1000,'Skreśl jedno zero w obu: 400 : 4.']]],[280000,7000,[[4,'Skreśl po trzy zera: 280 : 7.'],[400,'Skreśl po trzy zera: 280 : 7.']]]]},
+ {n:'D',d:'po kawałku',q:[[34,2,[[16,'(20 + 14) : 2 = 10 + 7.']]],[42,3,[[13,'(30 + 12) : 3 = 10 + 4.']]],[95,5,[[18,'(50 + 45) : 5 = 10 + 9.']]]]},
+ {n:'MISTRZ',d:'trudniejsze',q:[[216,3,[[71,'(210 + 6) : 3 = 70 + 2.']]],[168,7,[[23,'Sprawdź: 23 · 7 = 161. (140 + 28) : 7.']]],[198,9,[[21,'(180 + 18) : 9 = 20 + 2.']]]]}];
+const Q={lv:0,j:0,ok:[0,0,0,0,0],api:null};PADS.klucz=()=>Q.api;
+function qStairs(){$('#q-stairs').innerHTML=LV.map((l,i)=>`<div class="step ${Q.ok[i]>=3?'done':''} ${i===Q.lv?'cur':''}" data-i="${i}" style="height:${26+i*14}%">${l.n}<small>${l.d}</small>${i===Q.lv?ahmSVG('class="who"'):''}</div>`).join('');
+  $('#q-dots').innerHTML=[0,1,2].map(i=>`<i class="${i<Q.ok[Q.lv]?'on':''}"></i>`).join('');$('#q-lvl').textContent=`Poziom ${LV[Q.lv].n}: ${Math.min(3,Q.ok[Q.lv])}/3`}
+$('#q-stairs').onclick=e=>{const s=e.target.closest('.step');if(!s)return;Q.lv=+s.dataset.i;Q.j=Math.min(Q.ok[Q.lv],2);qLoad()};
+function qLoad(){qStairs();const L=LV[Q.lv],[a,b,tr]=L.q[Q.j],v=a/b;
+  Q.api=makeAnswer($('#q-ans'),{tpl:`Poziom ${L.n} · ${'abc'[Q.j]})\n${fmt(a)} : ${fmt(b)} = {}\nSprawdzenie: {} · ${fmt(b)} = ${fmt(a)}`,blanks:[{v,traps:[...tr,[v*10,'Za dużo zer. Sprawdź mnożeniem!'],[v/10,'Za mało zer. Sprawdź mnożeniem!']].filter(t=>Number.isInteger(t[0]))},{v}],
+    general:'Sprawdź mnożeniem: iloraz · dzielnik = dzielna.',onDone:qSolved})}
+function qSolved(){Q.ok[Q.lv]=Math.max(Q.ok[Q.lv],Q.j+1);qStairs();
+  if(Q.j<2){guide(pick(PRAISE),`Jeszcze ${2-Q.j} ${2-Q.j===1?'przykład':'przykłady'} na poziomie ${LV[Q.lv].n}`);setTimeout(()=>{Q.j++;qLoad()},1300);return}
+  if(Q.lv<4){const from=LV[Q.lv].n;Q.lv++;Q.j=0;win(NB(`Poziom ${from} zaliczony! Wchodzisz na ${LV[Q.lv].n}`),true);setTimeout(qLoad,1500);return}
+  qStairs();setTimeout(()=>reward('klucz','Jesteś Mistrzem Dzielenia!'),800)}
+ENTER.klucz=()=>{qLoad();playIntro({kick:'Zadanie z kluczem',num:'A → M',title:'Schody na piramidę',badge:'Strona 117',text:'Wykonaj dzielenie. Jeśli poprawnie rozwiążesz trzy kolejne przykłady z jednego poziomu, możesz przejść na następny poziom.'})};
+qLoad();
+
+/* ======================= wizualizacje zadań ======================= */
+function barsHTML(rows,max){return `<div class="bars">${rows.map(r=>`<div class="bar"><div class="who">${NB(r.who)}</div><div class="track">${r.segs.map(s=>`<div class="seg ${s.k}" style="left:${s.x/max*100}%;width:${s.w/max*100}%">${s.w/max>.07?(s.t??''):''}</div>`).join('')}</div></div>`).join('')}</div>`}
+const chips=list=>`<div class="row" style="justify-content:center">${list.map(t=>`<span class="chip" style="display:inline-grid;place-items:center">${NB(t)}</span>`).join('')}</div>`;
+// pasek „ile razy”: przykładamy mały pasek
+function measure(v,{big,small,bigName,smallName,unit=''}){let n=0;const d=()=>{const tiles=Array.from({length:n},(_,i)=>({x:i*small,w:small,k:'small',t:''}));
+  v.innerHTML=barsHTML([{who:bigName,segs:[{x:0,w:big,k:'big',t:fmt(big)+unit}]},{who:smallName,segs:n?tiles:[{x:0,w:small,k:'small',t:''}]}],big)+`<div class="row"><button class="btn" type="button">Przyłóż mały pasek</button><button class="btn" type="button">Do końca</button><span class="count">${NB(n?`Przyłożono ${n} razy`+(n*small===big?' – mieści się dokładnie!':''):'Ile razy mały pasek zmieści się w dużym?')}</span></div>`;
+  const [b1,b2]=v.querySelectorAll('button');b1.onclick=()=>{if(n*small<big){n++;tone(400+n*20,0,'triangle',.08,.1);d()}};b2.onclick=()=>{n=big/small;whoosh();d()}};d()}
+const coin=()=>`<svg viewBox="0 0 40 40" width="34"><circle cx="20" cy="20" r="17" fill="#e8b84a" stroke="#2a2140" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="#2a2140">2</text></svg>`;
+
+/* ======================= zadania z podręcznika ======================= */
+const SETA=[
+ {n:1,title:'Karty z samochodami',story:'Kamil ma 48 kart z samochodami, a jego młodszy brat Arek ma ich 4 razy mniej. Ile kart z samochodami ma Arek?',
+  vis:v=>{v.innerHTML=barsHTML([{who:'Kamil',segs:[{x:0,w:48,k:'big',t:'48'}]},{who:'Arek',segs:[{x:0,w:12,k:'small',t:'?'}]}],48)+chips(['4 razy mniej → dzielę przez 4'])},
+  tpl:'48 : 4 = (40 + 8) : 4 = {} + {} = {}\nSprawdzenie: {} · 4 = 48\nOdp. Arek ma {} kart.',
+  blanks:[{v:10},{v:2},{v:12,traps:[[44,'To 48 − 4. „4 razy mniej” – dzielimy!'],[192,'To mnożenie. „Razy mniej” – dzielimy.']]},{v:12},{v:12,traps:[[44,'„4 razy mniej” – dzielimy przez 4.']]}]},
+ {n:2,title:'Uczniowie w klasie',story:'W naszej szkole jest 600 uczniów, a w naszej klasie jest ich 20 razy mniej. Ilu uczniów jest w naszej klasie?',
+  vis:v=>{v.innerHTML=`<div class="eqline">${NB('60')}<span class="z" style="text-decoration:line-through">0</span> : 2<span class="z" style="text-decoration:line-through">0</span></div>${chips(['skreślam po jednym zerze'])}`},
+  tpl:'600 : 20 = 60 : {} = {}\nSprawdzenie: {} · 20 = 600\nOdp. W naszej klasie jest {} uczniów.',
+  blanks:[{v:2},{v:30,traps:[[3,'Skreśl tyle samo zer: po jednym. 60 : 2 = ?'],[580,'To 600 − 20. „20 razy mniej” – dzielimy!'],[300,'Skreśl zero też w dzielnej: 60 : 2.']]},{v:30},{v:30,traps:[[580,'„Razy mniej” – dzielimy.']]}]},
+ {n:3,title:'Zgrzewki wody',story:'W magazynie jest 2400 butelek wody mineralnej. Butelki są pakowane w zgrzewki po 6 sztuk. Ile zgrzewek wody mineralnej jest w magazynie?',
+  vis:v=>{v.innerHTML=`<svg viewBox="0 0 120 70" width="170" aria-hidden="true"><rect x="4" y="30" width="112" height="36" rx="6" fill="#e1eafa" stroke="#2a2140" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<rect x="${10+i*17.5}" y="8" width="12" height="50" rx="5" fill="#9fd3f0" stroke="#2a2140" stroke-width="2.5"/><rect x="${12+i*17.5}" y="3" width="8" height="7" rx="2" fill="#1f5aa6"/>`).join('')}</svg>${chips(['1 zgrzewka = 6 butelek','ile razy 6 mieści się w 2400?'])}`},
+  tpl:'Bez zer: 24 : 6 = {}\nDokładam {} zera\n2400 : 6 = {}\nOdp. W magazynie jest {} zgrzewek.',
+  blanks:[{v:4},{v:2},{v:400,traps:[[40,'Dołóż oba odłożone zera.'],[4000,'Za dużo zer – odłożyliśmy dwa.'],[2394,'To 2400 − 6. Dzielimy!']]},{v:400}]},
+ {n:4,title:'Monety dla nowożeńców',story:'Na ślub kuzynki Asia zebrała kwotę 216 gr w monetach dwugroszowych, którymi chciała obsypać nowożeńców. Ile monet zebrała Asia?',
+  vis:v=>{v.innerHTML=`<div class="row" style="justify-content:center">${coin()+coin()+coin()+coin()+coin()}<span class="count">…</span></div>${chips(['1 moneta = 2 gr','216 = 200 + 16'])}`},
+  tpl:'216 : 2 = (200 + 16) : 2 = {} + {} = {}\nSprawdzenie: {} · 2 = 216\nOdp. Asia zebrała {} monet.',
+  blanks:[{v:100,traps:[[10,'200 : 2 = 100, nie 10.']]},{v:8},{v:108,traps:[[18,'Zgubiona setka! 200 : 2 = 100.'],[432,'To mnożenie. Dzielimy przez 2.']]},{v:108},{v:108,traps:[[18,'200 : 2 = 100, więc wynik ma setkę.']]}]},
+ {n:5,title:'Żarłacze',story:'Żarłacz biały waży 5000 kg, a żarłacz błękitny waży 200 kg. Ile razy cięższy jest żarłacz biały od żarłacza błękitnego?',
+  vis:v=>measure(v,{big:5000,small:200,bigName:'żarłacz biały',smallName:'żarłacz błękitny',unit:' kg'}),
+  tpl:'5000 : 200 = 50 : {} = {}\nSprawdzenie: {} · 200 = 5000\nOdp. Żarłacz biały jest {} razy cięższy.',
+  blanks:[{v:2},{v:25,traps:[[4800,'To 5000 − 200, czyli „o ile”. Tu pytamy „ile razy”.'],[250,'Skreśl po dwa zera: 50 : 2.']]},{v:25},{v:25,traps:[[4800,'„Ile razy” – dzielimy.']]}]}];
+const SETB=[
+ {n:6,title:'Książki Marysi',story:'Marysia ma w swoim pokoju 40 książek. Jej rodzice mają o 760 książek więcej niż Marysia. Ile razy więcej książek mają rodzice?',
+  vis:v=>{v.innerHTML=barsHTML([{who:'Marysia',segs:[{x:0,w:40,k:'small',t:'40'}]},{who:'rodzice',segs:[{x:0,w:40,k:'small',t:''},{x:40,w:760,k:'extra',t:'o 760 więcej'}]}],800)+`<div class="count">${NB('Co musisz wiedzieć najpierw?')}</div>`},
+  tpl:'Rodzice: 40 + 760 = {}\n{} : 40 = 80 : 4 = {}\nOdp. Rodzice mają {} razy więcej książek.',
+  blanks:[{v:800,traps:[[720,'Rodzice mają więcej – dodajemy.']]},{v:800},{v:20,traps:[[19,'To 760 : 40. Ale 760 to różnica, a nie liczba książek rodziców!'],[760,'To „o ile”. Pytamy „ile razy”.']]},{v:20,traps:[[19,'Dziel liczbę książek rodziców: 800 : 40.']]}]},
+ {n:7,title:'Jeleń i zając',story:'Jeleń waży 200 kg, a zając jest od niego o 195 kg lżejszy. Ile razy zając jest lżejszy od jelenia?',
+  vis:v=>{v.innerHTML=barsHTML([{who:'jeleń',segs:[{x:0,w:200,k:'big',t:'200 kg'}]},{who:'zając',segs:[{x:0,w:5,k:'small',t:''},{x:5,w:195,k:'ghost',t:''}]}],200)+`<div class="count">${NB('Najpierw policz, ile waży zając.')}</div>`},
+  tpl:'Zając: 200 − 195 = {} kg\n200 : {} = {}\nOdp. Zając jest {} razy lżejszy od jelenia.',
+  blanks:[{v:5,traps:[[395,'Zając jest lżejszy – odejmujemy.']]},{v:5},{v:40,traps:[[195,'To „o ile”. Pytamy „ile razy”.']]},{v:40}]},
+ {n:8,title:'Pralka na raty',story:'Państwo Nowakowscy kupili pralkę na raty. Pralka kosztuje 1475 zł. Pierwsza rata to 225 zł, pozostałe raty po 125 zł. Na ile rat została rozłożona spłata tej pralki?',
+  vis:v=>{v.innerHTML=barsHTML([{who:'pralka 1475 zł',segs:[{x:0,w:225,k:'extra',t:'225'},...Array.from({length:10},(_,i)=>({x:225+i*125,w:125,k:i%2?'small':'big',t:''}))]}],1475)+chips(['pierwsza rata: 225 zł','pozostałe raty po 125 zł'])},
+  tpl:'Po pierwszej racie: 1475 − 225 = {} zł\n{} : 125 = {}\nWszystkich rat: {} + 1 = {}\nOdp. Spłatę rozłożono na {} rat.',
+  blanks:[{v:1250,traps:[[1700,'Pierwszą ratę odejmujemy.']]},{v:1250},{v:10},{v:10},{v:11},{v:11,traps:[[10,'10 to tylko raty po pierwszej. Pytamy o wszystkie raty!']]}]},
+ {n:10,title:'Razy mniej czy o mniej?',story:'Która kwota jest większa: a) 10 razy mniej od 3600 zł czy o 100 zł mniej od 360 zł, b) 100 razy mniej od 4800 zł czy o 1000 zł mniej od 4800 zł?',
+  vis:v=>{v.innerHTML=`<div class="label">a)</div>${barsHTML([{who:'10 razy mniej od 3600',segs:[{x:0,w:360,k:'big',t:'?'}]},{who:'o 100 mniej od 360',segs:[{x:0,w:260,k:'small',t:'?'}]}],400)}<div class="label">b)</div>${barsHTML([{who:'100 razy mniej od 4800',segs:[{x:0,w:48,k:'big',t:''}]},{who:'o 1000 mniej od 4800',segs:[{x:0,w:3800,k:'small',t:'?'}]}],4800)}<div class="count">${NB('„razy mniej” – dzielę, „o mniej” – odejmuję')}</div>`},
+  tpl:'a) 3600 : 10 = {} zł\n360 − 100 = {} zł\nWiększa jest kwota {} zł.\nb) 4800 : 100 = {} zł\n4800 − 1000 = {} zł\nWiększa jest kwota {} zł.',
+  blanks:[{v:360,traps:[[3590,'„Razy mniej” – dzielimy przez 10.']]},{v:260},{v:360,traps:[[260,'Porównaj: 360 i 260.']]},{v:48,traps:[[4700,'„Razy mniej” – dzielimy przez 100.']]},{v:3800},{v:3800,traps:[[48,'Porównaj: 48 i 3800.']]}]},
+ {n:12,title:'Ile to godzin?',story:'Ile to godzin: a) 120 minut, b) 480 minut, c) 1200 minut?',
+  vis:v=>{v.innerHTML=chips(['1 h = 60 min'])+`<div class="eqline" style="font-size:1.6rem">${NB('120 : 60 = 12 : 6')}</div><div class="count">${NB('Skreśl po jednym zerze i podziel przez 6.')}</div>`},
+  tpl:'a) 120 min = {} h\nb) 480 min = {} h\nc) 1200 min = {} h',
+  blanks:[{v:2,traps:[[12,'Godzina ma 60 minut, nie 10. Dzielimy przez 60.']]},{v:8,traps:[[48,'Dzielimy przez 60: 48 : 6.']]},{v:20,traps:[[12,'Godzina ma 60 minut, nie 100.'],[120,'Dzielimy przez 60, a nie przez 10.'],[200,'Skreśl jedno zero i podziel przez 6: 120 : 6.']]}],general:'Godzina ma 60 minut: skreśl po jednym zerze i podziel przez 6.'}];
+
+function TaskSet(sec,list,page,key){this.sec=sec;this.list=list;this.page=page;this.key=key;this.i=0;this.done=new Set();this.api=null;
+  const s=sec;this.nav=s.querySelector('.tnav');s.querySelector('.tprev').onclick=()=>this.open(this.i-1,true);s.querySelector('.tnextb').onclick=()=>this.open(this.i+1,true)}
+TaskSet.prototype.renderNav=function(){this.nav.innerHTML=this.list.map((t,j)=>`<button type="button" class="${j===this.i?'on':''} ${this.done.has(j)?'done':''}">${this.done.has(j)?'✓ ':''}${t.n}</button>`).join('');
+  [...this.nav.children].forEach((b,j)=>b.onclick=()=>this.open(j,true));
+  this.sec.querySelector('.tprev').disabled=this.i===0;this.sec.querySelector('.tnextb').disabled=this.i===this.list.length-1};
+TaskSet.prototype.open=function(j,intro){if(j<0||j>=this.list.length)return;this.i=j;const t=this.list[j],s=this.sec;
+  s.querySelector('.ttitle').textContent=NB(`Zadanie ${t.n} · ${t.title}`);s.querySelector('.tstory').textContent=NB(t.story);t.vis(s.querySelector('.vis'));
+  this.api=makeAnswer(s.querySelector('.tans'),{tpl:t.tpl,blanks:t.blanks,general:t.general,onDone:()=>this.solved(j)});this.renderNav();
+  if(intro)playIntro({kick:'Zadanie',num:t.n,title:t.title,badge:`Strona ${this.page}`,text:t.story})};
+TaskSet.prototype.solved=function(j){this.done.add(j);this.renderNav();const t=this.list[j];
+  if(this.done.size===this.list.length)setTimeout(()=>reward(this.key,`Wszystkie zadania ze strony ${this.page}!`),300);else win(`Zadanie ${t.n} rozwiązane!`,true)};
+TaskSet.prototype.enter=function(){this.open(this.i,true)};
+const TASKS={A:new TaskSet($('#z117'),SETA,117,'z117'),B:new TaskSet($('#z118'),SETB,118,'z118')};
+PADS.z117=()=>TASKS.A.api;PADS.z118=()=>TASKS.B.api;ENTER.z117=()=>TASKS.A.enter();ENTER.z118=()=>TASKS.B.enter();
+TASKS.A.open(0,false);TASKS.B.open(0,false);
+
+/* ======================= zagadki Sfinksa ======================= */
+const BT={hp:100,lives:3,combo:0,q:null,on:false,t0:0,dur:13000,raf:0};
+const uniq=a=>a.filter((v,i,s)=>v>0&&Number.isInteger(v)&&s.indexOf(v)===i);
+function bQuestion(){const k=rnd(0,3);let t,a,o;
+  if(k===0){const q=rnd(12,99)*pick([1,10]),m=pick([10,100,1000]);a=q;t=`${fmt(q*m)} : ${fmt(m)}`;o=[a,a*10,a/10,q*m-m]}
+  else if(k===1){const d=rnd(2,9),b=rnd(2,9),z=rnd(2,3);a=b*10**z;t=`${fmt(d*b*10**z)} : ${d}`;o=[a,a/10,a*10,b]}
+  else if(k===2){const d=rnd(2,9),b=rnd(2,9),z=rnd(1,2),e=rnd(1,2);a=b*10**e;t=`${fmt(d*b*10**(z+e))} : ${fmt(d*10**z)}`;o=[a,a*10,a/10,b*10**(z+e)]}
+  else{const d=rnd(2,7),q=rnd(12,29);a=q;t=`${d*q} : ${d}`;o=[a,a+1,a-1,a+10]}
+  o=uniq(o);while(o.length<4)o=uniq([...o,a+rnd(1,9)]);return{t:NB(t+' = ?'),a,o:shuffle(o.slice(0,4))}}
+function bReset(){BT.hp=100;BT.lives=3;BT.combo=0;BT.on=false;cancelAnimationFrame(BT.raf);$('#b-mon').innerHTML=bossSVG();
+  $('#b-q').textContent='Gotowi?';$('#b-opts').innerHTML='';$('#b-fb').textContent='';$('#b-go').hidden=false;$('#b-go').textContent='Do zagadek!';$('#b-said').textContent=NB('„Kto nie podzieli, ten nie przejdzie!”');$('#b-timer').style.width='100%';bHud()}
+function bHud(){$('#b-hp').style.width=BT.hp+'%';$('#b-hpt').textContent=`${BT.hp}/100`;$('#b-hearts').textContent='♥'.repeat(BT.lives)+'♡'.repeat(3-BT.lives);$('#b-combo').textContent=BT.combo>1?`Seria: ${BT.combo}`:''}
+function bNext(){if(!BT.on)return;BT.q=bQuestion();$('#b-q').textContent=BT.q.t;$('#b-fb').textContent='';
+  $('#b-opts').innerHTML=BT.q.o.map(v=>`<button class="opt" type="button" data-v="${v}">${fmt(v)}</button>`).join('');BT.t0=performance.now();BT.lock=false;
+  cancelAnimationFrame(BT.raf);const tick=n=>{const p=1-(n-BT.t0)/BT.dur;$('#b-timer').style.width=Math.max(0,p*100)+'%';if(p<=0&&!BT.lock){bAnswer(null);return}if(BT.on&&!BT.lock)BT.raf=requestAnimationFrame(tick)};BT.raf=requestAnimationFrame(tick)}
+function bAnswer(v,btn){if(BT.lock||!BT.on)return;BT.lock=true;cancelAnimationFrame(BT.raf);const ok=v===BT.q.a,fb=$('#b-fb'),el=(performance.now()-BT.t0)/1000;
+  [...$('#b-opts').children].forEach(b=>{if(+b.dataset.v===BT.q.a)b.classList.add('ok');else if(b===btn)b.classList.add('no')});
+  if(ok){BT.combo++;const crit=el<5,dmg=Math.min(BT.hp,(crit?16:10)+Math.min(8,(BT.combo-1)*2));BT.hp-=dmg;fb.className='fb ok';fb.textContent=crit?`Cios krytyczny! −${dmg}`:`Trafienie! −${dmg}`;
+    const boss=$('#b-boss');boss.classList.remove('hit');void boss.offsetWidth;boss.classList.add('hit');const d=document.createElement('div');d.className='dmg';d.textContent='−'+dmg;d.style.left=(30+Math.random()*40)+'%';d.style.top='40%';boss.appendChild(d);setTimeout(()=>d.remove(),900);
+    tone(crit?220:330,0,'square',.12,.15);tone(crit?880:660,.05,'triangle',.12,.25);$('#b-said').textContent=NB(pick(['„Grrr! Dobrze dzielisz!”','„Jak to zrobiłeś tak szybko?!”','„Moje zagadki się kończą!”','„Na Ra! Znowu dobrze!”']))}
+  else{BT.combo=0;BT.lives--;fb.className='fb no';fb.textContent=NB(v==null?`Czas minął! ${BT.q.t.replace('?',fmt(BT.q.a))}`:`Sfinks kontruje! Dobra odpowiedź: ${fmt(BT.q.a)}`);buzz();$('#b-said').textContent=NB('„Ha! Sprawdź mnożeniem następnym razem!”')}
+  bHud();
+  if(BT.hp<=0){BT.on=false;$('#b-q').textContent='Sfinks pokonany!';$('#b-opts').innerHTML='';$('#b-go').hidden=false;$('#b-go').textContent='Jeszcze raz';$('#b-said').textContent=NB('„Przejdź, mądry skrybo!”');setTimeout(()=>reward('turniej','Sfinks Cię przepuścił!'),900);return}
+  if(BT.lives<=0){BT.on=false;$('#b-q').textContent='Sfinks wygrał tę rundę';$('#b-opts').innerHTML='';$('#b-go').hidden=false;$('#b-go').textContent='Spróbuj ponownie';guide('Nie poddawaj się!',NB('Przypomnij sobie sprytne sposoby i wróć do Sfinksa.'),false,3000);return}
+  setTimeout(bNext,ok?900:1700)}
+$('#b-opts').onclick=e=>{const b=e.target.closest('.opt');if(b)bAnswer(+b.dataset.v,b)};
+$('#b-go').onclick=()=>{bReset();BT.on=true;$('#b-go').hidden=true;bNext()};
+ENTER.turniej=()=>{if(!BT.on)bReset()};
+bReset();
+
+/* ======================= podsumowanie ======================= */
+$('#f-vote').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#f-vote .chip').forEach(c=>c.classList.toggle('on',c===b));ding();const fb=$('#f-fb');fb.className='fb ok';fb.textContent=NB('Każdy sposób jest dobry, jeśli kawałki łatwo dzielą się przez dzielnik. Wynik zawsze 24!')};
+let fApi=makeAnswer($('#f-ans'),{tpl:'87 : 3 = (60 + 27) : 3 = {} + {} = {}\nSprawdzenie: {} · 3 = 87',blanks:[{v:20},{v:9},{v:29,traps:[[47,'Podziel też 27 przez 3.']]},{v:29}],general:'60 : 3 = 20, a 27 : 3 = 9.',onDone:()=>reward('final','Złoty kamień na szczycie piramidy!')});
+PADS.final=()=>fApi;
+
+/* ======================= start ======================= */
+fixTree(document.querySelector('.app'));fixTree($('#hutch'));
+renderHutch();
+const h0=stations.findIndex(s=>'#'+s.id===location.hash);go(h0>=0?h0:0);
+</script>
+
+</body></html>

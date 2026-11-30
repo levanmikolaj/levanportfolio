@@ -1,0 +1,935 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sprytne mnożenie z Leonardem</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: podróż do średniowiecznej Pizy – jeden ekran, u góry etapy i Królikarnia, w środku etap, przewodnik Leonardo w rogu. Jasny, „pergaminowy” wygląd. */
+:root{
+  --sky:#fbf1de; --sky2:#f3e1bf; --card:#fffdf7; --ink:#2a2140; --muted:#6a5d78; --line:#e6d2ad;
+  --blue:#c8553d; --blue-d:#94361f; --blue-s:#fde4d8; --sun:#f2b632; --sun-s:#fff1c9; --leaf:#2a9a64; --leaf-s:#d9f2e4;
+  --berry:#d02f5a; --berry-s:#ffe0e8; --grape:#6d43c9; --grape-s:#ece4ff; --orange:#f07c1f; --orange-s:#ffe6cf; --teal:#178f9a; --sea:#2d6cdf; --sea-s:#e1eaff;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif; --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+html{font-size:clamp(14px,.3vw + .95vh + 3px,21px);height:100%;overflow:hidden}
+body{margin:0;height:100%;background:var(--sky);color:var(--ink);font-family:var(--body);
+  background-image:radial-gradient(circle at 10% 15%,#fff8e8 0 7%,transparent 7.5%),radial-gradient(circle at 88% 8%,#fff8e8 0 5%,transparent 5.5%),radial-gradient(circle at 75% 95%,var(--sky2) 0 13%,transparent 13.5%)}
+.tower{position:fixed;left:1vw;bottom:-2vh;height:46vh;width:auto;opacity:.13;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;height:100%;box-sizing:border-box;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:8px;
+  padding-block:10px 12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.08;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+.top,.tabs,.bottom{flex:none}
+.m{white-space:nowrap}
+.z{color:var(--orange)}
+
+/* nagłówek */
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-size:1.45rem;font-weight:700;color:var(--blue-d)}
+.brand small{color:var(--muted);font-size:.82rem}
+.tright{display:flex;gap:8px;align-items:center}
+.tbtn{min-height:44px;padding:5px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:8px}
+.tbtn.hutch{background:var(--sun);border-color:#d99a0f;padding-left:6px}
+.tbtn.hutch svg{width:34px;height:34px}
+.tbtn.hutch b{font-family:var(--display);font-size:1.15rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tab{flex:none;display:flex;align-items:center;gap:7px;min-height:40px;padding:3px 12px 3px 4px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:.84rem}
+.tab b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue-s);color:var(--blue-d);font-family:var(--display)}
+.tab.done b{background:var(--leaf);color:#fff}
+.tab[aria-current="step"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab[aria-current="step"] b{background:#fff;color:var(--blue-d)}
+
+/* etap */
+.station{flex:1 1 auto;min-height:0;overflow:auto;background:var(--card);border:3px solid var(--line);border-radius:26px;padding:clamp(12px,1.5vw,22px);display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 0 var(--line)}
+.shead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.shead > div{min-width:0;flex:1 1 360px}
+.eyebrow{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.shead h2{font-size:clamp(1.45rem,1.5vw + 1.5vh,2.3rem);color:var(--blue-d)}
+.lead{margin:3px 0 0;color:var(--muted);font-size:.98rem;max-width:70ch}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:50px;padding:8px 18px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:1rem;box-shadow:0 4px 0 var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.pri{background:var(--blue);border-color:var(--blue-d);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+.btn.gold{background:var(--sun);border-color:#d99a0f;box-shadow:0 4px 0 #d99a0f}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
+.chip{min-height:44px;min-width:52px;padding:4px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.on{border-color:var(--blue);background:var(--blue-s);color:var(--blue-d)}
+.chip.done{border-color:var(--leaf);background:var(--leaf-s);color:var(--leaf)}
+.label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.fb{min-height:1.4em;font-weight:800;font-size:1.02rem}.fb.ok{color:var(--leaf)}.fb.no{color:var(--berry)}.fb.info{color:var(--muted)}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;flex:1 1 auto;min-height:0}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.panel{background:var(--sky);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.big{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.story{font-size:clamp(1.05rem,.75vw + 1vh,1.5rem);font-weight:700;line-height:1.35}
+.eqline{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,1.3vw + 1.8vh,2.6rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.pop{animation:popin .45s cubic-bezier(.2,1.6,.4,1) both}@keyframes popin{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+
+/* start */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(12px,3vw,40px);align-items:center;flex:1}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.hero h2{font-size:clamp(2.4rem,3vw + 3vh,4.8rem);color:var(--blue-d)}
+.hero .kick{font-family:var(--display);font-weight:700;color:var(--berry);font-size:1.25rem}
+.goals{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:1.06rem;font-weight:700}
+.goals li::marker{color:var(--leaf)}
+.author{border-top:2px dashed var(--line);padding-top:10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.author b{font-family:var(--display);font-size:1.4rem}
+.heroart{display:flex;align-items:flex-end;gap:0}
+.heroart .leo{height:clamp(180px,38vh,360px);width:auto}
+.heroart .rab{height:clamp(80px,16vh,150px);width:auto;margin-left:-20px}
+
+/* historia */
+.tl{display:flex;flex-direction:column;gap:8px}
+.tcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--sky);border-radius:16px;padding:8px 12px;border:2px solid transparent;text-align:left}
+.tcard .yr{font-family:var(--display);font-weight:700;color:var(--blue-d);background:var(--blue-s);border-radius:12px;padding:6px 10px;min-width:5.6em;text-align:center;font-size:1rem}
+.tcard p{font-weight:700;font-size:.98rem;line-height:1.3}
+.fact{background:var(--sun-s);border:2px dashed #d99a0f;border-radius:16px;padding:8px 12px;font-weight:800}
+.roman{font-family:Georgia,"Times New Roman",serif;letter-spacing:.06em}
+
+/* kropki */
+.drow{display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;row-gap:10px}
+.dcard{width:clamp(48px,5.4vw,84px);aspect-ratio:3/4;border-radius:12px;border:3px solid var(--ink);background:#fff;display:grid;grid-template-columns:repeat(2,1fr);place-items:center;padding:calc(clamp(48px,5.4vw,84px)*.1);box-sizing:border-box;box-shadow:0 4px 0 var(--line);transition:background .25s}
+.dcard i{display:block;width:62%;aspect-ratio:1;border-radius:50%;background:var(--ink)}
+.dgap{width:clamp(16px,1.5vw,26px);border:0;background:none;padding:0;position:relative}
+.dgap::before{content:"";position:absolute;left:50%;top:6%;bottom:6%;border-left:3px dotted var(--line)}
+.dgap.cut::before{border-left:4px dashed var(--berry)}
+.dgap.cut::after{content:"✂";position:absolute;left:50%;top:-14px;transform:translateX(-50%);color:var(--berry);font-size:1.1rem;font-weight:800}
+.calc{display:flex;flex-direction:column;gap:4px}
+.calc .eqline{font-size:clamp(1.2rem,1vw + 1.4vh,2rem)}
+
+/* tabela pozycyjna */
+.pv{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff}
+.pv .h{font-size:.68rem;font-weight:800;text-align:center;padding:4px 2px;background:var(--sun-s);border-right:2px solid var(--line);line-height:1.1;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.pv .h:last-child{border-right:0}
+.pvrow{grid-column:1/-1;position:relative;height:clamp(64px,11vh,110px);background:repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 2px),var(--line) calc(100%/7 - 2px) calc(100%/7))}
+.pvd{position:absolute;top:0;bottom:0;width:calc(100%/7);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:clamp(2rem,2.6vw + 2.4vh,4.2rem);transition:left .9s cubic-bezier(.3,1.25,.5,1)}
+.pvd.zero{color:var(--orange);animation:popin .5s cubic-bezier(.2,1.6,.4,1) both}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{min-height:66px;border-radius:18px;border:3px solid var(--line);background:var(--card);font-family:var(--display);font-weight:700;font-size:clamp(1.2rem,1vw + 1.3vh,1.9rem);box-shadow:0 5px 0 var(--line);white-space:nowrap}
+.opt.ok{border-color:var(--leaf);background:var(--leaf-s);color:var(--leaf);box-shadow:0 5px 0 var(--leaf)}
+.opt.no{border-color:var(--berry);background:var(--berry-s);color:var(--berry);box-shadow:0 5px 0 var(--berry)}
+
+/* odkładanie zer */
+.ztiles{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.dt{min-width:1.15em;height:1.5em;display:grid;place-items:center;border-radius:14px;border:3px solid var(--ink);background:#fff;font-family:var(--display);font-weight:700;font-size:clamp(2rem,2.2vw + 2.4vh,3.8rem);padding:0 .08em;box-shadow:0 5px 0 var(--line)}
+.dt.zb{background:var(--orange-s);color:var(--orange);border-color:var(--orange)}
+.dt.gone{visibility:hidden}
+.ztiles .op{font-family:var(--display);font-weight:700;font-size:clamp(2rem,2vw + 2vh,3.4rem);margin:0 .2em}
+.zsp{width:.4em}
+.basket{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:72px;border:3px dashed var(--orange);border-radius:18px;background:var(--orange-s);padding:6px 12px}
+.basket .dt{font-size:clamp(1.4rem,1.4vw + 1.6vh,2.4rem)}
+
+/* pary */
+.ftiles{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;min-height:clamp(90px,14vh,140px)}
+.ftile{min-width:1.6em;height:1.45em;border-radius:20px;border:4px solid var(--ink);background:#fff;font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,2.6vw + 3vh,4.6rem);padding:0 .2em;box-shadow:0 6px 0 var(--line);transition:transform .2s}
+.ftile.sel{background:var(--sun);transform:translateY(-8px);box-shadow:0 12px 0 #d99a0f}
+.ftile.smart{background:var(--leaf-s);border-color:var(--leaf);color:var(--leaf)}
+.ftiles .dot{font-family:var(--display);font-weight:700;font-size:clamp(2rem,2vw + 2vh,3.4rem)}
+.rada{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.flip{min-height:58px;border-radius:14px;border:2px solid var(--line);background:#fff;font-family:var(--display);font-weight:700;font-size:clamp(1rem,.8vw + 1vh,1.4rem);box-shadow:0 4px 0 var(--line);white-space:nowrap}
+.flip.on{background:var(--sun-s);border-color:#d99a0f}
+
+/* siatki */
+.gridbox{width:100%;touch-action:none;user-select:none;display:flex;justify-content:center;cursor:pointer}
+.gridbox svg{width:100%;height:auto;max-height:30vh}
+#o-grid svg{max-height:26vh}
+#q-ans .answer{font-size:clamp(1.5rem,1.3vw + 2vh,2.8rem);line-height:1.6}
+
+/* schody */
+.stairs{display:flex;align-items:flex-end;gap:6px;height:clamp(150px,30vh,300px)}
+.step{flex:1;border:3px solid var(--ink);border-radius:14px 14px 0 0;background:#fff;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding-top:6px;font-family:var(--display);font-weight:700;font-size:1.2rem;position:relative;cursor:pointer;box-sizing:border-box}
+.step small{font-family:var(--body);font-size:.66rem;font-weight:800;color:var(--muted);text-align:center;line-height:1.1;padding:0 3px}
+.step.done{background:var(--leaf-s);border-color:var(--leaf)}
+.step.cur{background:var(--sun)}
+.step .who{position:absolute;bottom:100%;width:min(100%,70px);height:auto}
+.dots3{display:flex;gap:8px}.dots3 i{width:22px;height:22px;border-radius:50%;background:var(--line)}.dots3 i.on{background:var(--leaf)}
+
+/* zadania */
+.tgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;flex:1 1 auto;min-height:0}
+@media (max-width:900px){.tgrid{grid-template-columns:1fr}}
+.tleft{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tnav{display:flex;gap:6px;flex-wrap:wrap}
+.tnav button{min-height:40px;min-width:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-family:var(--display);font-weight:700;font-size:1rem}
+.tnav button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tnav button.done{background:var(--leaf-s);border-color:var(--leaf);color:var(--leaf)}
+.vis{background:var(--sky);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;min-height:110px;overflow:hidden}
+.vis svg{max-width:100%;height:auto}
+.ans{display:flex;flex-direction:column;gap:8px;min-width:0}
+.answer{font-size:clamp(1rem,.6vw + 1.05vh,1.4rem);font-weight:700;line-height:2.05}
+.answer .ln{white-space:nowrap}
+.blank{display:inline-block;min-width:2.8em;height:1.7em;line-height:1;vertical-align:middle;border:3px dashed var(--muted);border-radius:12px;background:var(--card);font-family:var(--display);font-weight:700;font-size:1.05em;color:var(--sea);padding:0 .3em;margin:0 .1em;white-space:nowrap}
+.blank.act{border-style:solid;border-color:var(--sea);background:var(--sea-s)}
+.blank.ok{border-style:solid;border-color:var(--leaf);background:var(--leaf-s);color:var(--leaf)}
+.blank.no{border-color:var(--berry);background:var(--berry-s);color:var(--berry)}
+.pad{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:540px;--k:clamp(42px,6vh,58px)}
+.key{height:var(--k);border-radius:14px;border:2px solid var(--line);background:var(--card);font-family:var(--display);font-weight:700;font-size:calc(var(--k)*.48);box-shadow:0 4px 0 var(--line);user-select:none}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.key.del{color:var(--berry);grid-column:span 2}
+.key.go{grid-column:span 2;background:var(--leaf);border-color:var(--leaf);color:#fff;font-family:var(--body);font-size:1rem;font-weight:800;box-shadow:0 4px 0 #1b6d45}
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%}
+.vgrid button{min-height:40px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:.78rem;line-height:1.1;padding:2px}
+.vgrid button.on{background:var(--leaf-s);border-color:var(--leaf);color:var(--leaf)}
+.price{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.item{background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:110px}
+.item b{font-family:var(--display);font-size:1.1rem}
+.tag{background:var(--sun);border-radius:8px;padding:1px 10px;font-family:var(--display);font-weight:700}
+
+/* paski */
+.bars{display:flex;flex-direction:column;gap:8px;width:100%}
+.bar{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:10px;align-items:center}
+.bar .who{font-weight:800;font-size:.9rem}
+.track{position:relative;height:clamp(28px,4.2vh,42px)}
+.seg{position:absolute;top:0;bottom:0;border:2px solid var(--ink);border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:.9rem;overflow:hidden;transition:width .6s cubic-bezier(.3,1.3,.5,1)}
+.seg.big{background:var(--sun)}.seg.small{background:var(--teal);color:#fff}.seg.extra{background:var(--orange);color:#fff}
+
+/* turniej */
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;flex:1 1 auto;min-height:0}
+@media (max-width:860px){.arena{grid-template-columns:1fr}}
+.boss{background:linear-gradient(180deg,#3b2366,#6d3fa8);border-radius:22px;padding:14px;color:#fff;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:space-between;position:relative;overflow:hidden;min-height:250px}
+.boss .nm{font-family:var(--display);font-size:1.35rem;font-weight:700;align-self:stretch;display:flex;justify-content:space-between;gap:10px}
+.hpbar{align-self:stretch;height:20px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden;border:2px solid rgba(255,255,255,.5)}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5e7e,#f2b632);transition:width .5s}
+.boss svg{height:clamp(130px,25vh,250px);width:auto}
+.boss.hit svg{animation:hit .4s}@keyframes hit{20%{transform:translateX(-12px) rotate(-6deg);filter:brightness(1.8)}60%{transform:translateX(10px) rotate(4deg)}}
+.dmg{position:absolute;font-family:var(--display);font-weight:700;font-size:2.4rem;color:var(--sun);text-shadow:0 3px 0 #3b2366;animation:dmg .9s ease-out forwards;pointer-events:none}
+@keyframes dmg{from{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1;transform:translateY(-10px) scale(1.2)}to{transform:translateY(-70px);opacity:0}}
+.hearts{font-size:1.6rem;color:var(--berry);letter-spacing:3px}
+.timer{height:8px;border-radius:999px;background:var(--line);overflow:hidden}.timer i{display:block;height:100%;background:var(--sea)}
+
+/* podsumowanie */
+.meth{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mcard{background:var(--sky);border-radius:16px;padding:8px 12px;border:2px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:2px}
+.mcard b{font-family:var(--display);font-size:1.1rem;color:var(--blue-d)}
+.mcard span{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goldq{font-family:var(--display);font-weight:600;font-size:clamp(1.3rem,1.2vw + 1.6vh,2.3rem);color:var(--blue-d);background:var(--sun-s);border-radius:18px;padding:10px 16px;border:3px solid var(--sun);line-height:1.2}
+
+/* dół */
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bottom .btn{min-height:44px;padding:4px 16px}
+.count{color:var(--muted);font-weight:800}
+
+/* przewodnik */
+.guide{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:flex-end;gap:6px;pointer-events:none;animation:gin .55s cubic-bezier(.2,1.5,.4,1) both}
+.guide.big{left:0;right:0;justify-content:center}
+.guide.leave{animation:gout .35s ease forwards}
+@keyframes gin{from{transform:translateY(110%)}to{transform:none}}@keyframes gout{to{transform:translateY(120%);opacity:0}}
+.guide svg{width:clamp(90px,15vh,150px);height:auto}
+.guide.big svg{width:clamp(140px,28vh,260px)}
+.bubble{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:10px 16px;max-width:min(440px,60vw);margin-bottom:clamp(50px,9vh,110px);box-shadow:5px 5px 0 var(--line)}
+.guide.big .bubble{margin-bottom:clamp(90px,18vh,200px)}
+.bubble b{display:block;font-family:var(--display);font-size:clamp(1.15rem,.8vw + 1.4vh,1.8rem);line-height:1.15}
+.bubble span{display:block;color:var(--muted);font-weight:700;margin-top:3px}
+.bubble span:empty{display:none}
+.hopper{position:fixed;bottom:max(6px,env(safe-area-inset-bottom,0px));left:-140px;z-index:31;pointer-events:none;animation:hopx 2.6s linear forwards}
+.hopper svg{width:clamp(70px,11vh,120px);height:auto;animation:hopy .43s cubic-bezier(.3,0,.7,1) infinite alternate;transform-origin:50% 100%}
+@keyframes hopx{to{left:calc(100vw + 40px)}}
+@keyframes hopy{from{transform:translateY(0) scaleY(.88)}to{transform:translateY(-12vh) scaleY(1.04)}}
+
+/* nakładki */
+.overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;background:var(--blue);color:#fff;cursor:pointer;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
+.overlay.bunny{background:var(--leaf)}
+.overlay .rays{position:absolute;left:50%;top:50%;width:250vmax;height:250vmax;margin:-125vmax 0 0 -125vmax;background:repeating-conic-gradient(rgba(255,255,255,.09) 0 9deg,transparent 9deg 18deg);animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+.ibox{position:relative;display:flex;flex-direction:column;align-items:center;gap:2vh;text-align:center;width:min(1000px,100%);cursor:default}
+.ikick{font-family:var(--display);font-weight:700;font-size:clamp(1.4rem,4.5vh,3rem);letter-spacing:.1em;text-transform:uppercase;animation:fade .4s both}
+.inum{font-family:var(--display);font-weight:700;font-size:clamp(6rem,30vh,20rem);line-height:.85;color:var(--sun);text-shadow:0 .05em 0 rgba(0,0,0,.2);animation:boom .75s cubic-bezier(.2,1.7,.4,1) .1s both;transition:font-size .5s;white-space:nowrap}
+.ititle{font-family:var(--display);font-weight:600;font-size:clamp(1.6rem,5.5vh,3.6rem);animation:fade .4s .45s both}
+.ibadge{background:rgba(255,255,255,.14);border:2px solid #fff;border-radius:999px;padding:4px 18px;font-weight:800;font-size:clamp(.95rem,2.2vh,1.3rem);animation:fade .4s .6s both}
+.itext,.igo{display:none}
+.overlay.read .inum{font-size:clamp(3rem,11vh,7rem)}.overlay.read .ititle{font-size:clamp(1.3rem,3.6vh,2.4rem)}
+.overlay.read .itext{display:block;background:#fff;color:var(--ink);border-radius:26px;padding:3vh clamp(16px,4vw,52px);font-size:clamp(1.25rem,1.3vw + 2.3vh,2.6rem);font-weight:700;line-height:1.35;max-width:34ch;box-shadow:0 12px 0 rgba(0,0,0,.18);animation:cardin .55s cubic-bezier(.2,1.5,.4,1) both}
+.itext .w{display:inline-block;animation:fade .35s both}
+.overlay.read .igo,.igo.show{display:inline-flex;background:var(--sun);color:var(--ink);border:0;font-weight:800;font-size:clamp(1.15rem,3vh,1.7rem);min-height:clamp(56px,8.5vh,80px);padding:8px 40px;border-radius:20px;box-shadow:0 8px 0 rgba(0,0,0,.2);animation:fade .4s both,pulse 1.5s 1.4s ease-in-out infinite;align-items:center}
+.itap{position:absolute;bottom:max(14px,env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:.9rem;opacity:.75}
+.overlay.read .itap{display:none}
+.overlay.out{animation:zout .45s ease forwards;pointer-events:none}
+@keyframes zout{to{opacity:0;transform:scale(1.12)}}
+@keyframes boom{from{transform:scale(0) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes cardin{from{opacity:0;transform:scale(.6) translateY(40px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.bnrow{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:900px}
+.bnrow svg{width:clamp(36px,6vh,64px);height:auto;animation:popin .5s cubic-bezier(.2,1.6,.4,1) both}
+.bnrow .new{filter:drop-shadow(0 0 8px #fff)}
+.station.enter > *{animation:fade .45s both}.station.enter > *:nth-child(2){animation-delay:.07s}.station.enter > *:nth-child(n+3){animation-delay:.14s}
+
+/* Królikarnia */
+#hutch{position:fixed;inset:0;z-index:35;background:rgba(42,33,64,.55);display:grid;place-items:center;padding:16px}
+.hcard{width:min(900px,100%);max-height:100%;overflow:auto;background:var(--sun-s);border:4px solid var(--ink);border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.seq{display:flex;gap:6px;flex-wrap:wrap}
+.seq span{min-width:44px;height:44px;border-radius:12px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.2rem;padding:0 6px}
+.seq span.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.hgrid{display:flex;flex-wrap:wrap;gap:2px}
+.hgrid svg{width:34px;height:auto}
+@media (max-width:700px),(max-height:520px){html{overflow:auto}html,body{height:auto}.app{height:auto}.station{overflow:visible}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="rab" viewBox="0 0 100 112">
+    <g stroke="#2a2140" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="35" cy="30" rx="11" ry="27" transform="rotate(-14 35 30)" fill="#fffaf0"/>
+      <ellipse cx="35" cy="32" rx="5" ry="18" transform="rotate(-14 35 32)" fill="#ffb3c4" stroke="none"/>
+      <ellipse cx="65" cy="30" rx="11" ry="27" transform="rotate(14 65 30)" fill="#fffaf0"/>
+      <ellipse cx="65" cy="32" rx="5" ry="18" transform="rotate(14 65 32)" fill="#ffb3c4" stroke="none"/>
+      <ellipse cx="50" cy="94" rx="28" ry="17" fill="#fffaf0"/>
+      <circle cx="50" cy="64" r="26" fill="#fffaf0"/>
+      <ellipse cx="36" cy="106" rx="10" ry="5" fill="#fffaf0"/><ellipse cx="64" cy="106" rx="10" ry="5" fill="#fffaf0"/>
+    </g>
+    <circle cx="41" cy="61" r="4.5" fill="#2a2140"/><circle cx="59" cy="61" r="4.5" fill="#2a2140"/>
+    <circle cx="42.5" cy="59.5" r="1.6" fill="#fff"/><circle cx="60.5" cy="59.5" r="1.6" fill="#fff"/>
+    <circle cx="33" cy="71" r="5" fill="#ffb3c4" opacity=".8"/><circle cx="67" cy="71" r="5" fill="#ffb3c4" opacity=".8"/>
+    <path d="M46 68 L54 68 L50 73 Z" fill="#e2366b"/>
+    <path d="M50 73 Q50 78 45 78 M50 73 Q50 78 55 78" fill="none" stroke="#2a2140" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<svg class="tower" viewBox="0 0 120 300" aria-hidden="true"><g transform="rotate(5 60 300)" fill="#94361f">
+  <rect x="30" y="260" width="60" height="40" rx="4"/><rect x="32" y="222" width="56" height="34" rx="4"/><rect x="32" y="186" width="56" height="32" rx="4"/><rect x="32" y="150" width="56" height="32" rx="4"/><rect x="32" y="114" width="56" height="32" rx="4"/><rect x="32" y="78" width="56" height="32" rx="4"/><rect x="34" y="42" width="52" height="32" rx="4"/><rect x="42" y="14" width="36" height="26" rx="4"/><rect x="50" y="2" width="20" height="10" rx="3"/></g></svg>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>Sprytne mnożenie z Leonardem</h1><small>Matematyka z kluczem 4 · dział III, temat 4 · autor: Mikołaj Le Van</small></div>
+    <div class="tright">
+      <button class="tbtn hutch" id="hutchbtn" type="button"><svg viewBox="0 0 100 112" aria-hidden="true"><use href="#rab"/></svg>Króliki <b id="rabn">1</b></button>
+      <button class="tbtn" id="snd" type="button" aria-pressed="true">Dźwięk: wł.</button>
+      <button class="tbtn" id="fs" type="button">Pełny ekran</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Etapy lekcji"></nav>
+
+  <!-- 0 TEMAT -->
+  <section class="station" id="start" data-name="Start">
+    <div class="hero">
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="eyebrow">Matematyka z kluczem 4 · dział III „Mnożenie i dzielenie” · temat 4</div>
+        <div class="kick">Temat lekcji</div>
+        <h2>Sprytne mnożenie</h2>
+        <div class="label">Dziś nauczysz się</div>
+        <ul class="goals">
+          <li>mnożyć przez 10, 100, 1000,</li>
+          <li>mnożyć liczby zakończone zerami,</li>
+          <li>zmieniać kolejność czynników, żeby liczyć łatwiej,</li>
+          <li>mnożyć „po kawałku” – z dodawaniem i z odejmowaniem,</li>
+          <li>wybierać sposób, który pasuje do liczb.</li>
+        </ul>
+        <p class="lead" style="font-size:1.05rem;color:var(--ink);font-weight:700">Przenosimy się do średniowiecznej Pizy. Za każdy rozwiązany etap króliki Leonarda się rozmnażają. Ile ich będzie na końcu lekcji?</p>
+        <div class="author"><span class="label">Autor lekcji</span><b>Mikołaj Le Van</b></div>
+      </div>
+      <div class="heroart"><div id="hero-leo"></div><svg class="rab bob" viewBox="0 0 100 112" aria-hidden="true"><use href="#rab"/></svg></div>
+    </div>
+  </section>
+
+  <!-- 1 HISTORIA -->
+  <section class="station" id="hist" data-name="Leonardo z Pizy" hidden>
+    <div class="shead"><div><div class="eyebrow">Rys historyczny · Piza, ok. 1170–1250</div><h2>Leonardo z Pizy, zwany Fibonaccim</h2>
+      <p class="lead">Syn kupca, który nauczył Europę liczyć cyframi od 0 do 9. To dzięki niemu możemy dziś mnożyć sprytnie!</p></div></div>
+    <div class="split">
+      <div class="tl">
+        <div class="tcard"><span class="yr">ok. 1170</span><p>Leonardo rodzi się w Pizie, we Włoszech – w mieście, w którym stoi Krzywa Wieża.</p></div>
+        <div class="tcard"><span class="yr">młodość</span><p>Pomaga ojcu-kupcowi w porcie Bugia w Afryce. Arabscy kupcy uczą go cyfr przywiezionych z Indii – także zera.</p></div>
+        <div class="tcard"><span class="yr">1202</span><p>Pisze „Liber Abaci”, czyli „Księgę liczenia”. Pokazuje w niej kupcom, jak szybko mnożyć nowymi cyframi.</p></div>
+        <div class="tcard"><span class="yr">ok. 1225</span><p>Cesarz Fryderyk II urządza w Pizie turniej zagadek. Leonardo rozwiązuje wszystkie!</p></div>
+        <div class="fact">Nową cyfrę 0 Leonardo nazwał „zephirum”. Od tego słowa pochodzi nasze „zero”.</div>
+      </div>
+      <div class="panel">
+        <div class="label">Pojedynek: cyfry rzymskie kontra cyfry Leonarda</div>
+        <div class="eqline"><span class="roman">CCC · XX</span> = ?</div>
+        <p style="font-weight:700">Rzymianie nie mieli zera. Spróbuj pomnożyć te liczby, nie zamieniając ich na nasze cyfry… Trudne? Kupcy liczyli to na liczydle.</p>
+        <div class="row"><button class="btn gold" id="h-tr" type="button">Zamień na cyfry Leonarda</button></div>
+        <div id="h-new" hidden style="display:flex;flex-direction:column;gap:8px">
+          <div class="eqline pop">300 · 20 = ?</div>
+          <div class="h-ans"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 KROPKI -->
+  <section class="station" id="kropki" data-name="Kropki" hidden>
+    <div class="shead"><div><div class="eyebrow">Na dobry początek · s. 109</div><h2>12 karteczek po 6 kropek</h2>
+      <p class="lead">Dotknij przerwy między karteczkami, żeby podzielić je na grupy. Przy jakim podziale najłatwiej policzyć wszystkie kropki?</p></div></div>
+    <div class="drow" id="d-row"></div>
+    <div class="row"><span class="label">Gotowe podziały</span><button class="chip" data-p="1" type="button">po 1</button><button class="chip" data-p="2" type="button">po 2</button><button class="chip" data-p="10" type="button">10 i 2</button><button class="chip" data-p="0" type="button">bez cięcia</button></div>
+    <div class="split">
+      <div class="panel"><div class="label">Obliczenia</div><div class="calc" id="d-calc"></div></div>
+      <div class="ans" id="d-ans"></div>
+    </div>
+  </section>
+
+  <!-- 3 MASZYNA ZER -->
+  <section class="station" id="maszyna" data-name="Maszyna zer" hidden>
+    <div class="shead"><div><div class="eyebrow">Przykłady z kluczem · poziom A · s. 109</div><h2>Maszyna do zer</h2>
+      <p class="lead">Mnożymy przez 10, 100, 1000… Cyfry przesuwają się w lewo, a na puste miejsca wskakują zera.</p></div>
+      <div class="row" id="m-ex"></div></div>
+    <div class="pv" id="pv"></div>
+    <div class="split">
+      <div class="panel"><div class="eqline" id="m-eq"></div><div class="row"><button class="btn gold" id="m-run" type="button">Uruchom maszynę</button><button class="btn" id="m-reset" type="button">Od nowa</button></div><div class="fb" id="m-info"></div></div>
+      <div class="ans" id="m-ans"></div>
+    </div>
+  </section>
+
+  <!-- 4 ODKŁADAM ZERA -->
+  <section class="station" id="zera" data-name="Odkładam zera" hidden>
+    <div class="shead"><div><div class="eyebrow">Przykłady z kluczem · poziom B · s. 110</div><h2>Odkładam zera, mnożę, dokładam</h2>
+      <p class="lead">Dotknij zer na końcu liczb – odłożysz je do kosza. Pomnóż to, co zostało, a potem dołóż zera do wyniku.</p></div>
+      <div class="row" id="z-ex"></div></div>
+    <div class="ztiles" id="z-tiles"></div>
+    <div class="split">
+      <div class="panel"><div class="label">Kosz na zera</div><div class="basket" id="z-basket"></div><div class="row"><button class="btn" id="z-why" type="button">Dlaczego to działa?</button></div><div class="eqline" id="z-whytxt" hidden style="font-size:clamp(1rem,.8vw + 1.2vh,1.6rem);white-space:normal"></div></div>
+      <div class="ans" id="z-ans"></div>
+    </div>
+  </section>
+
+  <!-- 5 PARY -->
+  <section class="station" id="pary" data-name="Sprytna para" hidden>
+    <div class="shead"><div><div class="eyebrow">Przykłady z kluczem · poziom C · s. 110</div><h2>Szukam sprytnej pary</h2>
+      <p class="lead">Liczby możemy mnożyć w dowolnej kolejności. Dotknij dwóch liczb, które opłaca się pomnożyć najpierw.</p></div>
+      <div class="row" id="p-ex"></div></div>
+    <div class="ftiles" id="p-tiles"></div>
+    <div class="split">
+      <div class="panel"><div class="label">Dobra rada – zapamiętaj te iloczyny (dotknij)</div><div class="rada" id="p-rada"></div></div>
+      <div class="ans" id="p-ans"></div>
+    </div>
+  </section>
+
+  <!-- 6 PO KAWAŁKU -->
+  <section class="station" id="kawalki" data-name="Po kawałku" hidden>
+    <div class="shead"><div><div class="eyebrow">Przykłady z kluczem · poziom D · s. 110</div><h2>Mnożenie „po kawałku”</h2>
+      <p class="lead">Przeciągnij palcem po prostokącie i przetnij go na dwa kawałki. Pamiętaj: każdy kawałek ma tyle samo rzędów!</p></div>
+      <div class="row" id="k-ex"></div></div>
+    <div class="gridbox" id="k-grid"></div>
+    <div class="split">
+      <div class="panel"><div class="eqline" id="k-eq" style="font-size:clamp(1.2rem,1vw + 1.5vh,2.1rem)"></div><div class="fb info" id="k-info"></div></div>
+      <div class="ans" id="k-ans"></div>
+    </div>
+  </section>
+
+  <!-- 7 ODEJMOWANIE -->
+  <section class="station" id="odej" data-name="Z odejmowaniem" hidden>
+    <div class="shead"><div><div class="eyebrow">Ramka · s. 112</div><h2>Po kawałku z odejmowaniem</h2>
+      <p class="lead" id="o-lead"></p></div>
+      <div class="row" id="o-ex"></div></div>
+    <div class="gridbox" id="o-grid"></div>
+    <div class="split">
+      <div class="panel"><div class="eqline" id="o-eq" style="font-size:clamp(1.2rem,1vw + 1.5vh,2.1rem)"></div><div class="fb info" id="o-info"></div></div>
+      <div class="ans" id="o-ans"></div>
+    </div>
+  </section>
+
+  <!-- 8 ZADANIE Z KLUCZEM -->
+  <section class="station" id="klucz" data-name="Zadanie z kluczem" hidden>
+    <div class="shead"><div><div class="eyebrow">Zadanie z kluczem · s. 111</div><h2>Schody do Mistrza</h2>
+      <p class="lead">Rozwiąż trzy przykłady z poziomu, a wejdziesz stopień wyżej. Na szczycie czeka tytuł Mistrza Liczenia!</p></div></div>
+    <div class="split">
+      <div class="panel" style="gap:8px"><div class="stairs" id="q-stairs"></div><div class="row" style="justify-content:space-between"><div class="dots3" id="q-dots"></div><span class="count" id="q-lvl"></span></div><div class="fb info" id="q-tip"></div></div>
+      <div class="ans" id="q-ans"></div>
+    </div>
+  </section>
+
+  <!-- 9 ZADANIA 1–3 -->
+  <section class="station task" id="z111" data-name="Zadania s. 111" data-set="A" hidden>
+    <div class="shead"><div><div class="eyebrow">Zadania 1–3 · s. 111</div><h2 class="ttitle"></h2></div></div>
+    <div class="tgrid">
+      <div class="tleft"><div class="tnav"></div><div class="story tstory"></div><div class="vis"></div></div>
+      <div class="ans"><div class="tans"></div><div class="row"><button class="btn tprev" type="button">← Poprzednie</button><button class="btn pri tnextb" type="button">Następne zadanie →</button></div></div>
+    </div>
+  </section>
+
+  <!-- 10 ZADANIA 4–9 -->
+  <section class="station task" id="z112" data-name="Zadania s. 112" data-set="B" hidden>
+    <div class="shead"><div><div class="eyebrow">Zadania 4–9 · s. 112</div><h2 class="ttitle"></h2></div></div>
+    <div class="tgrid">
+      <div class="tleft"><div class="tnav"></div><div class="story tstory"></div><div class="vis"></div></div>
+      <div class="ans"><div class="tans"></div><div class="row"><button class="btn tprev" type="button">← Poprzednie</button><button class="btn pri tnextb" type="button">Następne zadanie →</button></div></div>
+    </div>
+  </section>
+
+  <!-- 11 TURNIEJ -->
+  <section class="station" id="turniej" data-name="Turniej w Pizie" hidden>
+    <div class="shead"><div><div class="eyebrow">Wielki finał · Piza, ok. 1225</div><h2>Turniej z Mistrzem Liczydła</h2>
+      <p class="lead">Uczeni cesarza zadawali Leonardowi zagadki. Teraz Twoja kolej! Każda dobra odpowiedź to cios, szybka – cios krytyczny. Za błąd klasa traci serce.</p></div></div>
+    <div class="arena">
+      <div class="boss" id="b-boss"><div class="nm"><span>Mistrz Liczydła</span><span id="b-hpt">100/100</span></div><div class="hpbar"><i id="b-hp" style="width:100%"></i></div><div id="b-mon" class="bob"></div><div style="font-weight:800;font-size:.9rem;opacity:.85" id="b-said">„Moje liczydło jest szybsze od twoich zer!”</div></div>
+      <div class="panel" style="gap:12px">
+        <div class="row" style="justify-content:space-between"><span class="hearts" id="b-hearts"></span><span class="count" id="b-combo"></span></div>
+        <div class="timer"><i id="b-timer" style="width:100%"></i></div>
+        <div class="big" id="b-q" style="font-size:clamp(1.8rem,2vw + 2.6vh,3.4rem);white-space:nowrap">Gotowi?</div>
+        <div class="opts" id="b-opts" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+        <div class="row" style="justify-content:space-between"><div class="fb" id="b-fb"></div><button class="btn pri" id="b-go" type="button">Do turnieju!</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 PODSUMOWANIE -->
+  <section class="station" id="final" data-name="Podsumowanie" hidden>
+    <div class="shead"><div><div class="eyebrow">Podsumowanie · s. 113</div><h2>Cztery sprytne sposoby</h2></div></div>
+    <div class="split">
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div class="meth">
+          <div class="mcard"><b>Dopisuję zera</b><span>127 · 100 = 12 700</span></div>
+          <div class="mcard"><b>Odkładam zera</b><span>60 · 800 → 6 · 8 = 48 → 48 000</span></div>
+          <div class="mcard"><b>Zmieniam kolejność</b><span>5 · 7 · 2 = 10 · 7 = 70</span></div>
+          <div class="mcard"><b>Po kawałku</b><span>7 · 12 = 70 + 14 = 84</span></div>
+        </div>
+        <div class="goldq">„Zanim obliczysz, spójrz, czy musisz, bo może da się inaczej”.</div>
+        <div class="panel"><div class="label">Co o tym myślę? Które mnożenie łatwiej zrobić w pamięci?</div>
+          <div class="row"><button class="opt" id="f-a" type="button" style="flex:1">3000 · 200</button><button class="opt" id="f-b" type="button" style="flex:1">17 · 8</button></div><div class="fb" id="f-fb"></div></div>
+      </div>
+      <div class="panel">
+        <div class="label">Zagadka Leonarda o królikach (1202)</div>
+        <p style="font-weight:700">Co miesiąc rodzą się nowe króliki. Leonardo zauważył, że każda liczba to suma dwóch poprzednich. Jakie liczby będą dalej?</p>
+        <div class="ans" id="f-ans"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bottom">
+    <button class="btn" id="prev" type="button">← Wstecz</button>
+    <span class="count" id="count"></span>
+    <button class="btn pri" id="next" type="button">Dalej →</button>
+  </footer>
+</div>
+
+<div class="guide" id="guide" hidden><div class="bubble"><b id="g-msg"></b><span id="g-sub"></span></div><div id="g-leo"></div></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="overlay" id="intro" hidden><div class="rays"></div><div class="ibox"><div class="ikick" id="i-kick"></div><div class="inum" id="i-num"></div><div class="ititle" id="i-title"></div><div class="ibadge" id="i-badge"></div><div class="itext" id="i-text"></div><button class="igo" id="i-go" type="button">Rozwiązujemy!</button></div><div class="itap">Dotknij, aby zobaczyć treść</div></div>
+<div class="overlay bunny" id="bunny" hidden><div class="rays"></div><div class="ibox"><div class="ikick">Króliki Leonarda!</div><div class="bnrow" id="bn-row"></div><div class="ititle" id="bn-title"></div><div class="ibadge" id="bn-sub"></div><button class="igo show" id="bn-go" type="button">Hop, dalej!</button></div></div>
+<div id="hutch" hidden><div class="hcard"><div class="row" style="justify-content:space-between"><h2 style="font-size:2rem">Królikarnia Leonarda</h2><button class="btn" id="hutchclose" type="button">Zamknij</button></div>
+  <p style="font-weight:700">W 1202 roku Leonardo zapytał w swojej księdze: ile królików będzie po roku, jeśli co miesiąc rodzą się nowe? Wyszły mu liczby, w których każda jest sumą dwóch poprzednich. Dziś nazywamy je liczbami Fibonacciego. U nas króliki rozmnażają się za każdy rozwiązany etap.</p>
+  <div class="label">Nasze liczby</div><div class="seq" id="h-seq"></div><div class="label" id="h-cnt"></div><div class="hgrid" id="h-grid"></div></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NBSP=' ';
+// liczby: od 10 000 grupujemy cyfry spacją niełamiącą
+const fmt=n=>{const s=String(n);return Math.abs(n)>=10000?s.replace(/\B(?=(\d{3})+(?!\d))/g,NBSP):s};
+// działania w jednej linii, bez jednoliterowych słów na końcu wiersza
+function NB(s){if(s==null)return s;s=String(s);
+  for(let k=0;k<2;k++)s=s.replace(/(^|[\s(„–])([aiouwzAIOUWZ]) /g,'$1$2'+NBSP);
+  s=s.replace(/ ([·=+−:→<>]) /g,NBSP+'$1'+NBSP).replace(/(\d) (?=\d{3}(?!\d))/g,'$1'+NBSP).replace(/(\d) (zł|km|min|s|h|godz\.|tys\.)/g,'$1'+NBSP+'$2').replace(/ – /g,NBSP+'– ');return s}
+function fixTree(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement&&/SCRIPT|STYLE/.test(n.parentElement.tagName))continue;const t=NB(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}}
+// liczba z zerami na końcu w innym kolorze
+const zc=n=>{const s=String(n),m=s.match(/0+$/),body=m?s.slice(0,-m[0].length):s,z=m?m[0]:'';const f=fmt(n);let cnt=z.length,out='';for(let i=f.length-1;i>=0;i--){const ch=f[i];if(cnt>0&&ch==='0'){out='<span class="z">0</span>'+out;cnt--}else out=(ch===NBSP?NBSP:ch)+out}return body===''?f:out};
+
+/* ======================= postacie ======================= */
+const INK='#2a2140';
+function leoSVG(extra=''){const L=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+  return `<svg viewBox="0 0 150 170" ${extra} aria-hidden="true">
+  <path d="M14 170 C16 128 44 114 75 114 C106 114 134 128 136 170Z" fill="#8e2c48" ${L}/>
+  <path d="M54 116 L75 140 L96 116" fill="#f2b632" ${L}/>
+  <circle cx="40" cy="80" r="11" fill="#7a4a2a" ${L}/><circle cx="110" cy="80" r="11" fill="#7a4a2a" ${L}/>
+  <circle cx="75" cy="74" r="36" fill="#f6c9a2" ${L}/>
+  <path d="M106 46 C132 42 140 66 128 92 C122 76 114 64 104 60Z" fill="#c8553d" ${L}/>
+  <path d="M37 62 C35 22 115 22 113 62 C100 52 50 52 37 62Z" fill="#c8553d" ${L}/>
+  <ellipse cx="75" cy="60" rx="40" ry="9" fill="#a63e2b" ${L}/>
+  <ellipse cx="62" cy="78" rx="4.5" ry="6" fill="${INK}"/><ellipse cx="88" cy="78" rx="4.5" ry="6" fill="${INK}"/>
+  <circle cx="63.5" cy="76" r="1.8" fill="#fff"/><circle cx="89.5" cy="76" r="1.8" fill="#fff"/>
+  <path d="M55 68 Q62 64 69 68 M81 68 Q88 64 95 68" fill="none" stroke="#7a4a2a" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="52" cy="90" r="6" fill="#ff9e9e" opacity=".7"/><circle cx="98" cy="90" r="6" fill="#ff9e9e" opacity=".7"/>
+  <path d="M75 82 Q72 89 77 90" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M62 96 Q75 108 88 96" fill="#fff" ${L}/>
+  <g transform="translate(98 124) rotate(-12)"><rect x="0" y="0" width="46" height="30" rx="5" fill="#fbf0d4" ${L}/><text x="23" y="23" font-size="21" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" fill="#c8553d">0</text></g>
+  </svg>`}
+function bossSVG(){const L=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+  return `<svg viewBox="0 0 170 180" aria-hidden="true">
+  <path d="M18 180 C20 132 50 118 85 118 C120 118 150 132 152 180Z" fill="#f4f0e6" ${L}/>
+  <path d="M40 140 C70 150 110 128 150 150" fill="none" stroke="#6d43c9" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="85" cy="76" r="38" fill="#e9b88f" ${L}/>
+  <path d="M50 64 C52 36 118 36 120 64 C108 54 62 54 50 64Z" fill="#cfcfd6" ${L}/>
+  ${[...Array(7)].map((_,i)=>{const a=Math.PI*(1.05+i*.15),x=85+44*Math.cos(a),y=72+40*Math.sin(a);return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="9" ry="5" transform="rotate(${(a*180/Math.PI+90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#4caf50" ${L} stroke-width="2.5"/>`}).join('')}
+  <path d="M64 70 L78 76 M106 70 L92 76" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="72" cy="84" r="5" fill="${INK}"/><circle cx="98" cy="84" r="5" fill="${INK}"/>
+  <path d="M85 88 Q80 97 87 98" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M70 106 Q85 100 100 106" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+  <g transform="translate(96 128)"><rect x="0" y="0" width="64" height="46" rx="5" fill="#a0672f" ${L}/><rect x="7" y="7" width="50" height="32" fill="#f7e6c4" stroke="${INK}" stroke-width="2.5"/>
+  ${[15,23,31].map((y,r)=>`<line x1="7" y1="${y}" x2="57" y2="${y}" stroke="${INK}" stroke-width="2"/>`+[0,1,2,3].map(b=>`<circle cx="${13+b*8+(r===1?14:0)}" cy="${y}" r="3.6" fill="${['#e2366b','#2d6cdf','#f2b632'][r]}" stroke="${INK}" stroke-width="1.5"/>`).join('')).join('')}</g>
+  </svg>`}
+const rabSVG=(cls='')=>`<svg class="${cls}" viewBox="0 0 100 112" aria-hidden="true"><use href="#rab"/></svg>`;
+$('#hero-leo').innerHTML=leoSVG('class="leo bob"');
+
+/* ======================= dźwięk i efekty ======================= */
+let AC=null,soundOn=true;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,dt,type,v,len,f2){const a=ac();if(!a||!soundOn)return;const t=a.currentTime+.01+dt,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len*.8);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+len+.05)}
+const ding=()=>{tone(880,0,'triangle',.18,.3);tone(1318,.07,'triangle',.14,.4)};
+const buzz=()=>{tone(180,0,'sawtooth',.1,.25);tone(140,.08,'sawtooth',.08,.25)};
+const fanfare=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.09,'triangle',.15,.55));
+const whoosh=()=>[392,523,659,784].forEach((f,i)=>tone(f,i*.06,'square',.05,.2));
+const boing=dt=>{tone(220,dt,'sine',.22,.22,880);tone(330,dt+.02,'triangle',.06,.18,1320)};
+$('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'Dźwięk: wł.':'Dźwięk: wył.';$('#snd').setAttribute('aria-pressed',soundOn)};
+$('#fs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else{const p=d.documentElement.requestFullscreen?.();p&&p.catch&&p.catch(()=>{})}}catch(e){}};
+function confetti(){if(reduced)return;const c=$('#confetti'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const cols=['#f2b632','#c8553d','#2a9a64','#2d6cdf','#178f9a','#6d43c9'],ps=Array.from({length:150},(_,i)=>{const s=i%2?1:-1;return{x:W/2+s*W*.1,y:H*.6,vx:s*(3+Math.random()*10)*(W/1200)+(Math.random()-.5)*4,vy:-(9+Math.random()*14)*(H/900),r:Math.random()*6,vr:(Math.random()-.5)*.3,w:7+Math.random()*9,h:5+Math.random()*6,c:cols[i%6]}});
+  const t0=performance.now();cancelAnimationFrame(confetti.raf);const step=n=>{const el=n-t0;x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.35*(H/900);p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-el/2600);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(el<2600)confetti.raf=requestAnimationFrame(step);else x.clearRect(0,0,W,H)};confetti.raf=requestAnimationFrame(step)}
+
+/* przewodnik Leonardo i skaczący królik */
+let gT=null;
+const PRAISE=['Bravissimo!','Brawo, sprytny kupcze!','Leonardo jest zachwycony!','Świetnie policzone!','Perfetto!','Tak liczą mistrzowie z Pizy!'];
+function guide(msg,sub='',big=false,ms){const g=$('#guide');clearTimeout(gT);g.hidden=true;g.classList.remove('leave');g.classList.toggle('big',big);
+  $('#g-leo').innerHTML=leoSVG('class="bob"');$('#g-msg').textContent=NB(msg);$('#g-sub').textContent=NB(sub);void g.offsetWidth;g.hidden=false;gT=setTimeout(hideGuide,ms||(big?4200:2600))}
+function hideGuide(){const g=$('#guide');if(g.hidden)return;g.classList.add('leave');setTimeout(()=>{g.hidden=true;g.classList.remove('leave')},reduced?0:350)}
+function hop(){if(reduced){boing(0);return}document.querySelectorAll('.hopper').forEach(h=>h.remove());const h=document.createElement('div');h.className='hopper';h.innerHTML=rabSVG();document.body.appendChild(h);for(let i=0;i<6;i++)boing(i*.43);setTimeout(()=>h.remove(),2700)}
+function win(sub,big){ding();if(big){confetti();fanfare()}guide(pick(PRAISE),sub,big);hop()}
+
+/* ======================= Króliki (liczby Fibonacciego) ======================= */
+const FIB=[1,1,2,3,5,8,13,21,34,55,89,144,233,377];
+let DONE=new Set();try{DONE=new Set(JSON.parse(localStorage.getItem('sprytne-mnozenie')||'[]'))}catch(e){}
+const rabbits=()=>FIB[Math.min(DONE.size+1,FIB.length-1)];
+function saveDone(){try{localStorage.setItem('sprytne-mnozenie',JSON.stringify([...DONE]))}catch(e){}}
+function renderHutch(){$('#rabn').textContent=rabbits();const k=Math.min(DONE.size+1,FIB.length-1);
+  $('#h-seq').innerHTML=FIB.slice(0,Math.max(k+2,8)).map((f,i)=>`<span class="${i<=k?'on':''}">${i<=k?f:'?'}</span>`).join('');
+  $('#h-cnt').textContent=NB(`Mamy ${rabbits()} ${rabbits()===1?'królika':'królików'} · ukończone etapy: ${DONE.size}`);
+  $('#h-grid').innerHTML=Array.from({length:rabbits()},()=>rabSVG()).join('');renderTabs()}
+$('#hutchbtn').onclick=()=>{$('#hutch').hidden=false};$('#hutchclose').onclick=()=>{$('#hutch').hidden=true};$('#hutch').onclick=e=>{if(e.target.id==='hutch')$('#hutch').hidden=true};
+function reward(key,sub){if(DONE.has(key)){win(sub,true);return}
+  const before=rabbits(),i=Math.min(DONE.size+1,FIB.length-2);DONE.add(key);saveDone();const after=rabbits();renderHutch();
+  ding();setTimeout(()=>{const o=$('#bunny');const show=Math.min(after,34);
+    $('#bn-row').innerHTML=Array.from({length:show},(_,j)=>`<svg class="${j>=before?'new':''}" viewBox="0 0 100 112" style="animation-delay:${(j>=before?(j-before)*.08+.2:0)}s" aria-hidden="true"><use href="#rab"/></svg>`).join('')+(after>34?`<span class="ititle">+${after-34}</span>`:'');
+    $('#bn-title').textContent=NB(sub||'Etap ukończony!');
+    $('#bn-sub').textContent=NB(i>=1?`Królików: ${before} → ${after}, bo ${FIB[i-1]} + ${FIB[i]} = ${after}`:`Królików: ${before} → ${after}`);
+    o.hidden=false;o.classList.remove('out');confetti();fanfare();for(let j=0;j<4;j++)boing(.3+j*.25);setTimeout(()=>{try{$('#bn-go').focus()}catch(e){}},100)},500)}
+$('#bn-go').onclick=()=>{const o=$('#bunny');o.classList.add('out');setTimeout(()=>{o.hidden=true;o.classList.remove('out')},reduced?0:450)};
+
+/* animacja wejścia zadania */
+let introT=null,introCb=null;
+function playIntro({kick,num,title,badge,text},cb){const o=$('#intro');introCb=cb||null;clearTimeout(introT);o.hidden=true;o.className='overlay';
+  $('#i-kick').textContent=kick;$('#i-num').textContent=num;$('#i-title').textContent=NB(title);$('#i-badge').textContent=badge;$('#i-badge').hidden=!badge;
+  $('#i-text').innerHTML=NB(text).split(' ').map((w,i)=>`<span class="w" style="animation-delay:${.2+i*.045}s">${w}</span>`).join(' ');
+  void o.offsetWidth;o.hidden=false;confetti();whoosh();introT=setTimeout(toRead,reduced?300:1600)}
+function toRead(){const o=$('#intro');clearTimeout(introT);if(o.hidden||o.classList.contains('read'))return;o.classList.add('read');setTimeout(()=>{try{$('#i-go').focus({preventScroll:true})}catch(e){}},60)}
+function closeIntro(){const o=$('#intro');if(o.hidden||o.classList.contains('out'))return;o.classList.add('out');setTimeout(()=>{o.hidden=true;o.className='overlay';const st=stations[cur];st.classList.remove('enter');void st.offsetWidth;st.classList.add('enter');introCb&&introCb()},reduced?0:420)}
+$('#intro').onclick=e=>{if(e.target.closest('#i-go'))return;if(!$('#intro').classList.contains('read'))toRead()};$('#i-go').onclick=closeIntro;
+
+/* ======================= klawiatura i pola odpowiedzi ======================= */
+const PADS={};
+function makePad(host,api){host.className='pad';host.innerHTML=['1','2','3','4','5','del','6','7','8','9','0','go'].map(k=>k==='del'?'<button type="button" class="key del" data-k="del" aria-label="Usuń">⌫</button>':k==='go'?'<button type="button" class="key go" data-k="go">Sprawdź</button>':`<button type="button" class="key" data-k="${k}">${k}</button>`).join('');
+  host.onclick=e=>{const b=e.target.closest('.key');if(!b)return;const k=b.dataset.k;k==='del'?api.back():k==='go'?api.check():api.digit(k)}}
+// tpl: tekst z {} ; blanks: [{v, traps:[[wartość, podpowiedź]], hint}] ; general: ogólna podpowiedź
+function makeAnswer(host,{tpl,blanks,general,onDone}){const st={v:blanks.map(()=>''),ok:blanks.map(()=>false),act:0,done:false};let bi=0;
+  const html=NB(tpl).split('\n').map(line=>`<span class="ln">${line.split('{}').map((t,i,a)=>t+(i<a.length-1?`<button type="button" class="blank" data-i="${bi++}" aria-label="Pole ${bi}"></button>`:'')).join('')}</span>`).join('<br>');
+  host.innerHTML=`<div class="answer">${html}</div><div class="fb"></div><div></div>`;
+  const bl=[...host.querySelectorAll('.blank')],fb=host.querySelector('.fb');
+  const draw=()=>bl.forEach((b,i)=>{b.textContent=st.v[i]?fmt(+st.v[i]):NBSP;b.className='blank'+(st.ok[i]?' ok':'')+(i===st.act&&!st.done&&!st.ok[i]?' act':'')});
+  host.querySelector('.answer').onclick=e=>{const b=e.target.closest('.blank');if(!b||st.done)return;const i=+b.dataset.i;if(!st.ok[i]){st.act=i;draw()}};
+  const nextOpen=()=>{const i=st.ok.findIndex((o,j)=>!o&&j>st.act);return i>=0?i:st.ok.findIndex(o=>!o)};
+  const say=(c,t)=>{fb.className='fb '+c;fb.textContent=NB(t)};
+  const api={digit(d){if(st.done||st.ok[st.act])return;if(st.v[st.act].length<10&&!(st.v[st.act]==='0'))st.v[st.act]+=d;fb.textContent='';draw()},
+    back(){if(st.done||st.ok[st.act])return;st.v[st.act]=st.v[st.act].slice(0,-1);draw()},
+    check(){if(st.done)return;const i=st.act;
+      if(st.v[i]===''){const e=st.v.findIndex((x,j)=>!st.ok[j]&&x!=='');if(e<0){say('info','Wpisz liczbę w zaznaczone pole.');return}st.act=e;draw();return api.check()}
+      const val=+st.v[i],B=blanks[i];
+      if(val===B.v){st.ok[i]=true;ding();if(st.ok.every(Boolean)){st.done=true;draw();say('ok','Wszystko się zgadza!');onDone&&onDone();return}
+        say('ok','Dobrze! Uzupełnij następne pole.');st.act=nextOpen();draw();return}
+      const trap=(B.traps||[]).find(t=>t[0]===val);buzz();bl[i].classList.add('no','shake');
+      say('no',trap?trap[1]:(B.hint||general||'Jeszcze nie. Spróbuj sprytnie: odłóż zera albo rozłóż liczbę na kawałki.'));
+      setTimeout(()=>{st.v[i]='';draw()},900)}};
+  makePad(host.lastElementChild,api);draw();return api}
+
+/* ======================= nawigacja ======================= */
+const stations=[...document.querySelectorAll('.station')];let cur=0;
+const KEYOF={hist:'hist',kropki:'kropki',maszyna:'maszyna',zera:'zera',pary:'pary',kawalki:'kawalki',odej:'odej',klucz:'klucz',z111:'z111',z112:'z112',turniej:'turniej',final:'final'};
+function renderTabs(){const t=$('#tabs');t.innerHTML='';stations.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='tab'+(DONE.has(KEYOF[s.id])?' done':'');b.setAttribute('aria-current',i===cur?'step':'false');
+  b.innerHTML=`<b>${DONE.has(KEYOF[s.id])?'✓':i+1}</b>${s.dataset.name}`;b.onclick=()=>go(i);t.appendChild(b)})}
+const ENTER={};
+function go(i){cur=Math.max(0,Math.min(stations.length-1,i));stations.forEach((s,j)=>s.hidden=j!==cur);renderTabs();
+  $('#prev').disabled=cur===0;$('#next').disabled=cur===stations.length-1;$('#count').textContent=`Etap ${cur+1} z ${stations.length}`;
+  const s=stations[cur];s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');
+  try{if(location.hash!=='#'+s.id)history.replaceState(null,'','#'+s.id)}catch(e){}
+  try{$('#tabs').children[cur].scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
+  ENTER[s.id]&&ENTER[s.id]()}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+window.addEventListener('hashchange',()=>{const i=stations.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i)});
+document.addEventListener('keydown',e=>{if(!$('#intro').hidden){if(['Enter',' ','ArrowRight'].includes(e.key)){e.preventDefault();$('#intro').classList.contains('read')?closeIntro():toRead()}return}
+  if(!$('#bunny').hidden){if(e.key==='Enter'||e.key==='Escape')$('#bn-go').click();return}
+  const pad=PADS[stations[cur].id];const api=pad&&pad();if(api&&(/^[0-9]$/.test(e.key)||e.key==='Backspace'||e.key==='Enter')){e.preventDefault();e.key==='Backspace'?api.back():e.key==='Enter'?api.check():api.digit(e.key);return}
+  if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+// przyciski przykładów (a, b, c…) z zaznaczeniem rozwiązanych
+function exChips(host,list,label,onPick){let act=0;const done=new Set();
+  const draw=()=>{host.innerHTML=list.map((x,i)=>`<button type="button" class="chip ${i===act?'on':''} ${done.has(i)?'done':''}" data-i="${i}">${done.has(i)?'✓ ':''}${NB(label(x,i))}</button>`).join('')};
+  host.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;act=+b.dataset.i;draw();onPick(act)};
+  return{draw,get act(){return act},set act(v){act=v;draw()},done,mark(i){done.add(i);draw()},next(){const n=list.findIndex((_,i)=>!done.has(i));return n}}}
+
+/* ======================= 1 historia ======================= */
+let hApi=null;PADS.hist=()=>hApi;
+$('#h-tr').onclick=()=>{$('#h-new').hidden=false;$('#h-tr').disabled=true;whoosh();
+  hApi=makeAnswer($('#hist .h-ans'),{tpl:'Bez zer: 3 · 2 = {}\nDokładam 3 zera: 300 · 20 = {}',
+    blanks:[{v:6,traps:[[5,'To 3 + 2. Mnożymy!']]},{v:6000,traps:[[600,'Policz zera: 300 ma dwa, 20 ma jedno – razem trzy.'],[60000,'Za dużo zer. 300 ma dwa zera, 20 ma jedno.'],[60,'Dołóż wszystkie trzy zera.']]}],
+    onDone:()=>reward('hist','Cyfry Leonarda wygrywają z rzymskimi!')})};
+
+/* ======================= 2 kropki ======================= */
+const D={cuts:new Set(),api:null,shown:''};PADS.kropki=()=>D.api;
+const GCOL=['#d9f2e4','#ffe6cf','#e1eaff','#ece4ff','#fff1c9','#fde4d8'];
+function dGroups(){const g=[];let n=0;for(let i=0;i<12;i++){n++;if(D.cuts.has(i)||i===11){g.push(n);n=0}}return g}
+function dRender(){const row=$('#d-row');let h='',gi=0;for(let i=0;i<12;i++){h+=`<div class="dcard" style="background:${GCOL[gi%GCOL.length]}">${'<i></i>'.repeat(6)}</div>`;if(i<11){h+=`<button type="button" class="dgap ${D.cuts.has(i)?'cut':''}" data-i="${i}" aria-label="Przetnij po karteczce ${i+1}"></button>`;if(D.cuts.has(i))gi++}}row.innerHTML=h;
+  const g=dGroups(),c=$('#d-calc');
+  if(g.length===1)c.innerHTML=`<div class="eqline">12 · 6 = ?</div><div class="fb info">${NB('Jedna duża kupka. Podziel karteczki na grupy!')}</div>`;
+  else if(g.length>6)c.innerHTML=`<div class="eqline">${NB('6 + 6 + 6 + … + 6')}</div><div class="fb info">${NB(`Dodajemy ${g.length} razy po 6 – to trwa długo!`)}</div>`;
+  else{const parts=g.map(k=>`${k} · 6 = ${k*6}`);c.innerHTML=parts.map(p=>`<div class="eqline">${NB(p)}</div>`).join('')+`<div class="eqline" style="color:var(--blue-d)">${NB(g.map(k=>k*6).join(' + '))} = ?</div>`}
+  const key=g.slice().sort((a,b)=>a-b).join(',');if(key!==D.shown){D.shown=key;
+    if(key==='2,10')guide('Najłatwiej!','Przez 10 mnoży się najprościej. Teraz tylko dodaj.');
+    else if(g.length===6&&g.every(k=>k===2))guide('Sprytnie!','Złączone po dwie: sześć razy po 12.')}}
+$('#d-row').onclick=e=>{const b=e.target.closest('.dgap');if(!b)return;const i=+b.dataset.i;D.cuts.has(i)?D.cuts.delete(i):D.cuts.add(i);tone(500+i*30,0,'triangle',.08,.12);dRender()};
+document.querySelectorAll('#kropki [data-p]').forEach(b=>b.onclick=()=>{const p=+b.dataset.p;D.cuts.clear();if(p===1)for(let i=0;i<11;i++)D.cuts.add(i);if(p===2)[1,3,5,7,9].forEach(i=>D.cuts.add(i));if(p===10)D.cuts.add(9);whoosh();dRender()});
+D.api=makeAnswer($('#d-ans'),{tpl:'Wszystkich kropek jest {}.',blanks:[{v:72,traps:[[66,'To 11 · 6. Policz karteczki jeszcze raz – jest ich 12.'],[78,'To 13 · 6. Karteczek jest 12.'],[18,'To 12 + 6. Mamy 12 razy po 6 kropek.'],[62,'60 + 2? Druga kupka to 2 karteczki po 6 kropek: 2 · 6 = 12.']]}],
+  general:'Podziel karteczki na 10 i 2: 10 · 6 = 60, a 2 · 6 = 12.',onDone:()=>reward('kropki','72 kropki – 10 · 6 + 2 · 6!')});
+dRender();
+
+/* ======================= 3 maszyna zer ======================= */
+const MEX=[[9,10],[127,100],[520,10000],[40,100,'quiz']];
+const M={i:0,api:null,ran:false};PADS.maszyna=()=>M.api;
+const mChips=exChips($('#m-ex'),MEX,(x,i)=>x[2]?'Quiz':`${'abc'[i]}) ${fmt(x[0])} · ${fmt(x[1])}`,i=>mLoad(i));
+const PVH=['miliony','setki tysięcy','dziesiątki tysięcy','tysiące','setki','dziesiątki','jedności'];
+function mDraw(shift){const [a,m]=MEX[M.i],ds=String(a).split(''),k=shift?String(m).length-1:0;let h=PVH.map(t=>`<div class="h">${t}</div>`).join('')+'<div class="pvrow">';
+  ds.forEach((d,j)=>{const col=7-ds.length+j-k;h+=`<span class="pvd" data-c="${7-ds.length+j}" style="left:calc(${7-ds.length+j} * 100% / 7)" data-to="${col}">${d}</span>`});
+  if(shift)for(let z=0;z<k;z++)h+=`<span class="pvd zero" style="left:calc(${7-k+z} * 100% / 7);animation-delay:${.7+z*.15}s">0</span>`;
+  $('#pv').innerHTML=h+'</div>';if(shift)requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#pv .pvd[data-to]').forEach(s=>s.style.left=`calc(${s.dataset.to} * 100% / 7)`)))}
+function mLoad(i){M.i=i;M.ran=false;mChips.act=i;const [a,m,q]=MEX[i];$('#m-eq').innerHTML=NB(`${fmt(a)} · ${fmt(m)} = ?`);$('#m-info').textContent='';mDraw(false);
+  if(q){$('#m-ans').innerHTML=`<div class="story">${NB('Ile jest równy wynik mnożenia 40 · 100?')}</div><div class="opts">${[40,400,4000,40000].map((v,j)=>`<button class="opt" type="button" data-v="${v}">${'ABCD'[j]}) ${fmt(v)}</button>`).join('')}</div><div class="fb" id="m-qfb"></div>`;M.api=null;
+    $('#m-ans .opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const v=+b.dataset.v,fb=$('#m-qfb');if(v===4000){b.classList.add('ok');fb.className='fb ok';fb.textContent=NB('Tak! Jedno zero było w 40, a dwa dochodzą ze 100.');mRun();mDone(i)}else{b.classList.add('no','shake');buzz();fb.className='fb no';fb.textContent=NB(v===400?'40 ma już jedno zero, a 100 dodaje dwa. Razem trzy zera.':v===40?'Mnożenie przez 100 zmienia liczbę! Dopisujemy zera.':'Za dużo zer. 40 · 100: jedno zero + dwa zera.')}};return}
+  M.api=makeAnswer($('#m-ans'),{tpl:`${fmt(a)} · ${fmt(m)} = {}`,blanks:[{v:a*m,traps:[[a*m/10,'Za mało zer. Ile zer ma liczba, przez którą mnożysz?'],[a*m*10,'Za dużo zer. Policz zera w mnożniku.'],[a+m,'To dodawanie! Mnożymy.']]}],
+    general:`Mnożymy przez ${fmt(m)}, więc dopisujemy ${String(m).length-1} ${String(m).length-1===1?'zero':'zera'}.`,onDone:()=>{mRun();mDone(i)}})}
+function mRun(){if(M.ran)return;M.ran=true;mDraw(true);whoosh();const [a,m]=MEX[M.i],k=String(m).length-1;$('#m-info').className='fb ok';$('#m-info').textContent=NB(`Cyfry przesunęły się o ${k} ${k===1?'miejsce':k<5?'miejsca':'miejsc'} w lewo!`)}
+function mDone(i){mChips.mark(i);win('Maszyna działa!');if(mChips.done.size===MEX.length)setTimeout(()=>reward('maszyna','Mistrz dopisywania zer!'),1400);else setTimeout(()=>{const n=mChips.next();if(n>=0)mLoad(n)},2200)}
+$('#m-run').onclick=()=>{M.ran?(M.ran=false,mDraw(false),$('#m-info').textContent=''):mRun()};$('#m-reset').onclick=()=>mLoad(M.i);
+mChips.draw();mLoad(0);
+
+/* ======================= 4 odkładam zera ======================= */
+const ZEX=[[60,800],[50,30],[800,50]];
+const Z={i:0,api:null,gone:new Set()};PADS.zera=()=>Z.api;
+const zChips=exChips($('#z-ex'),ZEX,(x,i)=>`${'abc'[i]}) ${x[0]} · ${x[1]}`,i=>zLoad(i));
+const tz=n=>(String(n).match(/0+$/)||[''])[0].length;
+function zTiles(){const [a,b]=ZEX[Z.i];const t=(n,f)=>{const s=String(n),k=tz(n);return s.split('').map((d,j)=>j>=s.length-k?`<button type="button" class="dt zb ${Z.gone.has(f+j)?'gone':''}" data-z="${f+j}" aria-label="Odłóż zero">0</button>`:`<span class="dt">${d}</span>`).join('')};
+  $('#z-tiles').innerHTML=t(a,'a')+'<span class="op">·</span>'+t(b,'b');
+  $('#z-basket').innerHTML=Z.gone.size?[...Z.gone].map(()=>'<span class="dt zb pop">0</span>').join(''):`<span class="count">${NB('Dotknij zer na końcu liczb')}</span>`}
+$('#z-tiles').onclick=e=>{const b=e.target.closest('.dt.zb');if(!b||Z.gone.has(b.dataset.z))return;Z.gone.add(b.dataset.z);tone(400+Z.gone.size*120,0,'triangle',.12,.15);zTiles();const [a,c]=ZEX[Z.i];if(Z.gone.size===tz(a)+tz(c))guide('Wszystkie zera w koszu!',NB(`Zostało ${String(a).replace(/0+$/,'')} · ${String(c).replace(/0+$/,'')}. Pomnóż!`))};
+function zLoad(i){Z.i=i;zChips.act=i;Z.gone.clear();const [a,b]=ZEX[i],x=+String(a).replace(/0+$/,''),y=+String(b).replace(/0+$/,''),k=tz(a)+tz(b),r=a*b;
+  $('#z-whytxt').hidden=true;$('#z-whytxt').innerHTML=NB(`${a} = ${x} · ${10**tz(a)}, a ${b} = ${y} · ${10**tz(b)}, więc ${a} · ${b} = ${x} · ${y} · ${10**tz(a)} · ${10**tz(b)} = ${x*y} · ${fmt(10**k)}`);zTiles();
+  const traps=[[x*y,'Zera nie znikają! Dołóż odłożone zera do wyniku.'],[r/10,(x*y)%10===0?`Zero z ${x*y} też zostaje! ${x*y} i jeszcze ${k} zera.`:'Za mało zer – dołóż wszystkie odłożone.'],[r*10,'Za dużo zer – dokładamy tylko te odłożone.']];
+  Z.api=makeAnswer($('#z-ans'),{tpl:`Bez zer: ${x} · ${y} = {}\nOdłożone zera: {}\n${a} · ${b} = {}`,
+    blanks:[{v:x*y,traps:[[x+y,'To dodawanie. Mnożymy!']]},{v:k,traps:[[k+1,`Liczymy zera odłożone z ${a} i ${b}, a nie zera w wyniku.`]],hint:`Policz zera w koszu: ${tz(a)} z liczby ${a} i ${tz(b)} z liczby ${b}.`},{v:r,traps}],
+    onDone:()=>{zChips.mark(i);$('#z-tiles').innerHTML=`<span class="eqline pop">${NB(`${a} · ${b} = `)}${zc(r)}</span>`;$('#z-basket').innerHTML=`<span class="count">${NB('Zera wróciły do wyniku!')}</span>`;
+      if(zChips.done.size===ZEX.length)setTimeout(()=>reward('zera','Odkładam, mnożę, dokładam!'),900);else{win(r===40000?'Pamiętasz o zerze z 40!':'Zera na swoim miejscu!');setTimeout(()=>{const n=zChips.next();if(n>=0)zLoad(n)},2600)}}})}
+$('#z-why').onclick=()=>{$('#z-whytxt').hidden=!$('#z-whytxt').hidden};
+zChips.draw();zLoad(0);
+
+/* ======================= 5 sprytna para ======================= */
+const PEX=[[5,7,2],[7,8,5],[4,7,2]];
+const P={i:0,arr:[],sel:[],api:null,smart:0};PADS.pary=()=>P.api;
+const pChips=exChips($('#p-ex'),PEX,(x,i)=>`${'abc'[i]}) ${x.join(' · ')}`,i=>pLoad(i));
+function pDraw(){$('#p-tiles').innerHTML=P.arr.map((t,i)=>(i?'<span class="dot">·</span>':'')+`<button type="button" class="ftile ${P.sel.includes(i)?'sel':''} ${t.s?'smart':''}" data-i="${i}">${t.v}</button>`).join('')+(P.arr.length===1?'':'')}
+function pAsk(){if(P.arr.length===1){$('#p-ans').innerHTML=`<div class="eqline pop">${NB(PEX[P.i].join(' · ')+' = '+P.arr[0].v)}</div><div class="fb ok">${NB(P.smart?'Udało się sprytnie!':'Dobrze! Następnym razem poszukaj pary, która daje 10, 20, 40…')}</div>`;P.api=null;pDone();return}
+  if(P.sel.length<2){$('#p-ans').innerHTML=`<div class="story">${NB(P.sel.length?'Wybierz drugą liczbę.':'Dotknij dwóch liczb, które pomnożysz najpierw.')}</div><div class="fb info">${NB('Wskazówka: szukaj piątki i liczby parzystej.')}</div>`;P.api=null;return}
+  const [i,j]=P.sel,a=P.arr[i].v,b=P.arr[j].v;
+  P.api=makeAnswer($('#p-ans'),{tpl:`${a} · ${b} = {}`,blanks:[{v:a*b,traps:[[a+b,'To dodawanie. Mnożymy!']]}],onDone:()=>pMerge(i,j)})}
+function pMerge(i,j){const a=P.arr[i].v,b=P.arr[j].v,p=a*b,s=p%10===0;const lo=Math.min(i,j),hi=Math.max(i,j);P.arr.splice(hi,1);P.arr[lo]={v:p,s};P.sel=[];
+  if(s){P.smart++;guide('Sprytna para!',NB(`${a} · ${b} = ${p} – z okrągłą liczbą liczy się łatwo.`));tone(1046,0,'triangle',.15,.3)}else if(P.arr.length>1)guide('Dobrze policzone!',NB('Ale czy była łatwiejsza para? Można spróbować od nowa.'));
+  setTimeout(()=>{pDraw();pAsk()},350)}
+$('#p-tiles').onclick=e=>{const b=e.target.closest('.ftile');if(!b||P.arr.length<2)return;const i=+b.dataset.i;if(P.sel.includes(i))P.sel=P.sel.filter(x=>x!==i);else{if(P.sel.length===2)P.sel=[];P.sel.push(i)}tone(520+i*80,0,'triangle',.08,.12);pDraw();pAsk()};
+function pLoad(i){P.i=i;pChips.act=i;P.arr=PEX[i].map(v=>({v,s:false}));P.sel=[];P.smart=0;pDraw();pAsk()}
+function pDone(){pChips.mark(P.i);if(pChips.done.size===PEX.length)setTimeout(()=>reward('pary','Mnożysz w dowolnej kolejności!'),900);else{win('Wynik gotowy!');setTimeout(()=>{const n=pChips.next();if(n>=0)pLoad(n)},2600)}}
+$('#p-rada').innerHTML=[['2 · 25',50],['3 · 25',75],['4 · 25',100],['2 · 15',30],['3 · 15',45],['4 · 15',60]].map(([e,r])=>`<button type="button" class="flip" data-e="${NB(e)}" data-r="${r}">${NB(e)} = ?</button>`).join('');
+$('#p-rada').onclick=e=>{const b=e.target.closest('.flip');if(!b)return;b.classList.toggle('on');b.textContent=b.dataset.e+NBSP+'='+NBSP+(b.classList.contains('on')?b.dataset.r:'?');tone(700,0,'triangle',.08,.12)};
+pChips.draw();pLoad(0);
+
+/* ======================= siatki kratek ======================= */
+const ST=23,GAP=14;
+function gridSVG({r,c,k=0,cover=null}){let s='';const W=c*ST+(k?GAP:0);
+  for(let i=0;i<r;i++)for(let j=0;j<c;j++){const x=j*ST+(k&&j>=k?GAP:0),y=i*ST,cv=cover&&cover.has(j);
+    s+=`<rect x="${x}" y="${y}" width="20" height="20" rx="4" fill="${cv?'#cfc6d8':(k&&j>=k?'#f07c1f':'#2a9a64')}" stroke="${INK}" stroke-width="2" ${cv?'opacity=".55"':''}/>`;if(cv&&i===0)s+=''}
+  if(cover)[...cover].forEach(j=>{const x=j*ST+10;s+=`<path d="M${x-7} ${r*ST/2-9} l14 14 M${x+7} ${r*ST/2-9} l-14 14" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`});
+  const tx=(x,y,t,col='#2a2140',fs=17)=>`<text x="${x}" y="${y}" font-family="Fredoka,sans-serif" font-weight="700" font-size="${fs}" text-anchor="middle" fill="${col}">${t}</text>`;
+  s+=tx(-14,r*ST/2+6,r);
+  if(k){s+=tx(k*ST/2,-9,k,'#1b6d45');s+=tx(k*ST+GAP+(c-k)*ST/2,-9,c-k,'#b55a10');s+=`<line x1="${k*ST+GAP/2-2}" y1="-4" x2="${k*ST+GAP/2-2}" y2="${r*ST+2}" stroke="#d02f5a" stroke-width="4" stroke-dasharray="7 5"/><text x="${k*ST+GAP/2-2}" y="-8" font-size="18" text-anchor="middle" fill="#d02f5a">✂</text>`}
+  else s+=tx(c*ST/2,-9,c);
+  return `<svg viewBox="-30 -30 ${W+34} ${r*ST+34}" aria-hidden="true">${s}</svg>`}
+function svgX(box,e){const svg=box.querySelector('svg');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse()).x}
+
+/* ======================= 6 po kawałku ======================= */
+const KEX=[[7,12],[3,14],[6,35]];
+const K={i:0,k:0,api:null,down:false,built:-1};PADS.kawalki=()=>K.api;
+const kChips=exChips($('#k-ex'),KEX,(x,i)=>`${'abc'[i]}) ${x[0]} · ${x[1]}`,i=>kLoad(i));
+function kDraw(){const [r,c]=KEX[K.i];$('#k-grid').innerHTML=gridSVG({r,c,k:K.k});
+  $('#k-eq').innerHTML=K.k?NB(`${r} · ${c} = ${r} · ${K.k} + ${r} · ${c-K.k}`):NB(`${r} · ${c} = ?`);
+  $('#k-info').textContent=NB(K.k?(K.k%10===0?'Cięcie przy dziesiątkach – najłatwiej!':'Możesz ciąć gdzie chcesz, ale przy dziesiątkach liczy się najprościej.'):'Przeciągnij palcem po prostokącie, żeby go przeciąć.')}
+function kBuild(){const [r,c]=KEX[K.i],k=K.k;if(!k){$('#k-ans').innerHTML=`<div class="story">${NB('Najpierw przetnij prostokąt na dwa kawałki.')}</div>`;K.api=null;K.built=-1;return}if(K.built===k)return;K.built=k;
+  K.api=makeAnswer($('#k-ans'),{tpl:`${r} · ${k} = {}\n${r} · ${c-k} = {}\nRazem: ${r} · ${c} = {}`,
+    blanks:[{v:r*k,traps:[[r+k,'To dodawanie. Ile kratek ma zielony kawałek?']]},{v:r*(c-k),traps:[[r+c-k,'To dodawanie. Pomarańczowy kawałek też ma '+r+' rzędów.']]},{v:r*c,traps:[[r*k+(c-k),`Pomnóż oba kawałki przez ${r}! Pomarańczowy kawałek ma ${r} rzędów po ${c-k}.`],[r*k,'Dodaj jeszcze pomarańczowy kawałek.']],hint:'Dodaj oba kawałki.'}],
+    onDone:()=>{kChips.mark(K.i);if(kChips.done.size===KEX.length)setTimeout(()=>reward('kawalki','Mnożysz po kawałku!'),900);else{win(NB(`${r} · ${c} = ${r*c}`));setTimeout(()=>{const n=kChips.next();if(n>=0)kLoad(n)},2600)}}})}
+function kLoad(i){K.i=i;kChips.act=i;K.k=0;K.built=-1;kDraw();kBuild()}
+const kSet=e=>{const c=KEX[K.i][1];const x=svgX($('#k-grid'),e);const k=Math.max(1,Math.min(c-1,Math.round(x/ST)));if(k!==K.k){K.k=k;kDraw();tone(400+k*20,0,'triangle',.05,.06)}};
+$('#k-grid').addEventListener('pointerdown',e=>{K.down=true;try{$('#k-grid').setPointerCapture(e.pointerId)}catch(_){}kSet(e)});
+$('#k-grid').addEventListener('pointermove',e=>{if(K.down)kSet(e)});
+const kUp=()=>{if(!K.down)return;K.down=false;kBuild()};$('#k-grid').addEventListener('pointerup',kUp);$('#k-grid').addEventListener('pointercancel',kUp);
+kChips.draw();kLoad(0);
+
+/* ======================= 7 z odejmowaniem ======================= */
+const OEX=[[6,38,40],[7,19,20]];
+const O={i:0,cover:new Set(),api:null};PADS.odej=()=>O.api;
+const oChips=exChips($('#o-ex'),OEX,(x,i)=>`${'ab'[i]}) ${x[0]} · ${x[1]}`,i=>oLoad(i));
+function oDraw(){const [r,c,B]=OEX[O.i],n=O.cover.size;$('#o-grid').innerHTML=gridSVG({r,c:B,cover:O.cover});
+  $('#o-eq').innerHTML=NB(n===B-c?`${r} · ${c} = ${r} · ${B} − ${r} · ${B-c}`:`${r} · ${B} = ?`);
+  const info=$('#o-info');info.className='fb '+(n===B-c?'ok':'info');info.textContent=NB(n===B-c?`Zostało ${r} · ${c}! Zakryliśmy ${B-c} ${B-c===1?'kolumnę':'kolumny'} po ${r} kratek.`:n>B-c?'Za dużo zakrytych kolumn – dotknij, żeby odkryć.':`Dotknij kolumn, żeby je zakryć. Zostać ma ${c} kolumn.`)}
+$('#o-grid').addEventListener('pointerdown',e=>{const B=OEX[O.i][2];const j=Math.max(0,Math.min(B-1,Math.floor(svgX($('#o-grid'),e)/ST)));O.cover.has(j)?O.cover.delete(j):O.cover.add(j);tone(600,0,'triangle',.07,.1);oDraw()});
+function oLoad(i){O.i=i;oChips.act=i;O.cover.clear();const [r,c,B]=OEX[i],d=B-c;
+  $('#o-lead').textContent=NB(`${c} to prawie ${B}. Policz najpierw ${r} · ${B}, a potem zakryj kolumny, których jest za dużo.`);oDraw();
+  O.api=makeAnswer($('#o-ans'),{tpl:`${r} · ${B} = {}\nZakrywam ${r} · ${d} = {}\n${r} · ${c} = {} − {} = {}`,
+    blanks:[{v:r*B},{v:r*d,traps:[[d,`Każda kolumna ma ${r} kratek. ${d} kolumny to ${r} · ${d}.`]]},{v:r*B},{v:r*d,traps:[[d,`Odejmujemy ${d} kolumny po ${r} kratek, czyli ${r*d}.`]]},{v:r*c,traps:[[r*B-d,`Zabieramy ${d} ${d===1?'kolumnę':'kolumny'} po ${r}, czyli ${r*d}, a nie ${d}.`],[r*B+r*d,'Zakryte kratki odejmujemy, a nie dodajemy.']]}],
+    onDone:()=>{oChips.mark(i);if(oChips.done.size===OEX.length)setTimeout(()=>reward('odej','Biorę łatwiejszą liczbę i poprawiam!'),900);else{win(NB(`${r} · ${c} = ${r*c}`));setTimeout(()=>{const n=oChips.next();if(n>=0)oLoad(n)},2600)}}})}
+oChips.draw();oLoad(0);
+
+/* ======================= 8 zadanie z kluczem ======================= */
+const LV=[
+ {n:'A',d:'dopisuję zera',q:[[250,10,[[25000,'Mnożymy przez 10 – dopisujemy jedno zero.']]],[18000,1000,[[1800000,'Policz zera: 3 są w 18 000 i 3 dochodzą z 1000. Razem 6.'],[180000000,'Za dużo zer. 3 w 18 000 i 3 z 1000.']]],[2760000,100,[[27600000,'Dopisz dwa zera, bo mnożymy przez 100.']]]]},
+ {n:'B',d:'odkładam zera',q:[[400,30,[[1200,'Odłożyłeś 3 zera, dołóż wszystkie trzy: 12 i 000.'],[120000,'Za dużo zer.']]],[500,200,[[10000,'5 · 2 = 10 – to zero też zostaje! 10 i cztery zera.']]],[900,60,[[5400,'Odkładamy 3 zera: dwa z 900 i jedno z 60.']]]]},
+ {n:'C',d:'zmieniam kolejność',q:[[[5,7,6],null,[[200,'Sprawdź: 5 · 6 = 30, a 30 · 7 = ?']],'Najpierw 5 · 6 = 30.'],[[9,2,5],null,[[16,'To dodawanie. Mnożymy: 2 · 5 = 10.']],'Najpierw 2 · 5 = 10.'],[[3,9,3],null,[[27,'To tylko 3 · 9. Pomnóż jeszcze przez 3.']],'3 · 3 = 9, a 9 · 9 znasz z tabliczki.']]},
+ {n:'D',d:'po kawałku',q:[[3,32,[[92,'Pomnóż oba kawałki: 3 · 30 i 3 · 2.']],'3 · 30 + 3 · 2'],[4,13,[[43,'Pomnóż oba kawałki: 4 · 10 = 40 i 4 · 3 = 12.']],'4 · 10 + 4 · 3'],[12,8,[[82,'Pomnóż oba kawałki: 10 · 8 i 2 · 8.']],'10 · 8 + 2 · 8']]},
+ {n:'MISTRZ',d:'wybieram sposób',q:[[152,4,[[408,'Nie zapomnij o 50 · 4 = 200.'],[602,'Pomnóż też 2 · 4 = 8.']],'100 · 4 + 50 · 4 + 2 · 4'],[128,5,[[540,'Sprawdź 28 · 5 = 140.']],'Pomnóż przez 10 i weź połowę: 1280 : 2.'],[6,121,[[721,'6 · 1 = 6, nie 1.']],'6 · 120 + 6 · 1']]}];
+const Q={lv:0,j:0,ok:[0,0,0,0,0],api:null,climbed:new Set()};PADS.klucz=()=>Q.api;
+const qExpr=x=>Array.isArray(x[0])?x[0].join(' · '):`${fmt(x[0])} · ${fmt(x[1])}`;
+const qVal=x=>Array.isArray(x[0])?x[0].reduce((a,b)=>a*b,1):x[0]*x[1];
+function qStairs(){$('#q-stairs').innerHTML=LV.map((l,i)=>`<div class="step ${Q.ok[i]>=3?'done':''} ${i===Q.lv?'cur':''}" data-i="${i}" style="height:${26+i*14}%">${l.n}<small>${l.d}</small>${i===Q.lv?leoSVG('class="who"'):''}</div>`).join('');
+  $('#q-dots').innerHTML=[0,1,2].map(i=>`<i class="${i<Q.ok[Q.lv]?'on':''}"></i>`).join('');$('#q-lvl').textContent=`Poziom ${LV[Q.lv].n}: ${Math.min(3,Q.ok[Q.lv])}/3`}
+$('#q-stairs').onclick=e=>{const s=e.target.closest('.step');if(!s)return;Q.lv=+s.dataset.i;Q.j=Math.min(Q.ok[Q.lv],2);qLoad()};
+function qLoad(){qStairs();const L=LV[Q.lv],x=L.q[Q.j],v=qVal(x);$('#q-tip').textContent='';
+  Q.api=makeAnswer($('#q-ans'),{tpl:`Poziom ${L.n} · ${'abc'[Q.j]})\n${qExpr(x)} = {}`,blanks:[{v,traps:[...(x[2]||[]),[v/10,'Za mało zer.'],[v*10,'Za dużo zer.']].filter(t=>Number.isInteger(t[0]))}],
+    general:x[3]?`Podpowiedź: ${x[3]}`:'Policz zera w obu liczbach.',onDone:qSolved});
+  if(x[3]&&Q.lv>=2)$('#q-tip').textContent=NB(Q.lv===4?'Sam wybierz sposób!':'Zaznacz w myślach, co pomnożysz najpierw.')}
+function qSolved(){Q.ok[Q.lv]=Math.max(Q.ok[Q.lv],Q.j+1);qStairs();ding();
+  if(Q.j<2){guide(pick(PRAISE),`Jeszcze ${2-Q.j} ${2-Q.j===1?'przykład':'przykłady'} na poziomie ${LV[Q.lv].n}`);setTimeout(()=>{Q.j++;qLoad()},1300);return}
+  if(Q.lv<4){const from=LV[Q.lv].n;Q.lv++;Q.j=0;win(NB(`Poziom ${from} zaliczony! Wchodzisz na ${LV[Q.lv].n}`),true);setTimeout(qLoad,1500);return}
+  qStairs();setTimeout(()=>reward('klucz','Jesteś Mistrzem Liczenia!'),800)}
+ENTER.klucz=()=>{qLoad();playIntro({kick:'Zadanie z kluczem',num:'A → M',title:'Schody do Mistrza',badge:'Strona 111',text:'Wykonaj mnożenie. Jeśli poprawnie rozwiążesz trzy kolejne przykłady z jednego poziomu, możesz przejść na następny poziom.'})};
+qLoad();
+
+/* ======================= wizualizacje zadań ======================= */
+function barsHTML(rows,max){return `<div class="bars">${rows.map(r=>`<div class="bar"><div class="who">${NB(r.who)}</div><div class="track">${r.segs.map(s=>`<div class="seg ${s.k}" style="left:${s.x/max*100}%;width:${s.w/max*100}%">${s.w/max>.08?(s.t??''):''}</div>`).join('')}</div></div>`).join('')}</div>`}
+function autoTiles(host,nums){let arr=nums.map(v=>({v,s:false})),sel=[];const draw=()=>{host.querySelector('.ftiles').innerHTML=arr.map((t,i)=>(i?'<span class="dot">·</span>':'')+`<button type="button" class="ftile ${sel.includes(i)?'sel':''} ${t.s?'smart':''}" data-i="${i}" style="font-size:clamp(1.8rem,1.6vw + 2vh,3rem)">${t.v}</button>`).join('')};
+  host.innerHTML=`<div class="label">${NB('Dotknij dwóch liczb – pomnożą się. Która para jest sprytna?')}</div><div class="ftiles" style="min-height:0"></div><button class="btn" type="button">Od nowa</button>`;
+  host.querySelector('.ftiles').onclick=e=>{const b=e.target.closest('.ftile');if(!b||arr.length<2)return;const i=+b.dataset.i;if(sel.includes(i))sel=sel.filter(x=>x!==i);else sel.push(i);
+    if(sel.length===2){const [p,q]=sel,v=arr[p].v*arr[q].v,s=v%10===0;arr.splice(Math.max(p,q),1);arr[Math.min(p,q)]={v,s};sel=[];s?tone(1046,0,'triangle',.15,.3):tone(600,0,'triangle',.1,.15)}else tone(520,0,'triangle',.08,.1);draw()};
+  host.querySelector('.btn').onclick=()=>{arr=nums.map(v=>({v,s:false}));sel=[];draw()};draw()}
+const clockSVG=()=>`<svg viewBox="0 0 120 120" width="110" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#fff" stroke="${INK}" stroke-width="5"/>${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return `<line x1="${60+44*Math.sin(a)}" y1="${60-44*Math.cos(a)}" x2="${60+50*Math.sin(a)}" y2="${60-50*Math.cos(a)}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`}).join('')}<line x1="60" y1="60" x2="60" y2="24" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="60" x2="86" y2="60" stroke="#c8553d" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="60" r="5" fill="${INK}"/></svg>`;
+const chips=list=>`<div class="row" style="justify-content:center">${list.map(t=>`<span class="chip" style="display:inline-grid;place-items:center">${NB(t)}</span>`).join('')}</div>`;
+const VOIV=['dolnośląskie','kujawsko-pomorskie','lubelskie','lubuskie','łódzkie','małopolskie','mazowieckie','opolskie','podkarpackie','podlaskie','pomorskie','śląskie','świętokrzyskie','warmińsko-mazurskie','wielkopolskie','zachodnio-pomorskie'];
+
+/* ======================= zadania z podręcznika ======================= */
+const SETA=[
+ {n:1,title:'Brakujący czynnik',story:'Przepisz działanie. Zastąp ? odpowiednią liczbą.',
+  vis:v=>{v.innerHTML=`<div class="label">${NB('Ile zer przybyło? Sprawdzaj mnożeniem!')}</div>`+`<div class="row" style="justify-content:center">${[3700,12300,5600,864000,568000,170000].map(n=>`<span class="chip" style="display:inline-grid;place-items:center"><span>${zc(n)}</span></span>`).join('')}</div>`+`<div class="count" style="text-align:center">${NB('Pytamy o czynnik, a nie o wynik. Po wpisaniu sprawdź: czy mnożenie się zgadza?')}</div>`},
+  tpl:'a) 37 · {} = 3700\nb) 1230 · {} = 12 300\nc) 100 · {} = 5600\nd) 1000 · {} = 864 000\ne) 100 · {} = 568 000\nf) {} · 1000 = 170 000',
+  blanks:[{v:100,traps:[[1000,'Sprawdź: 37 · 1000 = 37 000. Przybyły tylko 2 zera.'],[10,'37 · 10 = 370. Za mało!']]},{v:10,traps:[[100,'Sprawdź: 1230 · 100 = 123 000. Przybyło tylko 1 zero.']]},{v:56,traps:[[5600,'100 · 5600 = 560 000. Odkładamy 2 zera ze 100.'],[560,'100 · 560 = 56 000. Za dużo!']]},{v:864,traps:[[864000,'Odkładamy 3 zera z 1000.']]},{v:5680,traps:[[568,'Sprawdź: 100 · 568 = 56 800. Za mało! Odkładamy tylko 2 zera – jedno zostaje.'],[56800,'100 · 56 800 = 5 680 000. Za dużo!']]},{v:170,traps:[[17,'Sprawdź: 17 · 1000 = 17 000. Za mało!'],[1700,'1700 · 1000 = 1 700 000. Za dużo!']]}],
+  general:'Sprawdź mnożeniem: czy wyjdzie liczba po znaku = ?'},
+ {n:2,title:'Zeszyty dla klasy',story:'Dla 20 uczniów kupiono po 7 zeszytów. Jeden zeszyt kosztował 5 zł. Ile kosztowały wszystkie zeszyty?',
+  vis:v=>autoTiles(v,[20,7,5]),
+  tpl:'Sprytnie: 20 · 5 = {}\n{} · 7 = {}\nOdp. Wszystkie zeszyty kosztowały {} zł.',
+  blanks:[{v:100,traps:[[25,'To dodawanie. 20 · 5 = ?']]},{v:100},{v:700,traps:[[140,'140 to liczba zeszytów. Pytamy o koszt!']]},{v:700,traps:[[140,'140 to liczba zeszytów. Każdy kosztował 5 zł.'],[32,'Dodałeś 20 + 7 + 5. Tu trzeba mnożyć.']]}],general:'Najpierw pomnóż 20 i 5 – wychodzi równe 100.'},
+ {n:3,title:'Ile to minut?',story:'Ile to minut: a) 2 godziny, b) 10 godzin, c) 12 godzin, d) 1 doba, e) 15 godzin 45 minut, f) 2 doby i 2 godziny?',
+  vis:v=>{v.innerHTML=`<div class="row" style="justify-content:center;gap:16px">${clockSVG()}<div style="display:flex;flex-direction:column;gap:6px">${chips(['1 h = 60 min'])}${chips(['1 doba = 24 h'])}</div></div><div class="count">${NB('Godzina ma 60 minut, a nie 100!')}</div>`},
+  tpl:'a) 2 h = {} min\nb) 10 h = {} min\nc) 12 h = {} min\nd) 1 doba = {} min\ne) 15 h 45 min = {} min\nf) 2 doby i 2 h = {} min',
+  blanks:[{v:120,traps:[[200,'Godzina ma 60 minut, a nie 100.']]},{v:600,traps:[[1000,'Godzina ma 60 minut: 10 · 60.']]},{v:720,traps:[[72,'12 · 60 – nie zgub zera!'],[1200,'Godzina ma 60 minut, a nie 100.']]},{v:1440,traps:[[720,'To 12 godzin. Doba ma 24 godziny.'],[1200,'Doba ma 24 godziny: 24 · 60 = 1200 + 240.'],[2400,'Godzina ma 60 minut, a nie 100.']]},{v:945,traps:[[900,'Dodaj jeszcze 45 minut.'],[1545,'Godziny zamień na minuty: 15 · 60 = 900.']]},{v:3000,traps:[[2880,'To tylko 2 doby. Dodaj jeszcze 2 godziny.'],[1560,'2 doby to 48 godzin, a nie 24.']]}],
+  general:'Pomnóż liczbę godzin przez 60. Po kawałku: 12 · 60 = 10 · 60 + 2 · 60.'}];
+const SETB=[
+ {n:4,title:'Ile to sekund?',story:'Ile to sekund: a) 12 minut, b) 50 minut, c) 1 godzina, d) 2 godziny, e) 1 godzina 40 minut, f) 3 godziny 20 minut?',
+  vis:v=>{v.innerHTML=`<div class="row" style="justify-content:center;gap:16px">${clockSVG()}<div style="display:flex;flex-direction:column;gap:6px">${chips(['1 min = 60 s'])}${chips(['1 h = 60 min'])}</div></div><div class="count">${NB('Korzystaj z poprzednich wyników: c) pomoże w d), e) i f).')}</div>`},
+  tpl:'a) 12 min = {} s\nb) 50 min = {} s\nc) 1 h = {} s\nd) 2 h = {} s\ne) 1 h 40 min = {} s\nf) 3 h 20 min = {} s',
+  blanks:[{v:720,traps:[[1200,'Minuta ma 60 sekund, a nie 100.']]},{v:3000,traps:[[300,'50 · 60: odkładam 2 zera, 5 · 6 = 30, dokładam 2 zera.']]},{v:3600,traps:[[60,'To liczba minut. Każda minuta ma 60 s: 60 · 60.'],[360,'60 · 60: 6 · 6 = 36 i dwa zera.']]},{v:7200,traps:[[3600,'To 1 godzina. Weź dwa razy tyle.']]},{v:6000,traps:[[8400,'1 h 40 min to 60 + 40 = 100 minut, a nie 140.'],[3640,'40 minut też zamień na sekundy.']]},{v:12000,traps:[[19200,'3 h 20 min to 180 + 20 = 200 minut, a nie 320.'],[10800,'To tylko 3 godziny. Dodaj 20 minut.']]}],
+  general:'Najpierw zamień wszystko na minuty, potem pomnóż przez 60.'},
+ {n:5,title:'Finał konkursu',story:'Do ogólnopolskiego finału pewnego konkursu zakwalifikowano po 6 osób z każdego województwa. Ilu jest finalistów?',
+  vis:v=>{let on=new Set();const d=()=>{v.innerHTML=`<div class="label">${NB(`Policz województwa – dotknij każdego · policzono: ${on.size}`)}</div><div class="vgrid">${VOIV.map((n,i)=>`<button type="button" class="${on.has(i)?'on':''}" data-i="${i}">${n}</button>`).join('')}</div>`;
+    v.querySelector('.vgrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;on.has(i)?on.delete(i):on.add(i);tone(500+on.size*25,0,'triangle',.07,.1);d()}};d()},
+  tpl:'Województw jest {}.\n16 · 6 = 10 · 6 + 6 · 6\n= 60 + {} = {}\nOdp. Finalistów jest {}.',
+  blanks:[{v:16,traps:[[15,'Policz jeszcze raz – jedno województwo się ukryło.'],[17,'Policz jeszcze raz.']]},{v:36},{v:96,traps:[[22,'To 16 + 6. Z każdego województwa jest 6 osób.'],[66,'60 + 36 = ?']]},{v:96,traps:[[22,'To 16 + 6. Mnożymy!']]}],general:'Tej liczby nie ma w treści – policz województwa na mapie.'},
+ {n:6,title:'Razy czy o?',story:'Która kwota jest większa: a) 10 razy więcej od 32 zł czy o 100 zł więcej od 32 zł? b) 100 razy więcej od 45 zł czy o 1000 zł więcej od 45 zł?',
+  vis:v=>{v.innerHTML=`<div class="label">a)</div>${barsHTML([{who:'10 razy więcej',segs:[{x:0,w:320,k:'big',t:'?'}]},{who:'o 100 więcej',segs:[{x:0,w:32,k:'small',t:'32'},{x:32,w:100,k:'extra',t:'+100'}]}],330)}<div class="label">b)</div>${barsHTML([{who:'100 razy więcej',segs:[{x:0,w:4500,k:'big',t:'?'}]},{who:'o 1000 więcej',segs:[{x:0,w:45,k:'small',t:''},{x:45,w:1000,k:'extra',t:'+1000'}]}],4600)}<div class="count">${NB('„razy” – mnożę, „o” – dodaję')}</div>`},
+  tpl:'a) 10 · 32 = {} zł\n32 + 100 = {} zł\nWiększa jest kwota {} zł.\nb) 100 · 45 = {} zł\n45 + 1000 = {} zł\nWiększa jest kwota {} zł.',
+  blanks:[{v:320,traps:[[42,'To 32 + 10. „Razy” – mnożymy!'],[3200,'Mnożymy przez 10 – dopisujemy jedno zero.']]},{v:132,traps:[[3200,'„O 100 więcej” – dodajemy!']]},{v:320,traps:[[132,'Porównaj: 320 i 132. Która liczba jest większa?']]},{v:4500,traps:[[145,'To 45 + 100. „Razy” – mnożymy!']]},{v:1045,traps:[[45000,'„O 1000 więcej” – dodajemy!']]},{v:4500,traps:[[1045,'Porównaj: 4500 i 1045.']]}]},
+ {n:7,title:'Na Księżyc!',story:'Najbardziej oddalone od siebie miejscowości w Polsce to Świnoujście i Wołosate. Odległość między nimi wynosi około 800 km. Z Ziemi na Księżyc jest 500 razy dalej. Ile wynosi odległość między Ziemią a Księżycem?',
+  vis:v=>{v.innerHTML=`<svg viewBox="0 0 420 130" style="width:100%" aria-hidden="true"><circle cx="50" cy="70" r="40" fill="#2d6cdf" stroke="${INK}" stroke-width="4"/><path d="M28 55 q12 -8 22 2 q8 10 -4 18 q-14 4 -18 -20Z M58 82 q14 -6 20 6 q-6 10 -20 -6Z" fill="#2a9a64"/><circle cx="380" cy="60" r="22" fill="#e6e1d3" stroke="${INK}" stroke-width="4"/><circle cx="373" cy="54" r="4" fill="#c9c2b0"/><circle cx="386" cy="66" r="5" fill="#c9c2b0"/><path d="M95 70 L350 62" stroke="${INK}" stroke-width="2" stroke-dasharray="6 6"/><g class="rk"><path d="M0 -8 L22 0 L0 8 Z" fill="#c8553d" stroke="${INK}" stroke-width="2"/><path d="M0 -4 L-10 0 L0 4 Z" fill="#f2b632"/></g><text x="220" y="110" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="${INK}">${NB('500 razy po 800 km')}</text></svg><button class="btn gold" type="button">Leć!</button>`;
+    const g=v.querySelector('.rk'),b=v.querySelector('button');const place=p=>g.setAttribute('transform',`translate(${95+p*240} ${70-p*8})`);place(0);
+    b.onclick=()=>{const t0=performance.now();tone(200,0,'sawtooth',.06,1.2,800);const st=n=>{const p=Math.min(1,(n-t0)/1600);place(p);if(p<1)requestAnimationFrame(st);else ding()};requestAnimationFrame(st)}},
+  tpl:'800 · 500 → bez zer: 8 · 5 = {}\nDokładam {} zera\nOdp. Do Księżyca jest około {} km.',
+  blanks:[{v:40},{v:4,traps:[[5,'Odkładamy zera z 800 i 500: dwa i dwa.']]},{v:400000,traps:[[40000,'Dołóż wszystkie 4 zera do 40: 40 i 0000.'],[4000000,'Za dużo zer. 40 i cztery zera.'],[4000,'Za mało zer – odłożyliśmy cztery.']]}],general:'Odłóż zera, pomnóż 8 · 5, dołóż zera.'},
+ {n:8,title:'Zakupy do świetlicy',story:'Do świetlicy zakupiono 18 temperówek, 23 paczki flamastrów i 6 opakowań farb. Ile zapłacono za temperówki, ile za flamastry, a ile za farby?',
+  vis:v=>{v.innerHTML=`<div class="price">${[['temperówka','4 zł','18 szt.','<rect x="8" y="14" width="34" height="22" rx="4" fill="#2d6cdf" stroke="#2a2140" stroke-width="3"/><circle cx="25" cy="25" r="6" fill="#fff" stroke="#2a2140" stroke-width="2"/>'],['paczka flamastrów','6 zł','23 paczki',[0,1,2,3].map(i=>`<rect x="${8+i*9}" y="6" width="7" height="34" rx="3" fill="${['#e2366b','#2a9a64','#f2b632','#6d43c9'][i]}" stroke="#2a2140" stroke-width="2"/>`).join('')],['opakowanie farb','34 zł','6 opakowań','<rect x="4" y="10" width="42" height="28" rx="4" fill="#fff" stroke="#2a2140" stroke-width="3"/>'+[0,1,2].map(i=>`<circle cx="${14+i*11}" cy="24" r="4.5" fill="${['#e2366b','#2d6cdf','#f2b632'][i]}"/>`).join('')]].map(([n,p,q,s])=>`<div class="item"><svg viewBox="0 0 50 46" width="60">${s}</svg><b>${NB(p)}</b><span class="tag">${NB(q)}</span><small>${n}</small></div>`).join('')}</div><div class="count">${NB('Ceny są na rysunku. Mnóż po kawałku: 18 = 10 + 8')}</div>`},
+  tpl:'temperówki: 18 · 4 = {} zł\nflamastry: 23 · 6 = {} zł\nfarby: 6 · 34 = {} zł\nRazem: {} zł',
+  blanks:[{v:72,traps:[[48,'To tylko 10 · 4 + 8. Pomnóż oba kawałki: 40 + 32.'],[22,'To 18 + 4. Mnożymy!']]},{v:138,traps:[[123,'Pomnóż też 3 · 6 = 18. Razem 120 + 18.'],[29,'To 23 + 6. Mnożymy!']]},{v:204,traps:[[184,'Pomnóż też 6 · 4 = 24. Razem 180 + 24.'],[40,'To 6 + 34. Mnożymy!']]},{v:414,traps:[[44,'Dodaj kwoty: 72 + 138 + 204.']]}],general:'Po kawałku: 18 · 4 = 10 · 4 + 8 · 4.'},
+ {n:9,title:'Po kawałku z odejmowaniem',story:'Oblicz sposobem przedstawionym w ramce: 6 · 38 = 6 · 40 − 6 · 2 = 240 − 12 = 228.',
+  vis:v=>{const EX=[[7,20,1,'a) 7 · 19'],[5,30,2,'b) 5 · 28'],[5,40,1,'c) 39 · 5'],[3,40,2,'d) 398 · 3']];let a=0;const d=()=>{const [r,B,k,l]=EX[a];v.innerHTML=`<div class="row" style="justify-content:center">${EX.map((x,i)=>`<button type="button" class="chip ${i===a?'on':''}" data-i="${i}">${NB(x[3])}</button>`).join('')}</div>${a===3?`<div class="eqline" style="font-size:1.4rem">${NB('398 to prawie 400: 400 · 3 − 2 · 3')}</div>`:''}<div class="gridbox" style="cursor:default">${gridSVG({r,c:B,cover:new Set(Array.from({length:k},(_,i)=>B-1-i))})}</div>${a===3?`<div class="count">${NB('(na rysunku 40 kolumn zamiast 400)')}</div>`:''}`;
+    v.querySelector('.row').onclick=e=>{const b=e.target.closest('.chip');if(b){a=+b.dataset.i;d()}}};d()},
+  tpl:'a) 7 · 19 = 7 · 20 − 7 · 1 = {}\nb) 5 · 28 = 150 − {} = {}\nc) 39 · 5 = 200 − {} = {}\nd) 398 · 3 = 1200 − {} = {}',
+  blanks:[{v:133,traps:[[139,'Zabieramy jedną siódemkę: 140 − 7.']]},{v:10,traps:[[2,'Zabieramy 2 piątki: 5 · 2 = 10.']]},{v:140,traps:[[148,'Zabieramy 2 piątki, czyli 10.']]},{v:5,traps:[[1,'Zabieramy jedną piątkę: 1 · 5 = 5.']]},{v:195,traps:[[199,'Zabieramy jedną piątkę: 200 − 5.']]},{v:6,traps:[[2,'Zabieramy dwie trójki, a nie dwie jedynki: 2 · 3 = 6.']]},{v:1194,traps:[[1198,'Zabieramy dwie trójki: 1200 − 6.']]}],general:'Weź łatwiejszą liczbę, a potem zabierz to, co za dużo.'}];
+
+function TaskSet(sec,list,page,key){this.sec=sec;this.list=list;this.page=page;this.key=key;this.i=0;this.done=new Set();this.api=null;
+  const s=sec;this.nav=s.querySelector('.tnav');s.querySelector('.tprev').onclick=()=>this.open(this.i-1,true);s.querySelector('.tnextb').onclick=()=>this.open(this.i+1,true)}
+TaskSet.prototype.renderNav=function(){this.nav.innerHTML=this.list.map((t,j)=>`<button type="button" class="${j===this.i?'on':''} ${this.done.has(j)?'done':''}">${this.done.has(j)?'✓ ':''}${t.n}</button>`).join('');
+  [...this.nav.children].forEach((b,j)=>b.onclick=()=>this.open(j,true));
+  this.sec.querySelector('.tprev').disabled=this.i===0;this.sec.querySelector('.tnextb').disabled=this.i===this.list.length-1};
+TaskSet.prototype.open=function(j,intro){if(j<0||j>=this.list.length)return;this.i=j;const t=this.list[j],s=this.sec;
+  s.querySelector('.ttitle').textContent=NB(`Zadanie ${t.n} · ${t.title}`);s.querySelector('.tstory').textContent=NB(t.story);t.vis(s.querySelector('.vis'));
+  this.api=makeAnswer(s.querySelector('.tans'),{tpl:t.tpl,blanks:t.blanks,general:t.general,onDone:()=>this.solved(j)});this.renderNav();
+  if(intro)playIntro({kick:'Zadanie',num:t.n,title:t.title,badge:`Strona ${this.page}`,text:t.story})};
+TaskSet.prototype.solved=function(j){this.done.add(j);this.renderNav();const t=this.list[j];
+  if(this.done.size===this.list.length)setTimeout(()=>reward(this.key,`Wszystkie zadania ze strony ${this.page}!`),300);else win(`Zadanie ${t.n} rozwiązane!`,true)};
+TaskSet.prototype.enter=function(){this.open(this.i,true)};
+const TASKS={A:new TaskSet($('#z111'),SETA,111,'z111'),B:new TaskSet($('#z112'),SETB,112,'z112')};
+PADS.z111=()=>TASKS.A.api;PADS.z112=()=>TASKS.B.api;ENTER.z111=()=>TASKS.A.enter();ENTER.z112=()=>TASKS.B.enter();
+TASKS.A.open(0,false);TASKS.B.open(0,false);
+
+/* ======================= turniej ======================= */
+const BT={hp:100,lives:3,combo:0,q:null,on:false,t0:0,dur:13000,raf:0};
+const uniq=a=>a.filter((v,i,s)=>v>0&&Number.isInteger(v)&&s.indexOf(v)===i);
+function bQuestion(){const k=rnd(0,4);let t,a,o;
+  if(k===0){const x=rnd(11,99)*(Math.random()<.5?1:10),m=pick([10,100,1000]);a=x*m;t=`${fmt(x)} · ${fmt(m)}`;o=[a,a/10,a*10,x+m]}
+  else if(k===1){const p=pick([[5,2],[5,4],[5,6],[5,8],[4,3],[6,7],[8,9],[3,7]]),i=rnd(1,2),j=rnd(1,2),x=p[0]*10**i,y=p[1]*10**j;a=x*y;t=`${fmt(x)} · ${fmt(y)}`;o=[a,a/10,a*10,(p[0]*p[1])*10**(i+j-1)]}
+  else if(k===2){const e=pick([2,4,6,8]),m=rnd(3,9),f=shuffle([5,e,m]);a=5*e*m;t=f.join(' · ');o=[a,a+10,a-10,5+e+m]}
+  else if(k===3){const d=rnd(3,8),n=rnd(12,48);a=d*n;const tens=Math.floor(n/10)*10;t=`${d} · ${n}`;o=[a,d*tens+(n-tens),a+d,a-10]}
+  else{const d=rnd(3,8),B=pick([20,30,40,50]),c=B-rnd(1,2);a=d*c;t=`${d} · ${c}`;o=[a,d*B-(B-c),a+d,d*B]}
+  o=uniq(o);while(o.length<4)o=uniq([...o,a+rnd(1,9)*(Math.random()<.5?-1:1)*(a>1000?100:1)]);return{t:NB(t+' = ?'),a,o:shuffle(o.slice(0,4))}}
+function bReset(){BT.hp=100;BT.lives=3;BT.combo=0;BT.on=false;cancelAnimationFrame(BT.raf);$('#b-mon').innerHTML=bossSVG();
+  $('#b-q').textContent='Gotowi?';$('#b-opts').innerHTML='';$('#b-fb').textContent='';$('#b-go').hidden=false;$('#b-go').textContent='Do turnieju!';$('#b-said').textContent=NB('„Moje liczydło jest szybsze od twoich zer!”');$('#b-timer').style.width='100%';bHud()}
+function bHud(){$('#b-hp').style.width=BT.hp+'%';$('#b-hpt').textContent=`${BT.hp}/100`;$('#b-hearts').textContent='♥'.repeat(BT.lives)+'♡'.repeat(3-BT.lives);$('#b-combo').textContent=BT.combo>1?`Seria: ${BT.combo}`:''}
+function bNext(){if(!BT.on)return;BT.q=bQuestion();$('#b-q').textContent=BT.q.t;$('#b-fb').textContent='';
+  $('#b-opts').innerHTML=BT.q.o.map(v=>`<button class="opt" type="button" data-v="${v}">${fmt(v)}</button>`).join('');BT.t0=performance.now();BT.lock=false;
+  cancelAnimationFrame(BT.raf);const tick=n=>{const p=1-(n-BT.t0)/BT.dur;$('#b-timer').style.width=Math.max(0,p*100)+'%';if(p<=0&&!BT.lock){bAnswer(null);return}if(BT.on&&!BT.lock)BT.raf=requestAnimationFrame(tick)};BT.raf=requestAnimationFrame(tick)}
+function bAnswer(v,btn){if(BT.lock||!BT.on)return;BT.lock=true;cancelAnimationFrame(BT.raf);const ok=v===BT.q.a,fb=$('#b-fb'),el=(performance.now()-BT.t0)/1000;
+  [...$('#b-opts').children].forEach(b=>{if(+b.dataset.v===BT.q.a)b.classList.add('ok');else if(b===btn)b.classList.add('no')});
+  if(ok){BT.combo++;const crit=el<5,dmg=Math.min(BT.hp,(crit?16:10)+Math.min(8,(BT.combo-1)*2));BT.hp-=dmg;fb.className='fb ok';fb.textContent=crit?`Cios krytyczny! −${dmg}`:`Trafienie! −${dmg}`;
+    const boss=$('#b-boss');boss.classList.remove('hit');void boss.offsetWidth;boss.classList.add('hit');const d=document.createElement('div');d.className='dmg';d.textContent='−'+dmg;d.style.left=(30+Math.random()*40)+'%';d.style.top='40%';boss.appendChild(d);setTimeout(()=>d.remove(),900);
+    tone(crit?220:330,0,'square',.12,.15);tone(crit?880:660,.05,'triangle',.12,.25);$('#b-said').textContent=NB(pick(['„Auć! Za szybko liczysz!”','„Jak to zrobiłeś bez liczydła?!”','„Te zera mnie pokonają!”','„Mamma mia!”']))}
+  else{BT.combo=0;BT.lives--;fb.className='fb no';fb.textContent=NB(v==null?`Czas minął! ${BT.q.t.replace('?',fmt(BT.q.a))}`:`Mistrz kontruje! Dobra odpowiedź: ${fmt(BT.q.a)}`);buzz();$('#b-said').textContent=NB('„Ha! Moje liczydło się nie myli!”')}
+  bHud();
+  if(BT.hp<=0){BT.on=false;$('#b-q').textContent='Mistrz pokonany!';$('#b-opts').innerHTML='';$('#b-go').hidden=false;$('#b-go').textContent='Jeszcze raz';$('#b-said').textContent=NB('„Dobrze… od dziś liczę cyframi Leonarda!”');setTimeout(()=>reward('turniej','Wygrany turniej w Pizie!'),900);return}
+  if(BT.lives<=0){BT.on=false;$('#b-q').textContent='Mistrz wygrał tę rundę';$('#b-opts').innerHTML='';$('#b-go').hidden=false;$('#b-go').textContent='Spróbuj ponownie';guide('Nie poddawaj się!',NB('Przypomnij sobie sprytne sposoby i wróć do turnieju.'),false,3000);return}
+  setTimeout(bNext,ok?900:1700)}
+$('#b-opts').onclick=e=>{const b=e.target.closest('.opt');if(b)bAnswer(+b.dataset.v,b)};
+$('#b-go').onclick=()=>{bReset();BT.on=true;$('#b-go').hidden=true;bNext()};
+ENTER.turniej=()=>{if(!BT.on)bReset()};
+bReset();
+
+/* ======================= podsumowanie ======================= */
+const fAns=(ok,el)=>{const fb=$('#f-fb');fb.className='fb ok';fb.textContent=NB('3000 · 200 = 600 000 – wystarczy 3 · 2 i pięć zer! A 17 · 8 = 80 + 56 = 136 trzeba liczyć po kawałku. Duże liczby nie zawsze są trudne!');el.classList.add(ok?'ok':'no');ok?ding():tone(500,0,'triangle',.1,.2)};
+$('#f-a').onclick=e=>fAns(true,e.currentTarget);$('#f-b').onclick=e=>fAns(false,e.currentTarget);
+let fApi=makeAnswer($('#f-ans'),{tpl:'1, 1, 2, 3, 5, 8, {}, {}, {}',blanks:[{v:13,traps:[[11,'Dodaj dwie poprzednie liczby: 5 + 8.'],[16,'To 8 + 8. Dodaj dwie ostatnie: 5 + 8.']]},{v:21,traps:[[26,'Dodaj dwie poprzednie: 8 + 13.']]},{v:34,traps:[[42,'Dodaj dwie poprzednie: 13 + 21.']]}],general:'Każda liczba to suma dwóch poprzednich.',onDone:()=>reward('final','Rozwiązałeś zagadkę Leonarda!')});
+PADS.final=()=>fApi;
+
+/* ======================= start ======================= */
+fixTree(document.querySelector('.app'));fixTree($('#hutch'));
+renderHutch();
+const h0=stations.findIndex(s=>'#'+s.id===location.hash);go(h0>=0?h0:0);
+</script>
+
+</body></html>

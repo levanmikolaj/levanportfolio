@@ -122,6 +122,9 @@ a { color: inherit; }
 .nav__links .nav__cta:hover { background: var(--violet); }
 .nav__links a[aria-current="page"] { background: var(--sun); color: var(--ink); }
 .nav__toggle { display: none; }
+.nav__links .nav__lang { display: flex; align-items: center; gap: 7px; background: var(--lagoon); }
+.flag { flex: none; width: 21px; height: 14px; border-radius: 3px; box-shadow: 0 0 0 1px var(--ink); overflow: hidden; }
+.nav__links .nav__lang:hover { background: var(--sun); }
 
 .visually-hidden {
   position: absolute;
@@ -482,7 +485,7 @@ a { color: inherit; }
 .events li { padding: 12px 0; border-bottom: 2px solid rgba(255, 255, 255, 0.45); font-weight: 500; }
 .events a { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .events a:hover { color: var(--sun); }
-.events__when { display: block; margin-bottom: 2px; font-size: 0.9rem; font-weight: 700; color: var(--sun); }
+.events__when { display: block; margin-bottom: 2px; font-size: 0.9rem; font-weight: 700; color: #ffdb7d; }
 
 /* ================= Awards ================= */
 .awards { margin-top: clamp(56px, 7vw, 96px); }
@@ -555,28 +558,36 @@ a { color: inherit; }
   gap: clamp(16px, 2.5vw, 32px);
   align-items: start;
 }
-.club__photos .photo:nth-child(2),
-.afterhours__photos .photo:nth-child(2) { margin-top: clamp(32px, 5vw, 72px); }
+.club__photos .photo:nth-child(2) { margin-top: clamp(32px, 5vw, 72px); }
 
 .afterhours {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: center;
+  grid-template-areas: "title title" "photos text" "lists lists" "thanks thanks";
+  gap: clamp(32px, 4vw, 56px) clamp(32px, 5vw, 72px);
+  align-items: start;
 }
-.afterhours__text { order: 2; }
+.afterhours > h2 { grid-area: title; }
+.afterhours__text { grid-area: text; }
+.afterhours__photos { grid-area: photos; }
+.afterhours__text p:first-child { margin-top: 0; }
 .afterhours__text p + p { margin-top: 14px; }
-.afterhours__text .thanks {
-  margin-top: 24px;
-  max-width: 24ch;
+.afterhours__lists {
+  grid-area: lists;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px clamp(32px, 5vw, 72px);
+}
+.afterhours__thanks {
+  grid-area: thanks;
+  max-width: 44ch;
   font-family: var(--hand);
   font-weight: 700;
-  font-size: clamp(1.7rem, 2.6vw, 2.2rem);
-  line-height: 1.1;
+  font-size: 1.35rem;
+  line-height: 1.15;
   color: var(--violet);
-  transform: rotate(-2deg);
 }
-.music__title { margin-top: 36px; font-size: 1.35rem; }
+.music__title { font-size: 1.35rem; }
 .tags--music { margin-top: 12px; }
 .tags--music li { border: 2px solid var(--ink); }
 
@@ -630,7 +641,7 @@ a { color: inherit; }
   display: block;
   margin-top: 2px;
   font-size: 0.85rem;
-  opacity: 0.75;
+  opacity: 0.92;
 }
 .grades--cats .grade h2 {
   font-size: clamp(1.5rem, 2.2vw, 2rem);
@@ -713,8 +724,8 @@ a { color: inherit; }
   .about__intro { grid-template-columns: 1fr; }
   .roles { grid-template-columns: 1fr 1fr; }
   .research__more { grid-template-columns: 1fr; }
-  .club, .afterhours { grid-template-columns: 1fr; }
-  .afterhours__text { order: 0; }
+  .club, .afterhours, .afterhours__lists { grid-template-columns: minmax(0, 1fr); }
+  .afterhours { grid-template-areas: "title" "text" "photos" "lists" "thanks"; }
   .awards ul { grid-template-columns: 1fr; }
   .research__head { grid-template-columns: 1fr; }
   .research__head h1 { grid-row: auto; }
@@ -727,7 +738,7 @@ a { color: inherit; }
   .contact__grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 820px) {
   /* menu chowane pod przyciskiem */
   .nav { inset: 10px 0 auto; padding: 0 12px; }
   .nav__brand span { display: none; }
@@ -773,7 +784,9 @@ a { color: inherit; }
   .nav.is-open .nav__links { display: flex; }
   .nav__links a { padding: 11px 16px; font-size: 1.05rem; border-color: transparent; }
   .nav__links .nav__cta { border-color: var(--ink); }
+}
 
+@media (max-width: 640px) {
   .roles { grid-template-columns: 1fr; }
   .portrait { width: min(100%, 300px); }
   .footer { flex-direction: column; }

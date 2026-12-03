@@ -50,6 +50,26 @@
     }
   ];
 
+  // Tłumaczenia dla wersji angielskiej (en/research.html). Brak wpisu = tekst bez zmian.
+  var EN = {
+    "Kraków, Polska": "Kraków, Poland",
+    "Lipsk, Niemcy": "Leipzig, Germany",
+    "Ajia Napa, Cypr": "Ayia Napa, Cyprus",
+    "Lanckorona, Polska": "Lanckorona, Poland",
+    "Krynica-Zdrój, Polska": "Krynica-Zdrój, Poland",
+    "Łódź, Polska": "Łódź, Poland",
+    "Turyn, Włochy": "Turin, Italy",
+    "Nadchodzące:": "Upcoming:",
+    "Stan edukacji matematycznej w Polsce (2026)": "The State of Mathematics Education in Poland (2026)",
+    "Lefschetz Properties - konferencja i szkoła (2024)": "Lefschetz Properties - conference and school (2024)",
+    "XIII Ogólnopolskie Warsztaty ze Statystyki i Analizy Danych (2025)": "13th National Workshop on Statistics and Data Analysis (2025)",
+    "XIX Sympozjum Matematycznych Kół Naukowych (2025)": "19th Symposium of Mathematics Student Societies (2025)",
+    "I Studencka Konferencja Naukowa „Spacery do Jabłoni” (2026)": "1st Student Research Conference “Spacery do Jabłoni” (2026)",
+    "47. Konferencja i Warsztaty „Geometria Analityczna i Algebraiczna” (2027)": "47th Conference and Workshop “Analytic and Algebraic Geometry” (2027)"
+  };
+  var english = document.documentElement.lang === "en";
+  function tr(s) { return (english && EN[s]) || s; }
+
   var map = L.map(el, { scrollWheelZoom: false, attributionControl: true });
 
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -71,14 +91,14 @@
       popupAnchor: [0, -24]
     });
 
-    var html = "<strong>" + esc(p.city) + "</strong><ul>" +
-      p.events.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul>";
+    var html = "<strong>" + esc(tr(p.city)) + "</strong><ul>" +
+      p.events.map(function (e) { return "<li>" + esc(tr(e)) + "</li>"; }).join("") + "</ul>";
     if (p.soon) {
-      html += "<em>Nadchodzące:</em><ul>" +
-        p.soon.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul>";
+      html += "<em>" + tr("Nadchodzące:") + "</em><ul>" +
+        p.soon.map(function (e) { return "<li>" + esc(tr(e)) + "</li>"; }).join("") + "</ul>";
     }
 
-    L.marker([p.lat, p.lng], { icon: icon, title: p.city, alt: p.city })
+    L.marker([p.lat, p.lng], { icon: icon, title: tr(p.city), alt: tr(p.city) })
       .addTo(map)
       .bindPopup(html, { maxWidth: 280 });
     bounds.push([p.lat, p.lng]);

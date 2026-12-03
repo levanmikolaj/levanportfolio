@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .brand h1{font-size:1.6rem;font-weight:800}
 .brand h1 .x{color:var(--apple)}
+.top .brand{flex:1 1 240px}
 .brand small{color:var(--muted);font-size:.85rem}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px 6px 6px;font-size:.9rem;font-weight:500;min-height:48px}
@@ -331,6 +332,7 @@ body{height:100%}
 
 <div class="app">
   <header class="top">
+    <a class="btn" href="../../uczniowie.html" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Wszystkie materiały</a>
     <div class="brand"><h1>Tabliczka mnożenia <span class="x">×</span></h1><small>Matematyka z kluczem 4 · dział III, temat 2<span id="by-top"> · autor: Mikołaj Le Van</span></small></div>
     <div class="row"><button class="btn" id="snd" type="button" aria-pressed="true">Dźwięk: wł.</button><button class="btn" id="fs" type="button" title="Pełny ekran">Pełny ekran</button></div>
   </header>

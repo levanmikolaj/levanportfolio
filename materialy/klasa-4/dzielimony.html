@@ -26,6 +26,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .top{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .brand h1{font-size:1.45rem;font-weight:700;color:var(--blue-d)}
+.top .brand{flex:1 1 240px}
 .brand small{color:var(--muted);font-size:.82rem}
 .tright{display:flex;gap:8px;align-items:center}
 .tbtn{min-height:44px;padding:5px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:8px}
@@ -60,6 +61,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .fb{min-height:1.4em;font-weight:800;font-size:1.05rem}.fb.ok{color:var(--leaf)}.fb.no{color:var(--berry)}.fb.info{color:var(--muted)}
 .split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start;flex:1 1 auto;min-height:0}
 @media (max-width:860px){.split{grid-template-columns:1fr}}
+@media (max-width:700px){.tright{flex-wrap:wrap;min-width:0}}
 .panel{background:var(--sky);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .big{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
 .story{font-size:clamp(1.08rem,.8vw + 1vh,1.55rem);font-weight:700;line-height:1.35}
@@ -235,6 +237,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 
 <div class="app">
   <header class="top">
+    <a class="tbtn" href="../../uczniowie.html" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Wszystkie materiały</a>
     <div class="brand"><h1>Dzielimony</h1><small>Tabliczka dzielenia · Matematyka z kluczem 4 · dział III, temat 3 · autor: Mikołaj Le Van</small></div>
     <div class="tright">
       <button class="tbtn dex" id="dexbtn" type="button">Dzielidex <b id="dexn">0/8</b></button>

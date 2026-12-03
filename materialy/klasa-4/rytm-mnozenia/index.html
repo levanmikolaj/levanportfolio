@@ -24,6 +24,9 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
   padding-block:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-bottom,0px));
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   background:radial-gradient(ellipse at 50% 40%,rgba(7,11,30,.35),rgba(7,11,30,.85))}
+#menu{align-content:safe center;gap:12px}
+.allmat{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--cyan);font-weight:700;text-decoration:none}
+@media (min-width:1080px){.allmat{position:absolute;top:16px;left:16px}}
 .card{width:min(620px,100%);background:var(--card);border:2px solid var(--line);border-radius:26px;padding:clamp(18px,3.5vw,34px);display:flex;flex-direction:column;gap:16px;box-shadow:0 0 60px rgba(56,225,255,.12),inset 0 0 0 1px rgba(255,255,255,.04);backdrop-filter:blur(6px)}
 .eyebrow{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700}
 h1,h2{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance}
@@ -143,6 +146,7 @@ h2{font-size:clamp(2rem,6vw,3rem);color:var(--sun)}
 </div>
 
 <div class="overlay" id="menu">
+  <a class="allmat" href="../../../uczniowie.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Wszystkie materiały</a>
   <div class="card">
     <div class="eyebrow">Tabliczka mnożenia · gra rytmiczna</div>
     <h1>Rytm Mnożenia</h1>

@@ -637,6 +637,30 @@ a { color: inherit; }
 }
 .grades--cats { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
 .grades--cats .grade li + li { margin-top: 14px; }
+.news {
+  margin-top: clamp(32px, 4vw, 48px);
+  padding: 20px 24px 22px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+}
+.news h2 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.1; }
+.news ul { margin: 12px 0 0; padding: 0; list-style: none; }
+.news li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 2px 16px; }
+.news li + li { margin-top: 8px; }
+.news time { font-weight: 700; }
+.news a { font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.new-badge {
+  display: inline-block;
+  padding: 1px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.new-badge[hidden] { display: none; }
 .file-meta {
   display: block;
   margin-top: 2px;
@@ -792,6 +816,8 @@ a { color: inherit; }
   .footer { flex-direction: column; }
 
   /* Dla uczniów */
+  .news { padding: 16px 18px 18px; }
+  .news li { grid-template-columns: minmax(0, 1fr); }
   .students__head { grid-template-columns: 1fr; }
   .students__head > p:not(.note):not(.grade-badge) { font-size: 1.05rem; max-width: none; }
   .grade-badge {

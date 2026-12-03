@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/style.css?v=20">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FFC53D'/%3E%3Cpath d='M14 40c6-20 14-20 18-8s12 12 18-8' fill='none' stroke='%23241A5C' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -51,6 +51,18 @@
         <p class="grade-badge" aria-label="Klasa 4"><span>Klasa</span> 4</p>
       </div>
 
+      <!-- Co nowego: najnowszy wpis na górze, zostaw 3-4 ostatnie.
+           Przy nowym materiale w karcie dopisz po linku:
+           <span class="new-badge" data-added="RRRR-MM-DD" hidden>Nowe</span>
+           Oznaczenie znika samo po 7 dniach od tej daty. -->
+      <section class="news" aria-labelledby="co-nowego">
+        <h2 id="co-nowego">Co nowego</h2>
+        <ul>
+          <li><time datetime="2026-12-03">3.12.2026</time><span><a href="materialy/klasa-4/fiszki-geometria-1.html" target="_blank" rel="noopener">Fiszki</a>: cztery nowe pytania o&nbsp;jednostki długości</span></li>
+          <li><time datetime="2026-11-30">30.11.2026</time><span>Pierwsze materiały: lekcje interaktywne, gra, fiszki, zadania z&nbsp;rozwiązaniami i&nbsp;powtórki</span></li>
+        </ul>
+      </section>
+
       <!-- Pliki leżą w materialy/klasa-4/. Nowy materiał: wrzuć plik do tego folderu
            (nazwa bez polskich znaków i spacji) i dopisz <li> w odpowiedniej karcie. -->
       <ul class="grades grades--cats">
@@ -67,7 +79,7 @@
         <li class="grade grade--tangerine">
           <h2>Fiszki</h2>
           <ul>
-            <li><a href="materialy/klasa-4/fiszki-geometria-1.html" target="_blank" rel="noopener">Euklides, punkty, proste i&nbsp;jednostki długości</a><span class="file-meta">geometria, 19 fiszek i&nbsp;quiz</span></li>
+            <li><a href="materialy/klasa-4/fiszki-geometria-1.html" target="_blank" rel="noopener">Euklides, punkty, proste i&nbsp;jednostki długości</a> <span class="new-badge" data-added="2026-12-03" hidden>Nowe</span><span class="file-meta">geometria, 19 fiszek i&nbsp;quiz</span></li>
           </ul>
         </li>
         <li class="grade grade--lagoon">
@@ -99,6 +111,6 @@
     <a href="#top">Wróć na górę</a>
   </footer>
 
-  <script src="js/main.js?v=3"></script>
+  <script src="js/main.js?v=5"></script>
 </body>
 </html>

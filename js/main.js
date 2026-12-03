@@ -7,6 +7,12 @@
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
+  // Oznaczenie „Nowe” przy materiałach: widoczne przez 7 dni od daty w data-added
+  document.querySelectorAll(".new-badge[data-added]").forEach(function (b) {
+    var days = (Date.now() - new Date(b.getAttribute("data-added") + "T00:00:00").getTime()) / 864e5;
+    b.hidden = !(days >= 0 && days < 7);
+  });
+
   // Menu na telefonie: przycisk „Menu” otwiera i zamyka listę podstron
   var nav = document.querySelector(".nav");
   var toggle = document.querySelector(".nav__toggle");

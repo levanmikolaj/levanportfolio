@@ -105,8 +105,8 @@ button.next.show{display:block}
   <a class="allmat" href="../../uczniowie.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Wszystkie materiały</a>
   <header>
     <div>
-      <h1>Fiszki: Euklides, punkty, proste i jednostki długości</h1>
-      <p class="sub">Matematyka, klasa 4 · Dział IV, lekcja 1</p>
+      <h1>Fiszki: punkty, proste, jednostki długości, prostokąt i kwadrat</h1>
+      <p class="sub">Matematyka, klasa 4 · Dział IV, lekcje 1–2</p>
     </div>
     <div style="flex:1 1 220px;max-width:300px">
       <div class="score" id="score">&nbsp;</div>
@@ -180,6 +180,14 @@ const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${inner}
 
 // odcinek podzielony na 10 równych części (do fiszek o jednostkach długości)
 const unit=(top,bottom)=>svg(240,110,`<rect x="20" y="36" width="200" height="34" fill="none" stroke="${INK}" stroke-width="4"/><rect x="20" y="36" width="20" height="34" fill="${YEL}" stroke="${INK}" stroke-width="4"/>`+[2,3,4,5,6,7,8,9].map(i=>`<line x1="${20+i*20}" y1="36" x2="${20+i*20}" y2="70" stroke="${INK}" stroke-width="2"/>`).join('')+lab(120,24,top,BLU)+lab(120,98,bottom));
+
+// prostokąt ABCD (A lewy dolny, dalej przeciwnie do ruchu wskazówek zegara); extra = co dorysować
+const rect=(extra='',w=150,h=74)=>{const x0=120-w/2,x1=120+w/2,y0=18,y1=18+h;
+  return svg(240,118,`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`+extra
+   +lab(x0-14,y1+8,'A')+lab(x1+14,y1+8,'B')+lab(x1+14,y0+8,'C')+lab(x0-14,y0+8,'D'));};
+const tick=(x,y,v,n=1,c=BLU)=>[...Array(n)].map((_,k)=>{const d=(k-(n-1)/2)*8;return v?`<line x1="${x-8}" y1="${y+d}" x2="${x+8}" y2="${y+d}" stroke="${c}" stroke-width="4"/>`:`<line x1="${x+d}" y1="${y-8}" x2="${x+d}" y2="${y+8}" stroke="${c}" stroke-width="4"/>`}).join('');
+const chev=(x,y,v,n=1,c=YEL)=>[...Array(n)].map((_,k)=>{const d=(k-(n-1)/2)*9;return v?`<path d="M${x-7} ${y+d+4} l7 -8 l7 8" fill="none" stroke="${c}" stroke-width="4"/>`:`<path d="M${x+d-4} ${y-7} l8 7 l-8 7" fill="none" stroke="${c}" stroke-width="4"/>`}).join('');
+const corners=`<path d="M45 92 v-12 h12 M195 92 v-12 h-12 M195 18 v12 h-12 M45 18 v12 h12" fill="none" stroke="${YEL}" stroke-width="4"/>`;
 
 // ===== JAK DODAĆ FISZKĘ =====
 // Skopiuj jeden blok {q:..., a:..., p:..., o:[...]} i zmień treść.
@@ -262,6 +270,30 @@ const CARDS=[
   a:'W jednym kilometrze mieści się <b>1000 metrów</b>: 1 km = 1000 m.',
   p:unit('1 km','10 · 100 m = 1000 m'),
   o:['W jednym kilometrze mieści się 1000 metrów','W jednym kilometrze mieści się 100 metrów','W jednym kilometrze mieści się 10 metrów','W jednym kilometrze mieści się 500 metrów']},
+ {q:'Podaj <strong>definicję prostokąta</strong>.',
+  a:'Prostokąt to <b>czworokąt</b> (czworobok), który ma <b>wszystkie kąty proste</b>.',
+  p:rect(corners),
+  o:['Czworokąt, który ma wszystkie kąty proste','Czworokąt, który ma wszystkie boki tej samej długości','Czworokąt, który ma tylko jeden kąt prosty','Trójkąt, który ma kąt prosty']},
+ {q:'Własność 1. Co wiesz o <strong>długościach boków</strong> dowolnego prostokąta?',
+  a:'Dowolny prostokąt ma <b>parami boki tej samej długości</b>: AB = CD i BC = AD.',
+  p:rect(tick(120,92,false,1)+tick(120,18,false,1)+tick(45,55,true,2)+tick(195,55,true,2)),
+  o:['Ma parami boki tej samej długości','Ma wszystkie boki różnej długości','Zawsze ma wszystkie boki tej samej długości','Ma tylko jedną parę boków tej samej długości']},
+ {q:'Własność 2. Jak położone są <strong>boki</strong> dowolnego prostokąta?',
+  a:'Dowolny prostokąt ma <b>parami boki równoległe</b>: AB ∥ CD i BC ∥ AD.',
+  p:rect(chev(120,92,false,1)+chev(120,18,false,1)+chev(45,55,true,2)+chev(195,55,true,2)),
+  o:['Ma parami boki równoległe','Nie ma żadnych boków równoległych','Ma tylko jedną parę boków równoległych','Wszystkie jego boki są do siebie równoległe']},
+ {q:'Wskaż <strong>przekątne</strong> prostokąta ABCD.',
+  a:'Przekątne to odcinki <b>AC</b> i <b>BD</b>. Łączą przeciwległe wierzchołki.',
+  p:rect(`<line x1="45" y1="92" x2="195" y2="18" stroke="${BLU}" stroke-width="5"/><line x1="195" y1="92" x2="45" y2="18" stroke="${RED}" stroke-width="5"/>`),
+  o:['AC i BD','AB i CD','AD i BC','AB i BC']},
+ {q:'Własność 3. Co wiesz o <strong>długościach przekątnych</strong> dowolnego prostokąta?',
+  a:'W dowolnym prostokącie <b>przekątne są tej samej długości</b>: AC = BD.',
+  p:rect(`<line x1="45" y1="92" x2="195" y2="18" stroke="${BLU}" stroke-width="5"/><line x1="195" y1="92" x2="45" y2="18" stroke="${BLU}" stroke-width="5"/>`+tick(82,73,false,1)+tick(158,73,false,1)),
+  o:['Są tej samej długości','Jedna jest zawsze dwa razy dłuższa od drugiej','Są tej samej długości co boki prostokąta','Nigdy się nie przecinają']},
+ {q:'Podaj <strong>definicję kwadratu</strong>.',
+  a:'Kwadrat to <b>prostokąt</b>, który ma <b>wszystkie boki tej samej długości</b>.',
+  p:rect(tick(120,92,false)+tick(120,18,false)+tick(83,55,true)+tick(157,55,true),74,74),
+  o:['Prostokąt, który ma wszystkie boki tej samej długości','Prostokąt, który ma dwa boki dłuższe i dwa krótsze','Czworokąt, który ma tylko jeden kąt prosty','Prostokąt, którego przekątne mają różne długości']},
 ];
 
 

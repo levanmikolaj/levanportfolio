@@ -81,6 +81,15 @@ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradien
 .opt.bad{background:var(--no);border-color:var(--no);color:#fff}
 .opt.ok .k,.opt.bad .k{background:rgba(255,255,255,.25)}
 .opt.dim{opacity:.45}
+.board{display:flex;flex-direction:column;gap:10px;align-items:center}
+.board svg{width:100%;max-width:520px;height:auto;touch-action:manipulation;user-select:none}
+.board .v{cursor:pointer;outline:none}
+.board .v .ring{fill:transparent;stroke:transparent;stroke-width:3}
+.board .v:hover .ring,.board .v:focus-visible .ring{stroke:var(--blu)}
+.board .v.sel .ring{fill:rgba(242,179,61,.35);stroke:#F2B33D}
+.board .hint{margin:0;color:var(--soft);font-weight:700;text-align:center}
+.board .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.board .btn{min-height:48px}
 .fb{display:none;border-radius:22px;padding:16px 22px;border:3px solid var(--backEdge);background-color:var(--back);flex-direction:column;gap:6px;
 background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
 .fb.show{display:flex}
@@ -193,6 +202,7 @@ const corners=`<path d="M45 92 v-12 h12 M195 92 v-12 h-12 M195 18 v12 h-12 M45 1
 // Skopiuj jeden blok {q:..., a:..., p:..., o:[...]} i zmień treść.
 //  q – pytanie, a – odpowiedź na odwrocie, p – rysunek (może być '' – bez rysunku),
 //  o – odpowiedzi do quizu: PIERWSZA jest poprawna, pozostałe trzy błędne (kolejność jest losowana).
+//  draw – (opcjonalnie) w quizie uczeń łączy punkty odcinkami: pts = współrzędne punktów, goal = odcinki do narysowania.
 const CARDS=[
  {q:'Jak Euklides opisał <strong>punkt</strong>?',
   a:'„Punkt jest tym, co <b>nie ma części</b>.” Punkt to tylko miejsce – nie ma wielkości.',
@@ -282,7 +292,8 @@ const CARDS=[
   a:'Dowolny prostokąt ma <b>parami boki równoległe</b>: AB ∥ CD i BC ∥ AD.',
   p:rect(chev(120,92,false,1)+chev(120,18,false,1)+chev(45,55,true,2)+chev(195,55,true,2)),
   o:['Ma parami boki równoległe','Nie ma żadnych boków równoległych','Ma tylko jedną parę boków równoległych','Wszystkie jego boki są do siebie równoległe']},
- {q:'Wskaż <strong>przekątne</strong> prostokąta ABCD.',
+ {q:'Skonstruuj <strong>przekątne</strong> prostokąta ABCD.',
+  draw:{pts:{A:[45,92],B:[195,92],C:[195,18],D:[45,18]},goal:['AC','BD']},
   a:'Przekątne to odcinki <b>AC</b> i <b>BD</b>. Łączą przeciwległe wierzchołki.',
   p:rect(`<line x1="45" y1="92" x2="195" y2="18" stroke="${BLU}" stroke-width="5"/><line x1="195" y1="92" x2="45" y2="18" stroke="${RED}" stroke-width="5"/>`),
   o:['AC i BD','AB i CD','AD i BC','AB i BC']},
@@ -366,6 +377,9 @@ function renderQuiz(i,d){
   answered=false;
   $('numQ').textContent=`Pytanie ${pos+1} z ${d.length}`;
   $('qQ').innerHTML=CARDS[i].q;
+  document.querySelector('.qcard .tag span:last-child').textContent=CARDS[i].draw?'narysuj':'wybierz odpowiedź';
+  $('fb').className='fb';$('nextQ').classList.remove('show');
+  if(CARDS[i].draw){renderDraw(i);return;}
   curOpts=CARDS[i].o.map((t,k)=>({t,ok:k===0}));
   for(let a=curOpts.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[curOpts[a],curOpts[b]]=[curOpts[b],curOpts[a]];}
   $('opts').innerHTML=curOpts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${'ABCD'[k]}</span><span>${o.t}</span></button>`).join('');
@@ -373,14 +387,55 @@ function renderQuiz(i,d){
   $('fb').className='fb';$('nextQ').classList.remove('show');
 }
 function answer(k){
-  if(answered)return;answered=true;
-  const d=deck(), i=d[pos], ok=curOpts[k].ok;
+  if(answered)return;
+  const d=deck(), i=d[pos]; if(CARDS[i].draw)return; answered=true;
+  const ok=curOpts[k].ok;
   $('opts').querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(curOpts[j].ok)b.classList.add('ok');else if(j===k)b.classList.add('bad');else b.classList.add('dim');});
+  settle(i,ok,'Niestety nie. Poprawna odpowiedź jest na zielono.');
+}
+function settle(i,ok,miss){
+  answered=true;
   cur=i;status[i]=ok?1:-1;save();savePlace();score();
-  $('fbT').textContent=ok?'Dobrze!':'Niestety nie. Poprawna odpowiedź jest na zielono.';
+  $('fbT').textContent=ok?'Dobrze!':miss;
   $('fbP').innerHTML=CARDS[i].p;$('fbA').innerHTML=CARDS[i].a;
   $('fb').className='fb show '+(ok?'good':'badfb');
   $('nextQ').classList.add('show');fit();$('nextQ').focus({preventScroll:true});
+}
+// Zadanie konstrukcyjne: klikasz dwa punkty, powstaje odcinek; „Sprawdź” porównuje z celem
+function renderDraw(i){
+  const D=CARDS[i].draw, P=D.pts, names=Object.keys(P), key=(a,b)=>[a,b].sort().join('');
+  let sel=null, segs=[];
+  $('opts').innerHTML=`<div class="board"><svg viewBox="0 0 240 118" role="group" aria-label="Rysunek: kliknij dwa punkty, żeby połączyć je odcinkiem">
+    <rect x="45" y="18" width="150" height="74" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <g id="segs"></g>${names.map(n=>{const[x,y]=P[n],lx=x<120?x-16:x+16,ly=y>55?y+10:y+6;
+      return `<g class="v" data-n="${n}" tabindex="0" role="button" aria-label="Punkt ${n}"><circle class="ring" cx="${x}" cy="${y}" r="15"/><circle cx="${x}" cy="${y}" r="6" fill="${INK}"/>${lab(lx,ly,n)}</g>`}).join('')}</svg>
+    <p class="hint" id="dhint">Kliknij punkt, a potem drugi punkt, żeby narysować odcinek.</p>
+    <div class="row"><button class="btn" id="dclear" type="button">Wyczyść</button><button class="btn yes" id="dcheck" type="button" disabled>Sprawdź</button></div></div>`;
+  const line=(s,c,dash)=>{const[a,b]=[P[s[0]],P[s[1]]];return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="5" stroke-linecap="round"${dash?' stroke-dasharray="8 8"':''}/>`;};
+  const draw=(col)=>{$('segs').innerHTML=segs.map(s=>line(s,col?col(s):BLU)).join('');$('dcheck').disabled=!segs.length||answered;};
+  const pick=n=>{
+    if(answered)return;
+    const g=$('opts').querySelector(`.v[data-n="${n}"]`);
+    if(sel===null){sel=n;g.classList.add('sel');$('dhint').textContent=`Wybrano punkt ${n}. Kliknij drugi punkt.`;return;}
+    $('opts').querySelector('.v.sel').classList.remove('sel');
+    if(sel!==n){const s=key(sel,n);if(!segs.includes(s))segs.push(s);}
+    sel=null;$('dhint').textContent=segs.length?'Narysowane: '+segs.join(', ')+'.':'Kliknij punkt, a potem drugi punkt, żeby narysować odcinek.';draw();
+  };
+  $('opts').querySelectorAll('.v').forEach(g=>{
+    g.addEventListener('click',()=>pick(g.dataset.n));
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();pick(g.dataset.n);}});
+  });
+  $('dclear').addEventListener('click',()=>{if(answered)return;segs=[];sel=null;$('opts').querySelectorAll('.v.sel').forEach(g=>g.classList.remove('sel'));$('dhint').textContent='Kliknij punkt, a potem drugi punkt, żeby narysować odcinek.';draw();});
+  $('dcheck').addEventListener('click',()=>{
+    if(answered||!segs.length)return;
+    const goal=D.goal.map(s=>key(s[0],s[1])), ok=segs.length===goal.length&&goal.every(s=>segs.includes(s));
+    draw(s=>goal.includes(s)?'#2E7D4F':'#B3392F');
+    if(!ok)$('segs').innerHTML+=goal.filter(s=>!segs.includes(s)).map(s=>line(s,'#2E7D4F',true)).join('');
+    $('dclear').disabled=$('dcheck').disabled=true;
+    $('dhint').textContent=ok?'Wszystkie odcinki są poprawne.':'Zielone odcinki są poprawne, czerwone nie. Przerywaną linią zaznaczono brakujące.';
+    settle(i,ok,'Niestety nie. Popatrz na rysunek powyżej.');
+  });
+  draw();
 }
 function nextQ(){if(!answered)return;if(!(onlyNo&&status[cur]===1))pos++;render();window.scrollTo(0,0);}
 function score(){const known=status.filter(s=>s===1).length, notYet=status.filter(s=>s===-1).length;

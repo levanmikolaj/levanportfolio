@@ -572,6 +572,7 @@ a { color: inherit; }
 .afterhours__photos { grid-area: photos; }
 .afterhours__text p:first-child { margin-top: 0; }
 .afterhours__text p + p { margin-top: 14px; }
+.afterhours__text p { text-wrap: pretty; }
 .afterhours__lists {
   grid-area: lists;
   display: grid;

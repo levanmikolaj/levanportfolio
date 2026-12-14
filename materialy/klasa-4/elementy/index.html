@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elementy — konstrukcje cyrklem i linijką (klasa 4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Cormorant+Garamond:ital,wght@0,700;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky1:#5f8fe0; --sky1d:#3f6dbd; --sky2:#9dbdf2; --sky3:#dce8fb;
+  --navy:#26306a; --navyd:#151b40; --navy2:#1b2350; --navy3:#3a4891;
+  --gold:#c99a3e; --goldd:#9c7426; --gold2:#e6c37c; --gold3:#f8ecd0;
+  --marble:#fbf8f2; --marble2:#efe8da; --marble3:#e2d8c5;
+  --parch:#f3e4c2; --parch2:#e2cb98;
+  --ink:#33261c; --muted:#8a7a66; --line:#e6dccb;
+  --cyp:#2f6a45; --cypl:#4f9a62; --cypd:#2c6a3e; --cyp3:#dcefd9;
+  --terra:#c46a35; --terrad:#94481c;
+  --given:#26306a; --accent:#c46a35; --goal:#4f8a5c; --goaldone:#2f6a45;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--marble);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:700;font-size:16px;line-height:1.4}
+button{font:inherit;color:inherit;cursor:pointer}
+.hidden{display:none!important}
+.greek{font-family:"Cormorant Garamond",Georgia,serif}
+
+/* ---------- przyciski 3D ---------- */
+.b3{border:2px solid var(--line);background:#fff;border-radius:16px;padding:11px 18px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:14.5px;
+  box-shadow:0 4px 0 var(--line);transition:transform .06s,box-shadow .06s,filter .1s;color:var(--navy2)}
+.b3:hover{filter:brightness(1.04)}
+.b3:active{transform:translateY(4px);box-shadow:0 0 0 transparent}
+.b3.navy{background:var(--navy);border-color:var(--navyd);box-shadow:0 4px 0 var(--navyd);color:var(--gold2)}
+.b3.gold{background:var(--gold);border-color:var(--goldd);box-shadow:0 4px 0 var(--goldd);color:#fff}
+.b3.cyp{background:var(--cypl);border-color:var(--cypd);box-shadow:0 4px 0 var(--cypd);color:#fff}
+.b3.sky{background:var(--sky1);border-color:var(--sky1d);box-shadow:0 4px 0 var(--sky1d);color:#fff}
+.b3.ghost{background:transparent;box-shadow:none;border-color:transparent;color:var(--sky1d)}
+.b3.wide{width:100%}
+.b3:disabled{opacity:.5;cursor:default}
+
+/* ---------- ekran główny ---------- */
+.screen{min-height:100vh}
+#home{display:grid;grid-template-columns:240px minmax(0,1fr) 350px}
+.nav{position:sticky;top:0;height:100vh;border-right:2px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;background:var(--marble)}
+.logo{display:flex;align-items:center;gap:10px;padding:0 10px 18px}
+.logo img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid var(--gold2);background:var(--sky2)}
+.logo b{font-size:30px;font-weight:900;color:var(--navy);letter-spacing:-.01em}
+.navi{display:flex;align-items:center;gap:14px;padding:10px 14px;border:2px solid transparent;border-radius:14px;background:none;text-align:left;font-weight:800;font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.navi .ic{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.navi:hover{background:var(--marble2)}
+.navi.on{border-color:var(--sky2);background:var(--sky3);color:var(--sky1d)}
+.main{display:flex;justify-content:center;padding:18px 24px 120px}
+.pathCol{width:100%;max-width:600px}
+.side{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 24px 30px 8px}
+.chips{display:flex;gap:6px;justify-content:space-between;margin-bottom:18px}
+.chip{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px;padding:6px 10px;border-radius:12px}
+.chip:hover{background:var(--marble2)}
+.chip svg{width:26px;height:26px}
+.chip.fire{color:var(--terra)} .chip.coin{color:var(--goldd)} .chip.star{color:var(--gold)}
+.box{border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:18px;background:#fff}
+.box h3{margin:0 0 8px;font-size:19px;font-weight:900;color:var(--navy2)}
+.box p{margin:6px 0;color:var(--muted);font-weight:700;font-size:15px}
+.pbar{height:16px;border-radius:999px;background:var(--marble2);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:inset 0 -4px 0 rgba(0,0,0,.08);transition:width .4s}
+.pbar i::after{content:"";display:block;height:4px;margin:3px 8px 0;border-radius:4px;background:rgba(255,255,255,.45)}
+.euBox{display:flex;gap:12px;align-items:flex-start}
+.euBox img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--gold2);background:var(--sky2);flex:none}
+.bubble{position:relative;border:2px solid var(--line);border-radius:16px;padding:10px 13px;background:#fff;font-weight:700;color:var(--ink)}
+.bubble.left::before{content:"";position:absolute;left:-10px;top:24px;width:16px;height:16px;background:inherit;border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.bubble.up::before{content:"";position:absolute;left:30px;top:-10px;width:16px;height:16px;background:inherit;border-left:2px solid var(--line);border-top:2px solid var(--line);transform:rotate(45deg)}
+.bubble .q{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:19px;font-weight:700;line-height:1.25}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;color:var(--navy2);margin:8px 0}
+.sw{width:50px;height:28px;border-radius:999px;background:var(--marble3);border:none;position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15);transition:left .15s}
+.sw.on{background:var(--cypl)} .sw.on::after{left:25px}
+
+/* rozdziały i ścieżka */
+.unit{position:relative;margin-bottom:26px}
+.ubanner{display:flex;align-items:center;gap:14px;border-radius:18px;padding:16px 18px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);position:sticky;top:12px;z-index:5}
+.ubanner .gl{font-family:"Cormorant Garamond",serif;font-size:46px;font-weight:700;line-height:.8;color:var(--gold2);width:44px;text-align:center}
+.ubanner .k{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.ubanner .t{font-size:22px;font-weight:900;line-height:1.15}
+.ubanner .cnt{margin-left:auto;border:2px solid rgba(255,255,255,.4);border-radius:12px;padding:6px 10px;font-weight:900;font-size:14px;white-space:nowrap}
+.path{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:62px 0 10px}
+.nodeW.popped{z-index:20}
+.nodeW{position:relative;display:flex;flex-direction:column;align-items:center}
+.node{width:78px;height:72px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;position:relative;
+  background:var(--marble3);box-shadow:0 7px 0 #cbbfa8;color:#a89b85;transition:transform .06s,box-shadow .06s}
+.node:active{transform:translateY(5px);box-shadow:0 2px 0 #cbbfa8}
+.node svg{width:36px;height:36px}
+.node.done{background:var(--gold);box-shadow:0 7px 0 var(--goldd);color:#fff}
+.node.done:active{box-shadow:0 2px 0 var(--goldd)}
+.node.cur{background:var(--navy);box-shadow:0 7px 0 var(--navyd);color:var(--gold2)}
+.node.cur:active{box-shadow:0 2px 0 var(--navyd)}
+.node.extra.cur{background:var(--terra);box-shadow:0 7px 0 var(--terrad);color:#fff}
+.node.open{background:var(--sky1);box-shadow:0 7px 0 var(--sky1d);color:#fff}
+.ring{position:absolute;inset:-11px;border-radius:50%;border:7px solid var(--marble2);pointer-events:none}
+.ring.on{border-color:var(--sky3);border-top-color:var(--gold2);border-right-color:var(--gold2)}
+.nstars{position:absolute;bottom:-28px;font-size:14px;letter-spacing:1px;color:var(--gold);white-space:nowrap}
+.nstars .off{color:var(--marble3)}
+.startTip{position:absolute;top:-46px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--line);border-radius:12px;padding:5px 12px;font-weight:900;color:var(--navy);font-size:14px;letter-spacing:.06em;white-space:nowrap;animation:bob 1.2s ease-in-out infinite}
+.startTip::after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:#fff;border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+@keyframes bob{50%{transform:translate(-50%,-5px)}}
+.pop{position:absolute;top:96px;left:50%;transform:translateX(-50%);width:300px;border-radius:18px;padding:16px;z-index:8;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.pop::before{content:"";position:absolute;left:50%;top:-9px;width:18px;height:18px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:3px}
+.pop h4{margin:0 0 4px;font-size:19px;font-weight:900}
+.pop p{margin:0 0 12px;font-size:15px;opacity:.92}
+.pop .b3{width:100%;background:#fff;border-color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.pop.locked{background:var(--marble2);color:var(--muted);box-shadow:0 5px 0 var(--marble3)}
+.pop.locked .b3{background:var(--marble3);border-color:var(--marble3);color:var(--muted);box-shadow:none}
+.mascot{position:absolute;width:130px;height:130px;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:0 0 0 3px var(--gold2),0 8px 20px rgba(27,35,80,.18);background:var(--sky2)}
+.treasure{margin:10px auto 0;text-align:center}
+
+/* ---------- lekcja ---------- */
+#lesson{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;background:var(--marble)}
+.lTop{display:flex;align-items:center;gap:16px;padding:14px 22px;max-width:1300px;width:100%;margin:0 auto}
+.xbtn{border:none;background:none;font-size:30px;line-height:1;color:var(--muted);padding:4px 8px;border-radius:10px}
+.xbtn:hover{background:var(--marble2)}
+.lTop .pbar{flex:1;height:18px}
+.lTop .pbar i{background:linear-gradient(180deg,#6cb47c,var(--cypl))}
+.mvPill{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--navy);white-space:nowrap}
+.mvPill svg{width:24px;height:24px}
+.mvPill.over{color:var(--terra)}
+.lMain{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:4px 22px 12px;max-width:1300px;width:100%;margin:0 auto;min-height:0}
+.board{position:relative;border:2px solid var(--parch2);border-radius:22px;overflow:hidden;box-shadow:0 5px 0 var(--parch2);
+  background:radial-gradient(ellipse at 50% 45%,#fffaf0 0%,#fbf1da 55%,#efdcb2 100%);min-height:280px}
+svg#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+svg#cv.panning{cursor:grabbing}
+.instr{position:absolute;left:12px;top:12px;right:60px;pointer-events:none}
+.instr span{display:inline-block;background:rgba(255,255,255,.92);border:2px solid var(--line);border-radius:12px;padding:5px 11px;font-size:14px;color:var(--navy2)}
+.instr b{color:var(--terra)}
+.flash{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:var(--navy2);color:#fff;padding:8px 16px;border-radius:12px;font-size:14.5px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.flash.show{opacity:.95}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}
+.zoom button{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;box-shadow:0 3px 0 var(--line);font-size:19px;font-weight:900;color:var(--navy);line-height:1}
+.zoom button:active{transform:translateY(3px);box-shadow:none}
+.lSide{display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0;padding-bottom:6px}
+.guide{display:flex;gap:12px;align-items:flex-start}
+.guide img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--gold2);background:var(--sky2);flex:none}
+.guide .bubble{flex:1}
+.kick{font-size:12.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--sky1d)}
+.ltitle{font-size:25px;font-weight:900;color:var(--navy2);line-height:1.15;margin:2px 0 0}
+.task{font-size:17px;color:var(--ink);margin:6px 0 0}
+.euq{margin-top:2px}
+.euq .ref{font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--goldd);margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .b3{flex:1;padding:9px 10px;font-size:13px}
+.hintBox{background:var(--gold3);border-color:var(--gold2)}
+details.box{padding:12px 16px}
+details summary{cursor:pointer;font-weight:900;color:var(--navy2);list-style:none}
+details summary::before{content:"▸ ";color:var(--muted)}
+details[open] summary::before{content:"▾ "}
+.tools{border-top:2px solid var(--line);background:#fff;min-width:0}
+.toolsIn{display:flex;gap:10px;padding:12px 22px 16px;max-width:1300px;margin:0 auto;overflow-x:auto;align-items:flex-end}
+.tool{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:78px;padding:8px 6px 6px;border:2px solid var(--line);background:#fff;border-radius:16px;box-shadow:0 4px 0 var(--line);font-size:12.5px;font-weight:800;color:var(--navy2);transition:transform .06s,box-shadow .06s}
+.tool svg{width:30px;height:30px}
+.tool:active{transform:translateY(4px);box-shadow:none}
+.tool.on{border-color:var(--sky1);background:var(--sky3);box-shadow:0 4px 0 var(--sky1);color:var(--sky1d)}
+.tool.derived{border-color:var(--gold2);box-shadow:0 4px 0 var(--gold2);background:var(--gold3)}
+.tool.derived.on{border-color:var(--sky1);background:var(--sky3);box-shadow:0 4px 0 var(--sky1)}
+.cost{font-size:11px;font-weight:900;line-height:1;padding:3px 7px;border-radius:999px;background:var(--navy);color:var(--gold2);white-space:nowrap}
+.cost.free{background:var(--cyp3);color:var(--cyp)}
+.tsep{width:2px;align-self:stretch;background:var(--line);border-radius:2px;margin:0 2px;flex:none}
+
+/* pasek sukcesu */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.3,1.15);background:var(--cyp3);border-top:2px solid #bfe0c0}
+.sheet.show{transform:none}
+.sheet .in{display:flex;align-items:center;gap:18px;max-width:1300px;margin:0 auto;padding:22px 28px 26px}
+.sheet .ok{width:70px;height:70px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.sheet .ok svg{width:40px;height:40px}
+.sheet .ok.face{position:relative;background:none}
+.sheet .ok.face img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 3px var(--cypl)}
+.sheet.sol .ok.face img{box-shadow:0 0 0 3px var(--sky1)}
+.sheet .ok.face .badge{position:absolute;right:-6px;bottom:-4px;width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.sheet .ok.face .badge svg{width:20px;height:20px}
+.guide img{transition:transform .2s}
+.guide img.emoAnim{animation:emoPop .35s ease}
+.guide>div:first-child{flex:none}
+@keyframes emoPop{40%{transform:scale(1.12) rotate(-4deg)}}
+.emoTag{display:block;text-align:center;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.media img.sq{object-position:50% 22%}
+.popFace{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #fff;float:right;margin:-4px -4px 0 8px}
+.unlock .face{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--gold2);flex:none}
+.sheet h3{margin:0;font-size:26px;font-weight:900;color:var(--cyp)}
+.sheet p{margin:2px 0 0;color:var(--cyp);font-size:16px}
+.sheet .stars{font-size:26px;letter-spacing:3px;color:var(--gold);margin-left:6px}
+.sheet .stars .off{color:#b7d3b6}
+.sheet .sp{flex:1}
+.sheet .b3{min-width:180px}
+.sheet.sol{background:var(--sky3);border-top-color:var(--sky2)}
+.sheet.sol h3,.sheet.sol p{color:var(--sky1d)}
+
+/* ---------- ekran ukończenia ---------- */
+#done{display:flex;justify-content:center;padding:28px 18px 60px;background:var(--marble)}
+.doneCol{width:100%;max-width:620px;text-align:center}
+.media{border-radius:24px;overflow:hidden;border:3px solid var(--gold2);box-shadow:0 6px 0 var(--gold);background:var(--sky2);position:relative}
+.media video,.media img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.media .snd{position:absolute;right:12px;bottom:12px;border:none;background:rgba(27,35,80,.82);color:var(--gold2);border-radius:12px;padding:7px 12px;font-weight:900;font-size:13px}
+.doneCol h1{font-size:38px;font-weight:900;color:var(--gold);margin:22px 0 4px;text-shadow:0 2px 0 var(--gold3)}
+.say{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;font-weight:700;color:var(--navy2);margin:0 0 18px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 18px}
+.tile{border:3px solid;border-radius:18px;overflow:hidden;background:#fff}
+.tile .h{color:#fff;font-size:12.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:5px}
+.tile .v{display:flex;align-items:center;justify-content:center;gap:6px;font-size:24px;font-weight:900;padding:12px 6px}
+.tile .v svg{width:26px;height:26px}
+.tile.g{border-color:var(--gold)} .tile.g .h{background:var(--gold)} .tile.g .v{color:var(--goldd)}
+.tile.n{border-color:var(--navy)} .tile.n .h{background:var(--navy)} .tile.n .v{color:var(--navy)}
+.tile.s{border-color:var(--sky1)} .tile.s .h{background:var(--sky1)} .tile.s .v{color:var(--sky1d)}
+.bigStars{font-size:50px;letter-spacing:8px;color:var(--gold);margin:-4px 0 10px}
+.bigStars .off{color:var(--marble3)}
+.doneCol .box{text-align:left}
+.unlock{display:flex;gap:14px;align-items:center;text-align:left;background:var(--gold3);border:2px solid var(--gold2);border-radius:18px;padding:12px 16px;margin-bottom:18px;color:var(--navy2)}
+.unlock .ic{width:58px;height:58px;border-radius:16px;background:#fff;border:2px solid var(--gold2);display:flex;align-items:center;justify-content:center;flex:none}
+.unlock svg{width:36px;height:36px}
+.btnRow{display:flex;gap:12px;justify-content:center;margin-top:8px}
+.btnRow .b3{min-width:200px}
+
+/* ---------- okna ---------- */
+.modalBg{position:fixed;inset:0;background:rgba(27,35,80,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:24px;max-width:600px;width:100%;max-height:92vh;overflow:auto;border:2px solid var(--line);box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.modal .mc{padding:18px 24px 22px}
+.modal ul{padding-left:20px;margin:10px 0}
+.modal li{margin:6px 0}
+.codeInp{width:100%;font:inherit;font-size:20px;color:var(--navy2);padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--marble)}
+.codeInp:focus{outline:none;border-color:var(--sky1)}
+.codeErr{min-height:1.4em;margin:6px 0;color:var(--terrad);font-size:15px}
+.hero{position:relative;height:250px;background:url(img/euklides-szeroki.jpg) center 30%/cover}
+.hero h2{position:absolute;left:22px;bottom:14px;margin:0;color:#fff;font-size:36px;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+
+/* tryb nauczyciela, profile, samouczek */
+body:not(.teacher) .tOnly{display:none!important}
+.hintBox ol{margin:0 0 10px;padding-left:20px}
+.hintBox li{margin:4px 0}
+.navi .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.profs{display:flex;flex-direction:column;gap:10px;margin:12px 0 16px;max-height:44vh;overflow:auto;padding:0 2px 6px}
+.prof{display:flex;gap:8px;align-items:center}
+.prof .b3{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-transform:none;font-size:17px;padding:7px 12px;text-align:left}
+.prof .b3.on{border-color:var(--sky1);background:var(--sky3);box-shadow:0 4px 0 var(--sky1)}
+.prof img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold2);flex:none}
+.prof .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof .st{color:var(--gold);white-space:nowrap}
+.navi .ic img{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--gold2)}
+.modal.wide{max-width:820px}
+.faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin:14px 0 18px}
+.faces .b3{display:flex;gap:14px;align-items:flex-start;text-align:left;text-transform:none;letter-spacing:0;padding:12px;font-size:15px}
+.faces .b3:hover{border-color:var(--gold2)}
+.faces .b3.on{border-color:var(--sky1);background:var(--sky3);box-shadow:0 4px 0 var(--sky1)}
+.faces img{width:112px;height:112px;border-radius:14px;object-fit:cover;border:2px solid var(--gold2);flex:none}
+.faces b,.faces i{display:block}
+.faces b{font-size:17px;font-weight:900;line-height:1.2}
+.faces i{font-style:normal;font-size:13px;color:var(--goldd);margin:1px 0 4px}
+.faces span span{display:block;color:var(--ink);font-weight:700;line-height:1.35}
+@media (max-width:560px){.modal.wide .mc{padding:14px 14px 18px}.faces{grid-template-columns:1fr;gap:10px}.faces .b3{font-size:14px;padding:9px}.faces img{width:84px;height:84px}}
+.addProf{display:flex;gap:10px;align-items:center}
+.addProf .codeInp{flex:1;min-width:0}
+.tut{position:fixed;z-index:25;pointer-events:none;background:var(--navy2);color:#fff;font-size:15px;padding:8px 14px;border-radius:12px;width:max-content;max-width:230px;text-align:center;transform:translate(-50%,-100%);animation:tutBob 1.2s ease-in-out infinite}
+.tut::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:14px;background:inherit;transform:translateX(-50%) rotate(45deg)}
+@keyframes tutBob{50%{transform:translate(-50%,calc(-100% - 6px))}}
+
+/* filmowe wprowadzenie */
+.modal.film{max-width:max(320px,min(760px,calc((92vh - 260px)*16/9)))}
+.film .scr{position:relative;background:var(--sky2);aspect-ratio:16/9}
+.film video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
+.film .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:none;background:rgba(27,35,80,.82);color:var(--gold2);font-size:30px}
+.film .snd{position:absolute;right:12px;bottom:12px;border:none;background:rgba(27,35,80,.88);color:var(--gold2);border-radius:12px;padding:8px 13px;font-weight:900;font-size:14px}
+.film .segs{display:flex;gap:5px;padding:12px 20px 0}
+.film .seg{flex:1;border:none;background:none;padding:6px 0}
+.film .seg span{display:block;height:8px;border-radius:9px;background:var(--marble3);overflow:hidden}
+.film .seg i{display:block;height:100%;width:0;background:var(--gold)}
+.film .seg.on span{box-shadow:0 0 0 2px var(--gold2)}
+.film .mc{padding:6px 20px 18px}
+.film .cap{min-height:4.3em;margin:4px 0 8px;font-size:17px}
+.film .btnRow{flex-direction:row;align-items:center}
+.film .btnRow .b3{min-width:0;width:auto;padding:10px 16px}
+.film .btnRow .sp{flex:1}
+.film .btnRow .b3{flex:none}
+@media (max-width:560px){.film .cap{min-height:5.8em}.film .btnRow{gap:7px}.film .btnRow .b3{padding:10px 11px;font-size:12.5px;letter-spacing:0}.film .btnRow .ghost{padding:10px 0}}
+
+/* etykiety na rysunku */
+.c{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.c.given{stroke:var(--given);stroke-width:2.8}
+.c.user{stroke:var(--ink);stroke-width:1.9}
+.c.sel{stroke:var(--accent);stroke-width:3.6}
+.c.goal{stroke:var(--goal);stroke-width:3.4;stroke-dasharray:7 7;opacity:.55}
+.c.goaldone{stroke:var(--goaldone);stroke-width:5.5;opacity:.8}
+.c.prev{stroke:var(--accent);stroke-width:1.7;stroke-dasharray:5 5;opacity:.9}
+.c.hov{stroke:var(--gold);stroke-width:3.6;opacity:.85}
+.pt{vector-effect:non-scaling-stroke}
+.pt.given{fill:var(--given);stroke:var(--gold2);stroke-width:1.5}
+.pt.user{fill:var(--ink)}
+.pt.pend{fill:var(--accent)}
+.pt.goal{fill:none;stroke:var(--goal);stroke-width:2.5;stroke-dasharray:4 4}
+.pt.goaldone{fill:var(--goaldone)}
+.snap{fill:rgba(201,154,62,.22);stroke:var(--gold);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.lbl{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:#fdf6e6;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.lbl.given{fill:var(--given)}
+.clbl{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:700;fill:var(--given);paint-order:stroke;stroke:#fdf6e6;stroke-width:4px;pointer-events:none}
+
+/* ---------- telefon / tablet ---------- */
+@media (max-width:1150px){
+  #home{grid-template-columns:96px minmax(0,1fr) 320px}
+  .navi span:not(.ic){display:none}
+  .logo b{display:none}
+  .lMain{grid-template-columns:minmax(0,1fr) 300px}
+}
+@media (max-width:860px){
+  #home{display:flex;flex-direction:column;padding-bottom:76px}
+  #home .side{order:-1}
+  .nav{position:fixed;top:auto;bottom:0;left:0;right:0;height:70px;flex-direction:row;justify-content:space-around;border-right:none;border-top:2px solid var(--line);padding:6px;z-index:20}
+  .logo{display:none}
+  .side{position:static;height:auto;padding:12px 16px}
+  .side .box{display:none}
+  .chips{position:sticky;top:0;background:var(--marble);z-index:6;margin:0;padding:8px 6px;border-bottom:2px solid var(--line)}
+  #home .side{position:sticky;top:0;z-index:7;padding:0}
+  .main{padding:10px 14px 40px}
+  .mascot{display:none}
+  #lesson{height:auto;min-height:100vh}
+  .lMain{display:block;padding:4px 12px 12px}
+  .board{height:58vh}
+  .lSide{margin-top:14px}
+  .tools{position:sticky;bottom:0}
+  .tiles .v{font-size:19px}
+  .sheet .in{flex-wrap:wrap;padding:16px}
+  .sheet .b3{width:100%}
+  .btnRow{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- =========== EKRAN: ŚCIEŻKA =========== -->
+<div id="home" class="screen">
+  <nav class="nav">
+    <div class="logo"><img src="img/euklides-twarz.jpg" alt="Euklides"><b>elementy</b></div>
+    <a class="navi" href="../../../uczniowie.html" style="text-decoration:none;color:inherit" title="Wróć do materiałów dla uczniów"><span class="ic">←</span><span>Materiały</span></a>
+    <button class="navi on" id="nPath"><span class="ic">🏛️</span><span>Ścieżka</span></button>
+    <button class="navi" id="nFree"><span class="ic">✏️</span><span>Tablica</span></button>
+    <button class="navi" id="nHelp"><span class="ic">📜</span><span>Jak grać</span></button>
+    <button class="navi" id="nProf" title="Zmień ucznia"><span class="ic" id="profIc">👤</span><span class="nm" id="profName"></span></button>
+    <button class="navi tOnly" id="nTeach"><span class="ic">🎓</span><span>Nauczyciel</span></button>
+  </nav>
+  <main class="main"><div class="pathCol" id="pathCol"></div></main>
+  <aside class="side">
+    <div class="chips" id="chips"></div>
+    <div class="box">
+      <div class="euBox"><img id="dailyImg" src="img/euklides-popiersie.jpg" alt="Euklides"><div class="bubble left"><div class="q" id="dailyQ"></div></div></div>
+    </div>
+    <div class="box" id="progBox"></div>
+    <div class="box tOnly" id="teachBox">
+      <h3>Dla nauczyciela</h3>
+      <div class="toggle"><span>Odblokuj wszystkie poziomy</span><button class="sw" data-tact="unlock" aria-label="Odblokuj wszystkie poziomy"></button></div>
+      <p>Działa tylko w trybie nauczyciela. Po wyjściu uczeń widzi poziomy, do których doszedł sam.</p>
+      <p>Każdy poziom ma też bezpośredni link, np. <b>#poziom-15</b>. Jeśli uczeń nie doszedł jeszcze do tego poziomu, gra poprosi o kod nauczyciela.</p>
+      <p><button class="b3 sky wide" data-tact="profiles">Profile uczniów</button></p>
+      <p><button class="b3 wide" data-tact="exit">Wyjdź z trybu nauczyciela</button></p>
+    </div>
+  </aside>
+</div>
+
+<!-- =========== EKRAN: LEKCJA =========== -->
+<div id="lesson" class="screen hidden">
+  <div class="lTop">
+    <button class="xbtn" id="btnClose" title="Wróć do ścieżki">✕</button>
+    <div class="pbar"><i id="lpBar" style="width:0"></i></div>
+    <div class="mvPill" id="mvPill"></div>
+  </div>
+  <div class="lMain">
+    <div class="board" id="board">
+      <svg id="cv" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet"><g id="layer"></g></svg>
+      <div class="instr"><span id="msg"></span></div>
+      <div class="flash" id="flash"></div>
+      <div class="zoom">
+        <button id="zIn" title="Przybliż">+</button>
+        <button id="zOut" title="Oddal">−</button>
+        <button id="zFit" title="Dopasuj widok" style="font-size:16px">⤢</button>
+      </div>
+    </div>
+    <div class="lSide">
+      <div class="guide">
+        <div><img id="guideImg" src="img/emocje/analiza.jpg" alt="Euklides"><span class="emoTag" id="emoTag">analiza</span></div>
+        <div class="bubble left">
+          <div class="kick" id="lvKick"></div>
+          <div class="ltitle" id="lvTitle"></div>
+          <div class="task" id="lvTask"></div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="b3" id="bUndo">↶ Cofnij</button>
+        <button class="b3" id="bReset">⟲ Od nowa</button>
+        <button class="b3" id="bGoal">◌ Cel</button>
+      </div>
+      <div class="box hintBox" id="hintBox" style="margin:0">
+        <ol id="hintText" class="hidden"></ol>
+        <button class="b3 gold wide" id="hintBtn">💡 Wskazówka</button>
+      </div>
+      <div class="box euq" style="margin:0">
+        <div class="q bubble" style="border:none;padding:0"><span class="q" id="euText"></span></div>
+        <div class="ref" id="euRef"></div>
+        <p id="euNote" style="font-size:14px;color:var(--muted);margin:6px 0 0"></p>
+      </div>
+      <details class="box tOnly" style="margin:0" id="teachDet">
+        <summary>Dla nauczyciela</summary>
+        <p id="lessonText" style="color:var(--ink);font-size:15px"></p>
+        <button class="b3 sky wide" id="solBtn">▶ Pokaż rozwiązanie</button>
+        <p style="font-size:13px;color:var(--muted)">Odtworzone rozwiązanie nie daje gwiazdek.</p>
+      </details>
+    </div>
+  </div>
+  <div class="tools"><div class="toolsIn" id="toolbar"></div></div>
+  <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+</div>
+
+<!-- =========== EKRAN: UKOŃCZONO =========== -->
+<div id="done" class="screen hidden"><div class="doneCol" id="doneCol"></div></div>
+
+<div class="tut hidden" id="tut"></div>
+<div id="modalRoot"></div>
+
+<script>
+/*CORE-START*/
+const EPS = 1e-3;
+const V = (x, y) => ({ x, y });
+const add = (a, b) => V(a.x + b.x, a.y + b.y);
+const sub = (a, b) => V(a.x - b.x, a.y - b.y);
+const mul = (a, k) => V(a.x * k, a.y * k);
+const dot = (a, b) => a.x * b.x + a.y * b.y;
+const cross = (a, b) => a.x * b.y - a.y * b.x;
+const len = a => Math.hypot(a.x, a.y);
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const unit = a => { const l = len(a); return l < 1e-12 ? V(0, 0) : V(a.x / l, a.y / l); };
+const perpV = a => V(-a.y, a.x);
+const mid = (a, b) => V((a.x + b.x) / 2, (a.y + b.y) / 2);
+const rotV = (a, deg) => { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); return V(a.x * c - a.y * s, a.x * s + a.y * c); };
+const near = (a, b, e = EPS) => dist(a, b) < e;
+const cp = p => V(p.x, p.y);
+
+/* ---- krzywe: seg / line / ray / circ ---- */
+const isLin = c => c.t !== 'circ';
+const dirOf = c => sub(c.q, c.p);
+function inRange(c, t) {
+  if (c.t === 'seg') return t >= -1e-7 && t <= 1 + 1e-7;
+  if (c.t === 'ray') return t >= -1e-7;
+  return true;
+}
+function llI(a, b) {
+  const d1 = dirOf(a), d2 = dirOf(b), den = cross(d1, d2);
+  if (Math.abs(den) < 1e-9 * len(d1) * len(d2)) return [];
+  const w = sub(b.p, a.p), t = cross(w, d2) / den, u = cross(w, d1) / den;
+  return (inRange(a, t) && inRange(b, u)) ? [add(a.p, mul(d1, t))] : [];
+}
+function lcI(l, c) {
+  const d = dirOf(l), f = sub(l.p, c.c);
+  const A = dot(d, d), B = 2 * dot(f, d), C = dot(f, f) - c.r * c.r;
+  let disc = B * B - 4 * A * C;
+  if (disc < -1e-9 * A * c.r * c.r) return [];
+  disc = Math.max(0, disc);
+  const s = Math.sqrt(disc), ts = s < 1e-9 ? [-B / (2 * A)] : [(-B - s) / (2 * A), (-B + s) / (2 * A)];
+  return ts.filter(t => inRange(l, t)).map(t => add(l.p, mul(d, t)));
+}
+function ccI(a, b) {
+  const d = dist(a.c, b.c);
+  if (d < 1e-9 || d > a.r + b.r + 1e-9 || d < Math.abs(a.r - b.r) - 1e-9) return [];
+  const x = (a.r * a.r - b.r * b.r + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, a.r * a.r - x * x));
+  const u = unit(sub(b.c, a.c)), m = add(a.c, mul(u, x)), n = perpV(u);
+  return h < 1e-9 ? [m] : [add(m, mul(n, h)), sub(m, mul(n, h))];
+}
+function intersect(a, b) {
+  if (isLin(a) && isLin(b)) return llI(a, b);
+  if (isLin(a)) return lcI(a, b);
+  if (isLin(b)) return lcI(b, a);
+  return ccI(a, b);
+}
+function project(c, w) {
+  if (c.t === 'circ') { const u = unit(sub(w, c.c)); return add(c.c, mul(u.x || u.y ? u : V(1, 0), c.r)); }
+  const d = dirOf(c); let t = dot(sub(w, c.p), d) / dot(d, d);
+  if (c.t === 'seg') t = Math.max(0, Math.min(1, t));
+  if (c.t === 'ray') t = Math.max(0, t);
+  return add(c.p, mul(d, t));
+}
+function distLine(pt, c) { const d = unit(dirOf(c)); return Math.abs(cross(sub(pt, c.p), d)); }
+function sameCurve(a, b) {
+  if (a.t !== b.t) return false;
+  if (a.t === 'circ') return near(a.c, b.c) && Math.abs(a.r - b.r) < EPS;
+  if (a.t === 'seg') return (near(a.p, b.p) && near(a.q, b.q)) || (near(a.p, b.q) && near(a.q, b.p));
+  const u1 = unit(dirOf(a)), u2 = unit(dirOf(b));
+  if (a.t === 'ray') return near(a.p, b.p) && dot(u1, u2) > 1 - 1e-8;
+  return Math.abs(cross(u1, u2)) < 1e-7 && distLine(b.p, a) < EPS;
+}
+
+/* ---- narzędzia ---- */
+const TOOLS = {
+  point:   { name: 'Punkt', in: ['pt'], free: true, steps: ['Kliknij, aby postawić punkt (także w miejscu przecięcia).'] },
+  seg:     { name: 'Odcinek', in: ['pt', 'pt'], steps: ['Wskaż pierwszy koniec odcinka.', 'Wskaż drugi koniec odcinka.'] },
+  line:    { name: 'Prosta', in: ['pt', 'pt'], steps: ['Wskaż pierwszy punkt prostej.', 'Wskaż drugi punkt prostej.'] },
+  ray:     { name: 'Półprosta', in: ['pt', 'pt'], steps: ['Wskaż początek półprostej.', 'Wskaż punkt, przez który przechodzi półprosta.'] },
+  circle:  { name: 'Okrąg', in: ['pt', 'pt'], steps: ['Wskaż środek okręgu.', 'Wskaż punkt, przez który przechodzi okrąg.'] },
+  compass: { name: 'Cyrkiel', in: ['pt', 'pt', 'pt'], steps: ['Rozwarcie cyrkla: wskaż pierwszy koniec odcinka.', 'Rozwarcie cyrkla: wskaż drugi koniec odcinka.', 'Wbij igłę: wskaż środek okręgu.'] },
+  perpBis: { name: 'Symetralna', in: ['pt', 'pt'], derived: true, steps: ['Symetralna odcinka: wskaż pierwszy koniec.', 'Wskaż drugi koniec odcinka.'] },
+  midpoint:{ name: 'Środek', in: ['pt', 'pt'], derived: true, steps: ['Środek odcinka: wskaż pierwszy koniec.', 'Wskaż drugi koniec odcinka.'] },
+  perp:    { name: 'Prostopadła', in: ['cur', 'pt'], derived: true, steps: ['Wskaż prostą (odcinek, półprostą), do której ma być prostopadła.', 'Wskaż punkt, przez który ma przechodzić.'] },
+  parallel:{ name: 'Równoległa', in: ['cur', 'pt'], derived: true, steps: ['Wskaż prostą (odcinek, półprostą), do której ma być równoległa.', 'Wskaż punkt, przez który ma przechodzić.'] },
+  bisector:{ name: 'Dwusieczna', in: ['pt', 'pt', 'pt'], derived: true, steps: ['Dwusieczna kąta: wskaż punkt na pierwszym ramieniu.', 'Wskaż wierzchołek kąta.', 'Wskaż punkt na drugim ramieniu.'] }
+};
+
+function makeFigure(tool, ins) {
+  const [a, b, c] = ins;
+  switch (tool) {
+    case 'seg': case 'line': case 'ray':
+      if (near(a, b)) return { err: 'Wybierz dwa różne punkty.' };
+      return { curve: { t: tool, p: cp(a), q: cp(b) } };
+    case 'circle':
+      if (near(a, b)) return { err: 'Wybierz dwa różne punkty.' };
+      return { curve: { t: 'circ', c: cp(a), r: dist(a, b) } };
+    case 'compass': {
+      const r = dist(a, b); if (r < EPS) return { err: 'Rozwarcie cyrkla musi być większe od zera.' };
+      return { curve: { t: 'circ', c: cp(c), r } };
+    }
+    case 'perpBis': {
+      if (near(a, b)) return { err: 'Wybierz dwa różne punkty.' };
+      const m = mid(a, b), d = unit(perpV(sub(b, a)));
+      return { curve: { t: 'line', p: m, q: add(m, mul(d, 100)) } };
+    }
+    case 'midpoint':
+      if (near(a, b)) return { err: 'Wybierz dwa różne punkty.' };
+      return { point: mid(a, b) };
+    case 'perp': {
+      const d = unit(perpV(dirOf(a)));
+      return { curve: { t: 'line', p: cp(b), q: add(b, mul(d, 100)) } };
+    }
+    case 'parallel': {
+      const d = unit(dirOf(a));
+      return { curve: { t: 'line', p: cp(b), q: add(b, mul(d, 100)) } };
+    }
+    case 'bisector': {
+      if (near(a, b) || near(c, b)) return { err: 'Ramiona kąta muszą wychodzić z wierzchołka.' };
+      const u1 = unit(sub(a, b)), u2 = unit(sub(c, b));
+      let d = add(u1, u2);
+      if (len(d) < 1e-9) d = perpV(u1);
+      return { curve: { t: 'ray', p: cp(b), q: add(b, mul(unit(d), 100)) } };
+    }
+  }
+  return { err: '?' };
+}
+
+const LETTERS = 'ABCDEFGHIJKLMNOPRSTUWXYZ'.split('');
+function nextLabel(S) {
+  const used = new Set(S.points.map(p => p.label));
+  for (const l of LETTERS) if (!used.has(l)) return l;
+  for (const l of LETTERS) if (!used.has(l + '′')) return l + '′';
+  return '';
+}
+function addPoint(S, pos) {
+  for (let i = 0; i < S.points.length; i++) if (near(S.points[i], pos)) return i;
+  S.points.push({ x: pos.x, y: pos.y, label: nextLabel(S), name: '', given: false });
+  return S.points.length - 1;
+}
+function applyTool(S, tool, args) {
+  const ins = args.map(a => a.p != null ? S.points[a.p] : S.curves[a.c]);
+  const r = makeFigure(tool, ins);
+  if (r.err) return r;
+  if (r.curve) {
+    if (S.curves.some(c => sameCurve(c, r.curve))) return { err: 'Taka figura już jest na rysunku.' };
+    S.curves.push(r.curve); S.moves++;
+  }
+  if (r.point) {
+    if (S.points.some(p => near(p, r.point))) return { err: 'Ten punkt już jest na rysunku.' };
+    addPoint(S, r.point); S.moves++;
+  }
+  return { ok: true };
+}
+function goalMet(S, g) {
+  if (g.t === 'pt') return S.points.some(p => near(p, g.p));
+  return S.curves.some(c => !c.given && sameCurve(c, g));
+}
+function goalStatus(S) {
+  if (!S.goals || !S.goals.length) return null;
+  let best = 0, bestN = -1, sats = [];
+  S.goals.forEach((alt, i) => {
+    const s = alt.map(g => goalMet(S, g)), n = s.filter(Boolean).length;
+    if (n > bestN) { bestN = n; best = i; sats = s; }
+  });
+  return { best, sats, n: bestN, total: S.goals[best].length, done: bestN === S.goals[best].length };
+}
+function newState(L) {
+  const b = L.build ? L.build() : { points: [], curves: [], goals: [] };
+  return {
+    lid: L.id,
+    points: b.points.map(p => ({ x: p.x, y: p.y, label: p.label || '', name: p.name || p.label || '', given: true })),
+    curves: b.curves.map(c => Object.assign(JSON.parse(JSON.stringify(c)), { given: true })),
+    goals: b.goals || [], moves: 0, pending: [], done: false
+  };
+}
+/* odwołania w rozwiązaniach wzorcowych */
+function resolveRef(S, r) {
+  if (typeof r === 'string') {
+    const i = S.points.findIndex(p => p.name === r || p.label === r);
+    if (i < 0) throw new Error('Brak punktu ' + r);
+    return { p: i };
+  }
+  if (r.curve != null) return { c: r.curve < 0 ? S.curves.length + r.curve : r.curve };
+  if (r.x) {
+    let pts = intersect(S.curves[r.x[0]], S.curves[r.x[1]]);
+    if (r.n) pts = pts.filter(q => !S.points.some(p => near(p, q)));
+    const key = { up: q => q.y, down: q => -q.y, left: q => q.x, right: q => -q.x }[r.s || 'up'];
+    pts.sort((a, b) => key(a) - key(b));
+    if (!pts.length) throw new Error('Brak przecięcia ' + JSON.stringify(r));
+    return { p: addPoint(S, pts[0]) };
+  }
+  throw new Error('Złe odwołanie');
+}
+function runStep(S, step) {
+  const [tool, ...refs] = step;
+  const args = refs.map(r => resolveRef(S, r));
+  if (tool === 'point') return { ok: true };
+  return applyTool(S, tool, args);
+}
+
+/* ---- poziomy ---- */
+const P = (x, y, label, name) => ({ x, y, label, name });
+const G = {
+  seg: (a, b) => ({ t: 'seg', p: cp(a), q: cp(b) }),
+  line: (a, b) => ({ t: 'line', p: cp(a), q: cp(b) }),
+  ray: (a, b) => ({ t: 'ray', p: cp(a), q: cp(b) }),
+  circ: (c, r) => ({ t: 'circ', c: cp(c), r }),
+  pt: a => ({ t: 'pt', p: cp(a) })
+};
+const polySegs = vs => vs.map((v, i) => G.seg(v, vs[(i + 1) % vs.length]));
+const BASE = ['point', 'seg', 'line', 'ray', 'circle'];
+const T8 = [...BASE, 'compass'];
+const T10 = [...T8, 'perpBis'];
+const T11 = [...T10, 'midpoint'];
+const T13 = [...T11, 'perp'];
+const T14 = [...T13, 'parallel'];
+const T20 = [...T14, 'bisector'];
+
+const CHAPTERS = [
+  { g: 'Α', t: 'Postulaty' },
+  { g: 'Β', t: 'Trójkąty i okręgi' },
+  { g: 'Γ', t: 'Proste prostopadłe' },
+  { g: 'Δ', t: 'Proste równoległe' },
+  { g: 'Ε', t: 'Prostokąty i kwadraty' },
+  { g: 'Ζ', t: 'Kąty' },
+  { g: 'Η', t: 'Wielokąty w okręgu' },
+  { g: 'Θ', t: 'Okręgi i styczne' },
+  { g: 'Ι', t: 'Czworokąty' },
+  { g: 'Κ', t: 'Punkty w trójkącie' },
+  { g: 'Λ', t: 'Kąty i długości' },
+  { g: 'Μ', t: 'Kwadraty i sam cyrkiel' }
+];
+
+const LEVELS = [
+/* Α */
+{ id: 1, ch: 0, title: 'Odcinek', task: 'Narysuj odcinek AB.', tools: ['point', 'seg'],
+  eu: ['Postulat 1', 'Od dowolnego punktu do dowolnego punktu można poprowadzić odcinek.'],
+  lesson: 'Podręcznik NE, rozdz. IV, temat 2 „Punkty, odcinki i proste”. Odcinek ma dwa końce: punkty A i B. Odcinek AB to ten sam odcinek co BA.',
+  hint: ['Które punkty mają być końcami odcinka?', 'Wybierz narzędzie Odcinek, kliknij punkt A, a potem punkt B.'],
+  why: 'Linijka bez podziałki służy tylko do łączenia punktów. Tyle wystarczy na początek całej geometrii.',
+  build() { const A = P(370, 370, 'A'), B = P(630, 290, 'B'); return { points: [A, B], curves: [], goals: [[G.seg(A, B)]] }; },
+  sol: [['seg', 'A', 'B']] },
+{ id: 2, ch: 0, title: 'Prosta', task: 'Narysuj prostą przechodzącą przez punkty A i B.', tools: ['point', 'seg', 'line'],
+  eu: ['Postulat 2', 'Odcinek można przedłużać nieograniczenie w linię prostą.'],
+  lesson: 'Rozdz. IV, temat 2. Prosta nie ma końców, przedłużamy ją w obie strony. Przez dwa punkty przechodzi dokładnie jedna prosta.',
+  hint: ['Ile punktów wystarczy, żeby wyznaczyć jedną prostą?', 'Narzędzie Prosta: kliknij A, potem B.'],
+  why: 'Przez dwa różne punkty da się poprowadzić tylko jedną prostą, dlatego wystarczy wskazać dwa punkty.',
+  build() { const A = P(400, 390, 'A'), B = P(600, 270, 'B'); return { points: [A, B], curves: [], goals: [[G.line(A, B)]] }; },
+  sol: [['line', 'A', 'B']] },
+{ id: 3, ch: 0, title: 'Półprosta', task: 'Narysuj półprostą o początku A, przechodzącą przez punkt B.', tools: ['point', 'seg', 'line', 'ray'],
+  eu: ['Postulat 2', 'Linię prostą można przedłużać, także tylko w jedną stronę.'],
+  lesson: 'Rozdz. IV, temat 2. Półprosta ma jeden koniec, czyli początek. Porównaj na tablicy odcinek, półprostą i prostą.',
+  hint: ['Który z punktów jest początkiem półprostej?', 'Narzędzie Półprosta: najpierw kliknij początek A, potem punkt B.'],
+  why: 'Półprosta to „pół prostej”: zaczyna się w punkcie A i biegnie bez końca w jedną stronę.',
+  build() { const A = P(340, 400, 'A'), B = P(540, 300, 'B'); return { points: [A, B], curves: [], goals: [[G.ray(A, B)]] }; },
+  sol: [['ray', 'A', 'B']] },
+{ id: 4, ch: 0, title: 'Okrąg', task: 'Narysuj okrąg o środku O przechodzący przez punkt A.', tools: BASE,
+  eu: ['Postulat 3', 'Z dowolnego środka dowolnym promieniem można zakreślić okrąg.'],
+  lesson: 'Rozdz. X, temat 2 „Koła i okręgi”. Odcinek OA to promień okręgu. Każdy punkt okręgu jest tak samo daleko od środka.',
+  hint: ['Który punkt ma być w środku, a który na okręgu?', 'Narzędzie Okrąg: najpierw środek O, potem punkt A.'],
+  why: 'Okrąg to wszystkie punkty, które leżą tak samo daleko od środka O jak punkt A.',
+  build() { const O = P(500, 330, 'O'), A = P(610, 270, 'A'); return { points: [O, A], curves: [], goals: [[G.circ(O, dist(O, A))]] }; },
+  sol: [['circle', 'O', 'A']] },
+/* Β */
+{ id: 5, ch: 1, title: 'Trójkąt równoboczny', task: 'Zbuduj trójkąt równoboczny, którego bokiem jest odcinek AB.', tools: BASE,
+  eu: ['Księga I, twierdzenie 1', 'Na danym odcinku zbudować trójkąt równoboczny.'],
+  euNote: 'To pierwsze twierdzenie „Elementów”. Euklides zaczyna właśnie od niego.',
+  lesson: 'Rozdz. IV, temat 5 „Wielokąty” i rozdz. X, temat 2 (promień). Trójkąt równoboczny ma wszystkie boki równe. Zapytaj: skąd wiemy, że są równe, skoro nic nie mierzyliśmy?',
+  hint: ['Gdzie leżą wszystkie punkty tak samo odległe od A jak punkt B?', 'Trzeci wierzchołek leży na dwóch okręgach o promieniu AB: jeden ma środek A, drugi B.', 'Narysuj okrąg o środku A przechodzący przez B.'],
+  why: 'AC = AB, bo oba odcinki są promieniami okręgu o środku A. BC = BA, bo są promieniami okręgu o środku B. Wszystkie trzy boki są więc równe.',
+  build() {
+    const A = P(420, 390, 'A'), B = P(580, 390, 'B'), m = mid(A, B), n = unit(perpV(sub(B, A))), h = dist(A, B) * Math.sqrt(3) / 2;
+    const C1 = add(m, mul(n, h)), C2 = sub(m, mul(n, h));
+    return { points: [A, B], curves: [G.seg(A, B)], goals: [[G.seg(A, C1), G.seg(B, C1)], [G.seg(A, C2), G.seg(B, C2)]] };
+  },
+  sol: [['circle', 'A', 'B'], ['circle', 'B', 'A'], ['seg', 'A', { x: [1, 2], s: 'up' }], ['seg', 'B', 'C']] },
+{ id: 6, ch: 1, title: 'Średnica', task: 'Narysuj średnicę okręgu, której jednym końcem jest punkt A.', tools: BASE,
+  eu: ['Księga I, definicja 17', 'Średnica to odcinek przechodzący przez środek koła, zakończony z obu stron na okręgu.'],
+  lesson: 'Rozdz. X, temat 2 „Koła i okręgi”. Średnica jest dwa razy dłuższa od promienia. Zadanie z podręcznika: jaką średnicę ma koło o promieniu 2 cm?',
+  hint: ['Przez jaki punkt przechodzi każda średnica?', 'Średnica leży na prostej, która przechodzi przez A i przez środek O.', 'Narysuj prostą przez A i O. Gdzie jeszcze przetnie okrąg?'],
+  why: 'Średnica składa się z dwóch promieni: AO i OA′. Dlatego jest dwa razy dłuższa od promienia.',
+  build() { const O = P(500, 320, 'O'), A = P(610, 250, 'A'); return { points: [O, A], curves: [G.circ(O, dist(O, A))], goals: [[G.seg(A, sub(mul(O, 2), A))]] }; },
+  sol: [['line', 'A', 'O'], ['seg', 'A', { x: [0, 1], n: true }]] },
+{ id: 7, ch: 1, title: 'Dwa razy dłuższy', task: 'Na półprostej AB zbuduj odcinek AC dwa razy dłuższy od odcinka AB.', tools: BASE,
+  eu: ['Postulaty 2 i 3', 'Przedłużenie odcinka o jego własną długość. Nie mierzymy linijką, tylko przenosimy długość okręgiem.'],
+  lesson: 'Rozdz. IV, temat 3 „Mierzenie. Jednostki długości”. Porównywanie długości odcinków bez linijki z podziałką.',
+  hint: ['Jak przenieść długość AB za punkt B, nie mierząc jej linijką?', 'Punkt C ma być tak samo daleko od B jak A. Pomoże okrąg.', 'Narysuj okrąg o środku B przechodzący przez A.'],
+  why: 'BC = BA, bo to promienie jednego okręgu. Zatem AC = AB + BC = 2 · AB.',
+  build() { const A = P(330, 380, 'A'), B = P(480, 330, 'B'); return { points: [A, B], curves: [G.ray(A, B)], goals: [[G.seg(A, sub(mul(B, 2), A))]] }; },
+  sol: [['circle', 'B', 'A'], ['seg', 'A', { x: [0, 1], n: true }]] },
+{ id: 8, ch: 1, title: 'Przenoszenie odcinka', task: 'Na półprostej o początku C odłóż odcinek CD równy odcinkowi AB.', tools: T8, newTool: 'compass',
+  eu: ['Księga I, twierdzenia 2 i 3', 'Od dłuższego z dwóch odcinków odciąć odcinek równy krótszemu.'],
+  euNote: 'Cyrkiel Euklidesa „składa się”, gdy go podnieść znad kartki. Twierdzenie 2 pokazuje, że mimo to można przenieść długość w inne miejsce. Dlatego wolno nam teraz używać zwykłego cyrkla.',
+  lesson: 'Rozdz. IV, temat 3 „Mierzenie” i rozdz. X, temat 2. Uczniowie zwykle przenoszą długość linijką. Tu robią to cyrklem, jak na lekcji o rysowaniu okręgów.',
+  hint: ['Którym narzędziem przeniesiesz długość w inne miejsce?', 'Punkt D leży na okręgu o środku C i promieniu równym AB.', 'Wybierz Cyrkiel: kliknij A i B, a potem wbij igłę w C.'],
+  why: 'CD jest promieniem okręgu o promieniu AB, więc CD = AB.',
+  build() {
+    const A = P(300, 210, 'A'), B = P(430, 160, 'B'), C = P(400, 430, 'C'), R = V(780, 380);
+    const D = add(C, mul(unit(sub(R, C)), dist(A, B)));
+    return { points: [A, B, C], curves: [G.seg(A, B), G.ray(C, R)], goals: [[G.seg(C, D)]] };
+  },
+  sol: [['compass', 'A', 'B', 'C'], ['seg', 'C', { x: [1, 2], n: true }]] },
+/* Γ */
+{ id: 9, ch: 2, title: 'Symetralna odcinka', task: 'Narysuj prostą prostopadłą do odcinka AB, przechodzącą przez jego środek (oś symetrii odcinka).', tools: T8, unlock: 'perpBis',
+  eu: ['Księga I, twierdzenie 10', 'Dany odcinek podzielić na połowy.'],
+  lesson: 'Rozdz. X, temat 1 „Oś symetrii” oraz rozdz. IV, temat 2 (proste prostopadłe). Symetralna jest osią symetrii odcinka. Po złożeniu kartki wzdłuż niej A trafia na B.',
+  hint: ['Jak znaleźć punkty, które są tak samo daleko od A jak od B?', 'Dwa równe okręgi o środkach A i B przecinają się w takich punktach. Dwa punkty wystarczą, by narysować prostą.', 'Narysuj okrąg o środku A przechodzący przez B.'],
+  why: 'Każdy z dwóch punktów przecięcia okręgów leży tak samo daleko od A jak od B. Prosta przez takie punkty jest osią symetrii odcinka: jest do niego prostopadła i dzieli go na połowy.',
+  build() { const A = P(410, 370, 'A'), B = P(590, 300, 'B'), m = mid(A, B); return { points: [A, B], curves: [G.seg(A, B)], goals: [[G.line(m, add(m, perpV(sub(B, A))))]] }; },
+  sol: [['circle', 'A', 'B'], ['circle', 'B', 'A'], ['line', { x: [1, 2], s: 'up' }, { x: [1, 2], s: 'down' }]] },
+{ id: 10, ch: 2, title: 'Środek odcinka', task: 'Wyznacz środek odcinka AB.', tools: T10, unlock: 'midpoint',
+  eu: ['Księga I, twierdzenie 10', 'Dany odcinek podzielić na połowy.'],
+  euNote: 'Masz już narzędzie „Symetralna”. Euklides też korzystał z twierdzeń, które wcześniej udowodnił.',
+  lesson: 'Rozdz. IV, tematy 2–3. Środek odcinka dzieli go na dwa równe odcinki. Uczniowie mogą sprawdzić wynik linijką w zeszycie.',
+  hint: ['Jaka prosta dzieli odcinek na dwie równe części?', 'Symetralna przecina odcinek dokładnie w połowie.', 'Użyj narzędzia Symetralna na punktach A i B. Potem postaw punkt w miejscu przecięcia.'],
+  why: 'Symetralna jest osią symetrii odcinka, więc przecina go w punkcie jednakowo odległym od A i od B.',
+  build() { const A = P(380, 300, 'A'), B = P(620, 380, 'B'); return { points: [A, B], curves: [G.seg(A, B)], goals: [[G.pt(mid(A, B))]] }; },
+  sol: [['perpBis', 'A', 'B'], ['point', { x: [0, 1] }]] },
+{ id: 11, ch: 2, title: 'Prostopadła przez punkt prostej', task: 'Narysuj prostą prostopadłą do prostej l, przechodzącą przez punkt P.', tools: T11,
+  eu: ['Księga I, twierdzenie 11', 'Z punktu leżącego na prostej poprowadzić prostą do niej prostopadłą.'],
+  lesson: 'Rozdz. IV, temat 2 „Punkty, odcinki i proste”: proste prostopadłe. W podręczniku rysujemy je ekierką. Tu bez ekierki, bo Euklides jej nie miał.',
+  hint: ['Który odcinek na prostej l ma środek w punkcie P?', 'Znajdź na prostej l dwa punkty tak samo odległe od P. Potem przyda się symetralna.', 'Narysuj okrąg o środku P przechodzący przez A.'],
+  why: 'Okrąg o środku P wyznacza na prostej dwa punkty tak samo odległe od P. Symetralna odcinka między nimi przechodzi przez P i jest prostopadła do l.',
+  build() {
+    const A = P(300, 420, 'A'), Q = V(720, 340), Pp = add(A, mul(sub(Q, A), 0.55)); Pp.label = 'P';
+    return { points: [A, Pp], curves: [Object.assign(G.line(A, Q), { lab: { x: 760, y: 318, text: 'l' } })], goals: [[G.line(Pp, add(Pp, perpV(sub(Q, A))))]] };
+  },
+  sol: [['circle', 'P', 'A'], ['perpBis', 'A', { x: [0, 1], n: true }]] },
+{ id: 12, ch: 2, title: 'Prostopadła z punktu poza prostą', task: 'Z punktu P poprowadź prostą prostopadłą do prostej l.', tools: T11, unlock: 'perp',
+  eu: ['Księga I, twierdzenie 12', 'Z punktu nieleżącego na prostej poprowadzić na nią prostopadłą.'],
+  lesson: 'Rozdz. IV, temat 2. Uczniowie znają ten rysunek z ekierką. Warto zapytać, jak sprawdzić, że wyszedł kąt prosty.',
+  hint: ['Które dwa punkty prostej l są tak samo daleko od P?', 'Jeśli P jest tak samo daleko od dwóch punktów prostej l, to leży na ich symetralnej.', 'Narysuj okrąg o środku P przechodzący przez A.'],
+  why: 'PA = PB (promienie), więc P leży na symetralnej odcinka AB. Symetralna jest prostopadła do AB, czyli do prostej l.',
+  build() {
+    const A = P(360, 430, 'A'), Q = V(760, 410), Pp = P(540, 220, 'P');
+    return { points: [A, Pp], curves: [Object.assign(G.line(A, Q), { lab: { x: 800, y: 395, text: 'l' } })], goals: [[G.line(Pp, add(Pp, perpV(sub(Q, A))))]] };
+  },
+  sol: [['circle', 'P', 'A'], ['perpBis', 'A', { x: [0, 1], n: true }]] },
+/* Δ */
+{ id: 13, ch: 3, title: 'Prosta równoległa', task: 'Przez punkt P poprowadź prostą równoległą do prostej l.', tools: T13, unlock: 'parallel',
+  eu: ['Księga I, twierdzenie 31', 'Przez dany punkt poprowadzić prostą równoległą do danej prostej.'],
+  lesson: 'Rozdz. IV, temat 2: proste równoległe. W podręczniku ekierka „jeździ windą” wzdłuż linijki. Tu „winda” to dwie prostopadłe.',
+  hint: ['Jak leżą względem siebie dwie proste prostopadłe do tej samej prostej?', 'Prostopadła do prostopadłej jest równoległa do prostej l.', 'Użyj narzędzia Prostopadła: wskaż prostą l, a potem punkt P.'],
+  why: 'Obie proste, l i nowa, są prostopadłe do tej samej prostej, więc są do siebie równoległe i nigdy się nie przetną.',
+  build() {
+    const A = P(250, 420, 'A'), Q = V(750, 380), Pp = P(470, 230, 'P');
+    return { points: [A, Pp], curves: [Object.assign(G.line(A, Q), { lab: { x: 800, y: 368, text: 'l' } })], goals: [[G.line(Pp, add(Pp, sub(Q, A)))]] };
+  },
+  sol: [['perp', { curve: 0 }, 'P'], ['perp', { curve: 1 }, 'P']] },
+{ id: 14, ch: 3, title: 'Najkrótsza droga do prostej', task: 'Narysuj odcinek łączący punkt P z prostą l, prostopadły do tej prostej.', tools: T14, extra: true,
+  eu: ['Księga I, twierdzenie 12', 'Prostopadła z punktu na prostą.'],
+  lesson: 'Rozdz. IV, temat 2: odcinki prostopadłe. Wyzwanie: odcinek prostopadły to najkrótsza droga z P do prostej. Pojęcie odległości punktu od prostej pojawi się w starszych klasach.',
+  hint: ['Pod jakim kątem biegnie najkrótsza droga z P do prostej l?', 'Odcinek leży na prostej prostopadłej do l, która przechodzi przez P.', 'Użyj narzędzia Prostopadła: wskaż prostą l, a potem punkt P.'],
+  why: 'Wśród wszystkich odcinków łączących P z prostą l najkrótszy jest prostopadły. Sprawdź to linijką na kilku przykładach w zeszycie.',
+  build() {
+    const A = P(240, 400, 'A'), Q = V(760, 450), Pp = P(560, 190, 'P');
+    const ln = G.line(A, Q), F = project(ln, Pp);
+    return { points: [A, Pp], curves: [Object.assign(ln, { lab: { x: 800, y: 440, text: 'l' } })], goals: [[G.seg(Pp, F)]] };
+  },
+  sol: [['perp', { curve: 0 }, 'P'], ['seg', 'P', { x: [0, 1] }]] },
+/* Ε */
+{ id: 15, ch: 4, title: 'Kwadrat', task: 'Zbuduj kwadrat, którego bokiem jest odcinek AB.', tools: T14,
+  eu: ['Księga I, twierdzenie 46', 'Na danym odcinku zbudować kwadrat.'],
+  lesson: 'Rozdz. IV, temat 4 „Prostokąty i kwadraty”. Nawiąż do zad. 14: ile jest kwadratów, których wierzchołkami są dwa dane punkty? Tutaj AB jest bokiem, więc są dwa kwadraty (nad i pod odcinkiem). Trzeci ma AB jako przekątną.',
+  hint: ['Jakie kąty i jakie boki ma kwadrat?', 'Dwa boki są prostopadłe do AB, a ich długość odmierzą okręgi o promieniu AB.', 'Użyj narzędzia Prostopadła: wskaż odcinek AB, a potem punkt A.'],
+  why: 'Boki AD i BC są prostopadłe do AB, więc mamy kąty proste. AD = AB i BC = AB, bo to promienie. Wszystkie boki są równe i wszystkie kąty proste, więc to kwadrat.',
+  build() {
+    const A = P(430, 420, 'A'), B = P(570, 420, 'B'), n = mul(unit(perpV(sub(B, A))), dist(A, B));
+    const alts = [1, -1].map(s => { const D = add(A, mul(n, s)), C = add(B, mul(n, s)); return [G.seg(B, C), G.seg(C, D), G.seg(D, A)]; });
+    return { points: [A, B], curves: [G.seg(A, B)], goals: alts };
+  },
+  sol: [['perp', { curve: 0 }, 'A'], ['perp', { curve: 0 }, 'B'], ['circle', 'A', 'B'], ['circle', 'B', 'A'],
+        ['seg', 'B', { x: [2, 4], s: 'up' }], ['seg', 'C', { x: [1, 3], s: 'up' }], ['seg', 'D', 'A']] },
+{ id: 16, ch: 4, title: 'Prostokąt', task: 'Zbuduj prostokąt ABCD o boku AB, którego bok CD przechodzi przez punkt P.', tools: T14,
+  eu: ['Księga I, twierdzenia 11 i 31', 'Prostopadłe i równoległe razem dają prostokąt.'],
+  lesson: 'Rozdz. IV, temat 4. Każdy prostokąt ma dwie pary boków równych i równoległych, a sąsiednie boki są prostopadłe.',
+  hint: ['Które boki prostokąta są prostopadłe do AB, a który jest do niego równoległy?', 'Dwa boki leżą na prostopadłych do AB, a bok CD na równoległej przez P.', 'Użyj narzędzia Prostopadła: wskaż odcinek AB, a potem punkt A.'],
+  why: 'AD i BC są prostopadłe do AB, a CD jest równoległy do AB. Wszystkie cztery kąty są więc proste, a figura jest prostokątem.',
+  build() {
+    const A = P(370, 430, 'A'), B = P(610, 400, 'B'), Pp = P(520, 250, 'P'), n = unit(perpV(sub(B, A))), h = dot(sub(Pp, A), n);
+    const D = add(A, mul(n, h)), C = add(B, mul(n, h));
+    return { points: [A, B, Pp], curves: [G.seg(A, B)], goals: [[G.seg(B, C), G.seg(C, D), G.seg(D, A)]] };
+  },
+  sol: [['perp', { curve: 0 }, 'A'], ['perp', { curve: 0 }, 'B'], ['parallel', { curve: 0 }, 'P'],
+        ['seg', 'B', { x: [2, 3] }], ['seg', 'C', { x: [1, 3] }], ['seg', 'D', 'A']] },
+{ id: 17, ch: 4, title: 'Kwadrat w okręgu', task: 'Wpisz w okrąg kwadrat, którego jednym wierzchołkiem jest punkt A.', tools: T14,
+  eu: ['Księga IV, twierdzenie 6', 'W dany okrąg wpisać kwadrat.'],
+  lesson: 'Rozdz. IV, temat 4 (przekątne kwadratu) i rozdz. X, temat 2 (średnica). Przekątne kwadratu są równe i prostopadłe.',
+  hint: ['Co wiesz o przekątnych kwadratu?', 'Przekątne tego kwadratu to dwie prostopadłe średnice okręgu.', 'Narysuj prostą przez A i O.'],
+  why: 'Dwie prostopadłe średnice są równe, przecinają się w połowie i pod kątem prostym. Ich końce są więc wierzchołkami kwadratu.',
+  build() {
+    const O = P(500, 320, 'O'), A = P(610, 260, 'A'), v = sub(A, O);
+    return { points: [O, A], curves: [G.circ(O, len(v))], goals: [polySegs([A, add(O, perpV(v)), sub(O, v), sub(O, perpV(v))])] };
+  },
+  sol: [['line', 'A', 'O'], ['perp', { curve: 1 }, 'O'], ['seg', 'A', { x: [0, 2], s: 'up' }], ['seg', 'B', { x: [0, 1], n: true }],
+        ['seg', 'C', { x: [0, 2], s: 'down' }], ['seg', 'D', 'A']] },
+/* Ζ */
+{ id: 18, ch: 5, title: 'Kąt 60°', task: 'Narysuj półprostą o początku A, która z półprostą AB tworzy kąt 60°.', tools: T14, extra: true,
+  eu: ['Księga I, twierdzenie 1', 'Każdy kąt trójkąta równobocznego ma 60°.'],
+  lesson: 'W klasie 4 omawiamy tylko kąt prosty. Rodzaje kątów i ich mierzenie to klasa 5, więc ten rozdział jest wyzwaniem dla chętnych. Pytanie: ile takich kątów zmieści się w kącie półpełnym?',
+  hint: ['W jakim trójkącie wszystkie kąty mają 60°?', 'Zbuduj wierzchołek trójkąta równobocznego o boku AB.', 'Narysuj okrąg o środku A przechodzący przez B.'],
+  why: 'Trójkąt równoboczny ma trzy równe kąty, które razem tworzą kąt półpełny (180°). Każdy z nich ma więc 60°.',
+  build() {
+    const A = P(360, 430, 'A'), B = P(620, 400, 'B'), v = sub(B, A);
+    return { points: [A, B], curves: [G.ray(A, B)], goals: [[G.ray(A, add(A, rotV(v, -60)))], [G.ray(A, add(A, rotV(v, 60)))]] };
+  },
+  sol: [['circle', 'A', 'B'], ['circle', 'B', 'A'], ['ray', 'A', { x: [1, 2], s: 'up' }]] },
+{ id: 19, ch: 5, title: 'Dwusieczna kąta', task: 'Narysuj półprostą, która dzieli kąt BAC na dwa równe kąty.', tools: T14, unlock: 'bisector', extra: true,
+  eu: ['Księga I, twierdzenie 9', 'Dany kąt podzielić na połowy.'],
+  lesson: 'Rozdz. X, temat 1 „Oś symetrii”: dwusieczna jest osią symetrii kąta. Można zginać kartkę z narysowanym kątem tak, by ramiona się pokryły.',
+  hint: ['Dwusieczna jest osią symetrii kąta. Który punkt na AC jest odbiciem punktu B?', 'Odłóż na AC odcinek równy AB. Dwusieczna przejdzie w połowie drogi między końcami obu odcinków.', 'Narysuj okrąg o środku A przechodzący przez B.'],
+  why: 'AB = AB′, więc trójkąt ABB′ ma dwa równe boki. Prosta przez A i środek BB′ jest jego osią symetrii, a zatem dzieli kąt na połowy.',
+  build() {
+    const A = P(320, 430, 'A'), B = P(660, 410, 'B'), C = P(560, 180, 'C');
+    return { points: [A, B, C], curves: [G.ray(A, B), G.ray(A, C)], goals: [[G.ray(A, add(A, add(unit(sub(B, A)), unit(sub(C, A)))))]] };
+  },
+  sol: [['circle', 'A', 'B'], ['midpoint', 'B', { x: [1, 2] }], ['ray', 'A', 'E']] },
+{ id: 20, ch: 5, title: 'Kąt 30°', task: 'Narysuj półprostą o początku A, która z półprostą AB tworzy kąt 30°.', tools: T20, extra: true,
+  eu: ['Księga I, twierdzenia 1 i 9', 'Połowa kąta trójkąta równobocznego.'],
+  lesson: 'Wyzwanie (klasa 5). Ekierka ma kąty 90°, 60° i 30° albo 90°, 45° i 45°. Porównaj wynik z ekierką.',
+  hint: ['Połową jakiego znanego ci kąta jest 30°?', 'Zbuduj kąt 60° jak w trójkącie równobocznym i podziel go dwusieczną.', 'Narysuj okrąg o środku A przechodzący przez B.'],
+  why: 'Kąt 60° z trójkąta równobocznego dzielimy dwusieczną na dwa równe kąty po 30°.',
+  build() {
+    const A = P(340, 440, 'A'), B = P(620, 420, 'B'), v = sub(B, A);
+    return { points: [A, B], curves: [G.ray(A, B)], goals: [[G.ray(A, add(A, rotV(v, -30)))], [G.ray(A, add(A, rotV(v, 30)))]] };
+  },
+  sol: [['circle', 'A', 'B'], ['circle', 'B', 'A'], ['bisector', 'B', 'A', { x: [1, 2], s: 'up' }]] },
+{ id: 21, ch: 5, title: 'Kąt 45°', task: 'Narysuj półprostą o początku A, która z półprostą AB tworzy kąt 45°.', tools: T20, extra: true,
+  eu: ['Księga I, twierdzenia 9 i 11', 'Połowa kąta prostego.'],
+  lesson: 'Nawiązanie do kąta prostego z rozdz. IV, temat 4. Przekątna kwadratu dzieli kąt prosty na połowy.',
+  hint: ['Połową jakiego kąta jest 45°?', 'Zbuduj w punkcie A kąt prosty i podziel go dwusieczną.', 'Użyj narzędzia Prostopadła: wskaż półprostą AB, a potem punkt A.'],
+  why: 'Najpierw kąt prosty (prostopadła), potem dwusieczna dzieli go na dwa kąty po 45°.',
+  build() {
+    const A = P(340, 430, 'A'), B = P(600, 450, 'B'), v = sub(B, A);
+    return { points: [A, B], curves: [G.ray(A, B)], goals: [[G.ray(A, add(A, rotV(v, -45)))], [G.ray(A, add(A, rotV(v, 45)))]] };
+  },
+  sol: [['perp', { curve: 0 }, 'A'], ['circle', 'A', 'B'], ['bisector', 'B', 'A', { x: [1, 2], s: 'up' }]] },
+/* Η */
+{ id: 22, ch: 6, title: 'Trójkąt z trzech odcinków', task: 'Zbuduj trójkąt ABC o podstawie AB, w którym AC = b i BC = a.', tools: T20,
+  eu: ['Księga I, twierdzenie 22', 'Z trzech odcinków zbudować trójkąt (gdy każde dwa razem są dłuższe od trzeciego).'],
+  lesson: 'Rozdz. IV, tematy 5–6 „Wielokąty” i „Obwód wielokąta”. Obwód tego trójkąta to a + b + AB. Pytanie: czy z każdych trzech odcinków da się zbudować trójkąt?',
+  hint: ['Gdzie leżą wszystkie punkty odległe od A o długość b?', 'C leży na okręgu o środku A i promieniu b oraz na okręgu o środku B i promieniu a.', 'Wybierz Cyrkiel: kliknij oba końce odcinka b, a potem punkt A.'],
+  why: 'C leży na okręgu o środku A i promieniu b oraz na okręgu o środku B i promieniu a. Dlatego AC = b i BC = a.',
+  build() {
+    const A = P(400, 450, 'A'), B = P(600, 450, 'B');
+    const a1 = P(110, 150, '', 'a1'), a2 = P(260, 150, '', 'a2'), b1 = P(110, 230, '', 'b1'), b2 = P(280, 230, '', 'b2');
+    const C = [1, -1].map(s => ccI(G.circ(A, 170), G.circ(B, 150))[s > 0 ? 0 : 1]);
+    return { points: [A, B, a1, a2, b1, b2],
+      curves: [G.seg(A, B), Object.assign(G.seg(a1, a2), { lab: { x: 180, y: 136, text: 'a' } }), Object.assign(G.seg(b1, b2), { lab: { x: 190, y: 216, text: 'b' } })],
+      goals: C.map(c => [G.seg(A, c), G.seg(B, c)]) };
+  },
+  sol: [['compass', 'b1', 'b2', 'A'], ['compass', 'a1', 'a2', 'B'], ['seg', 'A', { x: [3, 4], s: 'up' }], ['seg', 'B', 'C']] },
+{ id: 23, ch: 6, title: 'Sześciokąt foremny', task: 'Wpisz w okrąg sześciokąt foremny, którego jednym wierzchołkiem jest punkt A.', tools: T20,
+  eu: ['Księga IV, twierdzenie 15', 'W dany okrąg wpisać sześciokąt foremny. Jego bok równa się promieniowi.'],
+  lesson: 'Rozdz. X, temat 2: „Jak przerysować wzorek z okręgów”. To ta sama konstrukcja co znana „rozeta” z cyrkla. Rozdz. IV, temat 5: wielokąty.',
+  hint: ['Na jakie trójkąty dzielą sześciokąt foremny odcinki poprowadzone ze środka?', 'Bok sześciokąta foremnego jest równy promieniowi okręgu.', 'Narysuj okrąg o środku A przechodzący przez O.'],
+  why: 'Sześciokąt foremny składa się z sześciu trójkątów równobocznych o wspólnym wierzchołku O. Dlatego jego bok ma długość promienia.',
+  build() {
+    const O = P(500, 320, 'O'), A = P(630, 320, 'A'), v = sub(A, O), vs = [0, 1, 2, 3, 4, 5].map(k => add(O, rotV(v, 60 * k)));
+    return { points: [O, A], curves: [G.circ(O, len(v))], goals: [polySegs(vs)] };
+  },
+  sol: [['circle', 'A', 'O'], ['line', 'A', 'O'], ['point', { x: [0, 1], s: 'up' }], ['point', { x: [0, 1], s: 'down' }], ['point', { x: [0, 2], n: true }],
+        ['circle', 'D', 'O'], ['point', { x: [0, 3], s: 'up' }], ['point', { x: [0, 3], s: 'down' }],
+        ['seg', 'A', 'B'], ['seg', 'B', 'E'], ['seg', 'E', 'D'], ['seg', 'D', 'F'], ['seg', 'F', 'C'], ['seg', 'C', 'A']] },
+{ id: 24, ch: 6, title: 'Trójkąt w okręgu', task: 'Wpisz w okrąg trójkąt równoboczny, którego jednym wierzchołkiem jest punkt A.', tools: T20,
+  eu: ['Księga IV, twierdzenie 2', 'W dany okrąg wpisać trójkąt o danych kątach (tu: równoboczny).'],
+  lesson: 'Rozdz. IV, temat 5. Połączenie dwóch poprzednich pomysłów. Zapytaj uczniów, jak to się ma do sześciokąta.',
+  hint: ['Co powstanie, gdy połączysz co drugi wierzchołek sześciokąta foremnego?', 'Dwa pozostałe wierzchołki trójkąta sąsiadują w sześciokącie z punktem leżącym naprzeciw A.', 'Narysuj prostą przez A i O. Zaznacz punkt okręgu naprzeciw A.'],
+  why: 'Co drugi wierzchołek sześciokąta foremnego wyznacza trzy równe łuki okręgu, więc trzy równe boki trójkąta.',
+  build() {
+    const O = P(500, 320, 'O'), A = P(500, 190, 'A'), v = sub(A, O), vs = [0, 1, 2].map(k => add(O, rotV(v, 120 * k)));
+    return { points: [O, A], curves: [G.circ(O, len(v))], goals: [polySegs(vs)] };
+  },
+  sol: [['line', 'A', 'O'], ['point', { x: [0, 1], n: true }], ['circle', 'B', 'O'], ['seg', 'A', { x: [0, 2], s: 'left' }], ['seg', 'C', { x: [0, 2], s: 'right' }], ['seg', 'D', 'A']] },
+/* Θ — poziomy 25–55 na podstawie zadań Euclidei z repozytorium dilcue */
+{ id: 25, ch: 7, title: 'Środek okręgu', task: 'Wyznacz środek okręgu. Na okręgu leżą punkty A i B.', tools: T20,
+  eu: ['Księga III, twierdzenie 1', 'Znaleźć środek danego okręgu.'],
+  lesson: 'Rozdz. X, temat 2 „Koła i okręgi”: środek, promień, średnica. Praktyczne pytanie: jak znaleźć środek okrągłego talerza, który odrysowaliśmy na kartce? Na podstawie zadania Euclidea 1.6.',
+  hint: ['Środek okręgu jest tak samo daleko od A jak od B. Na jakiej prostej leży?', 'Symetralna cięciwy AB wycina z okręgu średnicę. Środek średnicy to środek okręgu.', 'Użyj narzędzia Symetralna na punktach A i B.'],
+  why: 'Środek jest tak samo daleko od A jak od B, więc leży na symetralnej AB. Ta symetralna przecina okrąg w końcach średnicy, a środek średnicy to środek okręgu.',
+  build() {
+    const O = V(500, 320), r = 170, A = add(O, rotV(V(r, 0), 155)), B = add(O, rotV(V(r, 0), 35));
+    return { points: [P(A.x, A.y, 'A'), P(B.x, B.y, 'B')], curves: [G.circ(O, r)], goals: [[G.pt(O)]] };
+  },
+  sol: [['perpBis', 'A', 'B'], ['midpoint', { x: [0, 1], s: 'up' }, { x: [0, 1], s: 'down' }]] },
+{ id: 26, ch: 7, title: 'Styczna do okręgu', task: 'Narysuj prostą, która dotyka okręgu tylko w punkcie A (styczną).', tools: T20,
+  eu: ['Księga III, twierdzenie 16', 'Prosta prostopadła do średnicy w jej końcu leży poza okręgiem.'],
+  lesson: 'Rozdz. X, temat 2. Słowo „styczna” poznają uczniowie w starszych klasach. Tu wystarczy intuicja: prosta dotyka okręgu w jednym punkcie, jak droga koła roweru. Euclidea 2.8.',
+  hint: ['Pod jakim kątem styczna spotyka promień?', 'Styczna w punkcie A jest prostopadła do prostej OA.', 'Narysuj prostą przez O i A.'],
+  why: 'Każdy punkt prostopadłej poza A leży dalej od O niż A, czyli poza okręgiem. Dlatego ta prosta ma z okręgiem tylko jeden punkt wspólny.',
+  build() {
+    const O = P(500, 330, 'O'), A = P(610, 230, 'A');
+    return { points: [O, A], curves: [G.circ(O, dist(O, A))], goals: [[G.line(A, add(A, perpV(sub(A, O))))]] };
+  },
+  sol: [['line', 'O', 'A'], ['perp', { curve: 1 }, 'A']] },
+{ id: 27, ch: 7, title: 'Okrąg dotykający prostej', task: 'Narysuj okrąg o środku P, który dotyka prostej l w jednym punkcie.', tools: T20,
+  eu: ['Księga I, twierdzenie 12', 'Z punktu nieleżącego na prostej poprowadzić na nią prostopadłą.'],
+  lesson: 'Nawiązanie do poziomu 14 (najkrótsza droga do prostej) i rozdz. X, temat 2. Euclidea 2.9.',
+  hint: ['Który punkt prostej l leży najbliżej P?', 'Promień to odcinek prostopadły z P do prostej l.', 'Użyj narzędzia Prostopadła: wskaż prostą l, a potem punkt P.'],
+  why: 'Spodek prostopadłej to punkt prostej najbliższy P. Okrąg o tym promieniu sięga tylko do niego, bo reszta prostej leży dalej.',
+  build() {
+    const A = P(240, 440, 'A'), Q = V(760, 400), Pp = P(520, 260, 'P'), ln = G.line(A, Q);
+    return { points: [A, Pp], curves: [Object.assign(ln, { lab: { x: 800, y: 388, text: 'l' } })], goals: [[G.circ(Pp, dist(Pp, project(ln, Pp)))]] };
+  },
+  sol: [['perp', { curve: 0 }, 'P'], ['circle', 'P', { x: [0, 1] }]] },
+{ id: 28, ch: 7, title: 'Cięciwa o danym środku', task: 'Narysuj cięciwę okręgu, której środkiem jest punkt M.', tools: T20,
+  eu: ['Księga III, twierdzenie 3', 'Jeśli prosta przez środek okręgu dzieli cięciwę na połowy, to jest do niej prostopadła.'],
+  lesson: 'Rozdz. X, temat 2: cięciwa łączy dwa punkty okręgu, najdłuższą cięciwą jest średnica. Euclidea 3.1.',
+  hint: ['Pod jakim kątem prosta OM przecina szukaną cięciwę?', 'Cięciwa jest prostopadła do prostej OM.', 'Narysuj prostą przez O i M.'],
+  why: 'Symetralna każdej cięciwy przechodzi przez środek okręgu. Prosta OM jest więc symetralną szukanej cięciwy, a cięciwa jest do niej prostopadła w punkcie M.',
+  build() {
+    const O = P(500, 330, 'O'), M = P(565, 265, 'M'), r = 175, u = unit(perpV(sub(M, O))), h = Math.sqrt(r * r - dist(O, M) ** 2);
+    return { points: [O, M], curves: [G.circ(O, r)], goals: [[G.seg(add(M, mul(u, h)), sub(M, mul(u, h)))]] };
+  },
+  sol: [['line', 'O', 'M'], ['perp', { curve: 1 }, 'M'], ['seg', { x: [0, 2], s: 'up' }, { x: [0, 2], s: 'down' }]] },
+{ id: 29, ch: 7, title: 'Okrąg przez punkt', task: 'Narysuj okrąg, który przechodzi przez punkt B i dotyka prostej l w punkcie A.', tools: T20, extra: true,
+  eu: ['Księga III, twierdzenia 1 i 16', 'Środek leży na symetralnej każdej cięciwy, a promień w punkcie styczności jest prostopadły do prostej.'],
+  lesson: 'Wyzwanie łączące symetralną i prostopadłą. Euclidea 3.5.',
+  hint: ['Gdzie leżą środki okręgów, które dotykają prostej l w punkcie A?', 'Środek leży na prostopadłej do l w punkcie A i jest tak samo daleko od A jak od B.', 'Użyj narzędzia Prostopadła: wskaż prostą l, a potem punkt A.'],
+  why: 'Środek leży na prostopadłej w A, więc okrąg dotyka l w punkcie A. Leży też na symetralnej AB, więc jest tak samo daleko od A jak od B i okrąg przechodzi przez B.',
+  build() {
+    const Q0 = V(220, 455), Q = V(780, 425), A = add(Q0, mul(sub(Q, Q0), 0.42)), B = P(390, 250, 'B');
+    const n = unit(perpV(sub(Q, Q0))), t = dot(sub(B, A), sub(B, A)) / (2 * dot(sub(B, A), n)), O = add(A, mul(n, t));
+    return { points: [P(A.x, A.y, 'A'), B], curves: [Object.assign(G.line(Q0, Q), { lab: { x: 800, y: 412, text: 'l' } })], goals: [[G.circ(O, Math.abs(t))]] };
+  },
+  sol: [['perp', { curve: 0 }, 'A'], ['perpBis', 'A', 'B'], ['circle', { x: [1, 2] }, 'A']] },
+{ id: 30, ch: 7, title: 'Okrąg w kwadracie', task: 'Wpisz w kwadrat ABCD okrąg, który dotyka wszystkich czterech boków.', tools: T20,
+  eu: ['Księga IV, twierdzenie 8', 'W dany kwadrat wpisać okrąg.'],
+  lesson: 'Rozdz. IV, temat 4 „Prostokąty i kwadraty” (przekątne) i rozdz. X, temat 2. Euclidea 1.4.',
+  hint: ['W którym miejscu okrąg dotknie boku kwadratu?', 'Środek okręgu to środek kwadratu. Okrąg dotyka każdego boku w jego środku.', 'Użyj narzędzia Środek na punktach A i C.'],
+  why: 'Środek kwadratu jest tak samo daleko od każdego boku, a najbliżej mu do środków boków. Okrąg o takim promieniu dotyka więc wszystkich czterech boków.',
+  build() {
+    const A = P(390, 430, 'A'), B = P(610, 430, 'B'), C = P(610, 210, 'C'), D = P(390, 210, 'D');
+    return { points: [A, B, C, D], curves: polySegs([A, B, C, D]), goals: [[G.circ(V(500, 320), 110)]] };
+  },
+  sol: [['midpoint', 'A', 'C'], ['midpoint', 'A', 'B'], ['circle', 'E', 'F']] },
+{ id: 31, ch: 7, title: 'Okrąg w rombie', task: 'Wpisz w romb ABCD okrąg, który dotyka wszystkich czterech boków.', tools: T20,
+  eu: ['Księga I, definicja 22', 'Romb to czworokąt, który ma wszystkie boki równe, ale nie ma kątów prostych.'],
+  lesson: 'Rozdz. IV, temat 5 „Wielokąty”: romb. Poziom łączy pomysły z poziomów 27 i 30. Euclidea 2.10.',
+  hint: ['Który punkt rombu jest tak samo daleko od wszystkich boków?', 'Środek okręgu to środek przekątnej, a promień wyznaczysz prostopadłą do boku.', 'Użyj narzędzia Środek na punktach A i C.'],
+  why: 'Przekątne rombu są jego osiami symetrii, więc punkt ich przecięcia jest tak samo daleko od każdego boku. Odcinek prostopadły do boku pokazuje tę odległość, czyli promień.',
+  build() {
+    const A = P(330, 320, 'A'), B = P(500, 455, 'B'), C = P(670, 320, 'C'), D = P(500, 185, 'D'), O = V(500, 320);
+    return { points: [A, B, C, D], curves: polySegs([A, B, C, D]), goals: [[G.circ(O, distLine(O, G.line(A, B)))]] };
+  },
+  sol: [['midpoint', 'A', 'C'], ['perp', { curve: 0 }, 'E'], ['circle', 'E', { x: [0, 4] }]] },
+/* Ι */
+{ id: 32, ch: 8, title: 'Romb w prostokącie', task: 'Wpisz w prostokąt ABCD romb, którego dwoma wierzchołkami są A i C, a dwa pozostałe leżą na bokach CD i AB.', tools: T20,
+  eu: ['Księga I, twierdzenie 10', 'Dany odcinek podzielić na połowy.'],
+  lesson: 'Rozdz. IV, tematy 4–5. Romb ma wszystkie boki równe, a jego przekątne są prostopadłe i dzielą się na połowy. Euclidea 1.5.',
+  hint: ['Jak przecinają się przekątne rombu?', 'AC jest jedną przekątną rombu. Druga leży na symetralnej odcinka AC.', 'Użyj narzędzia Symetralna na punktach A i C.'],
+  why: 'Każdy punkt symetralnej AC jest tak samo daleko od A jak od C. Dlatego oba nowe wierzchołki mają równe odległości od A i C, a z symetrii prostokąta wszystkie cztery boki rombu są równe.',
+  build() {
+    const A = P(310, 405, 'A'), B = P(690, 405, 'B'), C = P(690, 235, 'C'), D = P(310, 235, 'D'), pb = makeFigure('perpBis', [A, C]).curve;
+    const X = llI(pb, G.line(D, C))[0], Y = llI(pb, G.line(A, B))[0];
+    return { points: [A, B, C, D], curves: polySegs([A, B, C, D]), goals: [[G.seg(A, X), G.seg(C, Y)]] };
+  },
+  sol: [['perpBis', 'A', 'C'], ['seg', 'A', { x: [2, 4] }], ['seg', 'C', { x: [0, 4] }]] },
+{ id: 33, ch: 8, title: 'Równoległobok', task: 'Dokończ równoległobok ABCD: dorysuj boki BC i DC.', tools: T20,
+  eu: ['Księga I, twierdzenie 34', 'W równoległoboku przeciwległe boki są równe i przeciwległe kąty są równe.'],
+  lesson: 'Rozdz. IV, temat 2 (proste równoległe) i temat 5 „Wielokąty”. Euclidea 5.2.',
+  hint: ['Które boki równoległoboku są do siebie równoległe?', 'Bok BC jest równoległy do AD, a bok DC do AB.', 'Użyj narzędzia Równoległa: wskaż odcinek AD, a potem punkt B.'],
+  why: 'Równoległobok ma dwie pary boków równoległych. Prosta przez B równoległa do AD i prosta przez D równoległa do AB spotykają się w czwartym wierzchołku C.',
+  build() {
+    const A = P(360, 420, 'A'), B = P(600, 420, 'B'), D = P(450, 240, 'D'), C = sub(add(B, D), A);
+    return { points: [A, B, D], curves: [G.seg(A, B), G.seg(A, D)], goals: [[G.seg(B, C), G.seg(D, C)]] };
+  },
+  sol: [['parallel', { curve: 1 }, 'B'], ['parallel', { curve: 0 }, 'D'], ['seg', 'B', { x: [2, 3] }], ['seg', 'D', 'C']] },
+{ id: 34, ch: 8, title: 'Sprawiedliwy podział', task: 'Przez punkt P poprowadź prostą, która dzieli prostokąt ABCD na dwie równe części.', tools: T20,
+  eu: ['Księga I, twierdzenie 34', 'Przekątna dzieli równoległobok na dwie równe części.'],
+  lesson: 'Rozdz. IV, temat 4 i rozdz. X, temat 1. Można to sprawdzić, wycinając prostokąt z kartki i przecinając go wzdłuż narysowanej prostej. Euclidea 2.5.',
+  hint: ['Jaki punkt łączy wszystkie proste, które dzielą prostokąt na połowy?', 'Każda prosta przez środek prostokąta dzieli go na dwie równe części.', 'Użyj narzędzia Środek na punktach A i C.'],
+  why: 'Po obrocie o pół obrotu wokół swojego środka prostokąt trafia sam na siebie. Prosta przez środek przechodzi wtedy w siebie, więc obie części są jednakowe.',
+  build() {
+    const A = P(330, 420, 'A'), B = P(640, 420, 'B'), C = P(640, 250, 'C'), D = P(330, 250, 'D'), Pp = P(790, 130, 'P');
+    return { points: [A, B, C, D, Pp], curves: polySegs([A, B, C, D]), goals: [[G.line(Pp, mid(A, C))]] };
+  },
+  sol: [['midpoint', 'A', 'C'], ['line', 'P', 'E']] },
+{ id: 35, ch: 8, title: 'Dwa ciasta, jedno cięcie', task: 'Narysuj jedną prostą, która dzieli każdy z dwóch prostokątów na dwie równe części.', tools: T20,
+  eu: ['Księga I, twierdzenie 34', 'Przekątna dzieli równoległobok na dwie równe części.'],
+  lesson: 'Ciąg dalszy poprzedniego poziomu. Zagadka: jak jednym prostym cięciem sprawiedliwie podzielić dwa prostokątne ciasta? Euclidea 4.5.',
+  hint: ['Jaka prosta dzieli na połowy jeden prostokąt? A jaka oba naraz?', 'Prosta musi przejść przez środki obu prostokątów.', 'Użyj narzędzia Środek na punktach A i C.'],
+  why: 'Prosta przez środek prostokąta dzieli go na połowy. Przez dwa środki przechodzi dokładnie jedna prosta, więc ona dzieli oba prostokąty.',
+  build() {
+    const A = P(580, 300, 'A'), B = P(800, 300, 'B'), C = P(800, 180, 'C'), D = P(580, 180, 'D');
+    const Q0 = V(300, 400), u = rotV(V(95, 0), -35), w = rotV(V(0, 55), -35);
+    const E = add(Q0, add(mul(u, -1), w)), F = add(Q0, add(u, w)), Gp = add(Q0, sub(u, w)), H = sub(Q0, add(u, w));
+    const pts = [P(E.x, E.y, 'E'), P(F.x, F.y, 'F'), P(Gp.x, Gp.y, 'G'), P(H.x, H.y, 'H')];
+    return { points: [A, B, C, D, ...pts], curves: [...polySegs([A, B, C, D]), ...polySegs(pts)], goals: [[G.line(mid(A, C), Q0)]] };
+  },
+  sol: [['midpoint', 'A', 'C'], ['midpoint', 'E', 'G'], ['line', 'I', 'J']] },
+{ id: 36, ch: 8, title: 'Środki podstaw trapezu', task: 'Narysuj prostą przechodzącą przez środki obu podstaw trapezu ABCD. Ramiona trapezu przedłużone spotykają się w punkcie P.', tools: T20, extra: true,
+  eu: ['Księga VI, twierdzenie 2', 'Prosta równoległa do boku trójkąta dzieli pozostałe boki w tym samym stosunku.'],
+  lesson: 'Wyzwanie: trapez z rozdz. IV, temat 5. Da się to zrobić w trzech ruchach, ale wzorzec potrzebuje tylko dwóch. Euclidea 3.6.',
+  hint: ['Do czego może się przydać punkt P?', 'Wystarczy środek jednej podstawy. Prosta przez ten środek i punkt P trafi też w środek drugiej.', 'Użyj narzędzia Środek na punktach A i B.'],
+  why: 'Trójkąt DCP to pomniejszona kopia trójkąta ABP, bo DC jest równoległe do AB. Prosta z wierzchołka P przez środek AB przechodzi więc także przez środek DC.',
+  build() {
+    const s1 = V(535, 215), s2 = V(482, 395);
+    const D = P(s1.x - 70, s1.y, 'D'), C = P(s1.x + 70, s1.y, 'C'), A = P(s2.x - 165, s2.y, 'A'), B = P(s2.x + 165, s2.y, 'B');
+    const X = llI(G.line(A, D), G.line(B, C))[0];
+    return { points: [A, B, C, D, P(X.x, X.y, 'P')], curves: [G.seg(A, B), G.seg(D, C), G.seg(A, X), G.seg(B, X)], goals: [[G.line(s1, s2)]] };
+  },
+  sol: [['midpoint', 'A', 'B'], ['line', 'P', 'E']] },
+{ id: 37, ch: 8, title: 'Środek czworokąta', task: 'Wyznacz punkt przecięcia dwóch odcinków, które łączą środki przeciwległych boków czworokąta ABCD.', tools: T20, extra: true,
+  eu: ['Księga I, twierdzenie 34', 'W równoległoboku przeciwległe boki są równe.'],
+  lesson: 'Wyzwanie. Środki boków dowolnego czworokąta tworzą równoległobok (twierdzenie Varignona, XVIII w.). Euclidea 3.9.',
+  hint: ['Jaką figurę tworzą środki boków czworokąta?', 'Szukany punkt jest środkiem każdego z dwóch odcinków, które łączą środki przeciwległych boków.', 'Użyj narzędzia Środek na punktach A i B.'],
+  why: 'Środki boków dowolnego czworokąta są wierzchołkami równoległoboku. Odcinki łączące środki przeciwległych boków to jego przekątne, a przekątne równoległoboku dzielą się na połowy.',
+  build() {
+    const A = P(285, 190, 'A'), B = P(690, 110, 'B'), C = P(615, 410, 'C'), D = P(360, 455, 'D');
+    return { points: [A, B, C, D], curves: polySegs([A, B, C, D]), goals: [[G.pt(mid(mid(A, B), mid(C, D)))]] };
+  },
+  sol: [['midpoint', 'A', 'B'], ['midpoint', 'C', 'D'], ['midpoint', 'E', 'F']] },
+{ id: 38, ch: 8, title: 'Romb o kącie 45°', task: 'Zbuduj romb o boku AB, w którym kąt przy wierzchołku A ma 45°.', tools: T20, extra: true,
+  eu: ['Księga I, definicja 22', 'Romb to czworokąt, który ma wszystkie boki równe, ale nie ma kątów prostych.'],
+  lesson: 'Wyzwanie łączące kąt 45° (poziom 21) z rombem. Euclidea 3.8.',
+  hint: ['Jak z kąta prostego zrobić kąt 45°?', 'Podziel kąt prosty w A dwusieczną, a okręgiem odmierz na niej bok równy AB.', 'Użyj narzędzia Prostopadła: wskaż odcinek AB, a potem punkt A.'],
+  why: 'Dwusieczna kąta prostego daje kąt 45°. Okrąg o środku A i promieniu AB odmierza na niej drugi bok. Pozostałe boki są równoległe do pierwszych i tak samo długie, więc wszystkie cztery boki są równe.',
+  build() {
+    const A = P(360, 420, 'A'), B = P(560, 420, 'B'), v = sub(B, A);
+    const alts = [-45, 45].map(a => { const D = add(A, rotV(v, a)), C = add(D, v); return [G.seg(A, D), G.seg(D, C), G.seg(C, B)]; });
+    return { points: [A, B], curves: [G.seg(A, B)], goals: alts };
+  },
+  sol: [['perp', { curve: 0 }, 'A'], ['circle', 'A', 'B'], ['bisector', 'B', 'A', { x: [1, 2], s: 'up' }], ['seg', 'A', { x: [2, 3] }],
+        ['compass', 'A', 'B', 'D'], ['parallel', { curve: 0 }, 'D'], ['seg', 'D', { x: [5, 6], s: 'right' }], ['seg', 'E', 'B']] },
+/* Κ */
+{ id: 39, ch: 9, title: 'Środek okręgu wpisanego', task: 'Wyznacz punkt, który jest tak samo daleko od wszystkich trzech boków trójkąta ABC.', tools: T20, extra: true,
+  eu: ['Księga IV, twierdzenie 4', 'W dany trójkąt wpisać okrąg.'],
+  lesson: 'Wyzwanie. Dwusieczna kąta jest jego osią symetrii (rozdz. X, temat 1), więc każdy jej punkt jest tak samo daleko od obu ramion. Euclidea 2.2.',
+  hint: ['Gdzie leżą punkty tak samo odległe od obu ramion kąta?', 'Szukany punkt leży na dwusiecznych kątów trójkąta. Wystarczą dwie.', 'Użyj narzędzia Dwusieczna: kliknij kolejno B, A i C. Wierzchołek kąta wskazujesz jako drugi.'],
+  why: 'Punkt na dwusiecznej kąta A jest tak samo daleko od boków AB i AC, a punkt na dwusiecznej kąta B od boków BA i BC. Ich punkt wspólny jest więc jednakowo odległy od wszystkich trzech boków. To środek okręgu wpisanego w trójkąt.',
+  build() {
+    const A = P(300, 410, 'A'), B = P(460, 150, 'B'), C = P(770, 400, 'C');
+    const a = dist(B, C), b = dist(A, C), c = dist(A, B), I = V((a * A.x + b * B.x + c * C.x) / (a + b + c), (a * A.y + b * B.y + c * C.y) / (a + b + c));
+    return { points: [A, B, C], curves: polySegs([A, B, C]), goals: [[G.pt(I)]] };
+  },
+  sol: [['bisector', 'B', 'A', 'C'], ['bisector', 'A', 'B', 'C'], ['point', { x: [3, 4] }]] },
+{ id: 40, ch: 9, title: 'Środek okręgu opisanego', task: 'Zbuduj trójkąt o wierzchołku A, którego dwa pozostałe wierzchołki leżą na ramionach kąta, a punkt O jest tak samo daleko od wszystkich trzech wierzchołków.', tools: T20,
+  eu: ['Księga IV, twierdzenie 5', 'Na danym trójkącie opisać okrąg.'],
+  lesson: 'Rozdz. X, temat 2: wszystkie punkty okręgu są tak samo daleko od środka. Euclidea 3.3.',
+  hint: ['Na jakiej figurze leżą punkty tak samo odległe od O?', 'Wszystkie trzy wierzchołki leżą na jednym okręgu o środku O.', 'Narysuj okrąg o środku O przechodzący przez A.'],
+  why: 'Wierzchołki leżą na okręgu o środku O, więc każdy z nich jest od O odległy o promień.',
+  build() {
+    const A = P(290, 430, 'A'), O = P(520, 320, 'O'), r1 = G.ray(A, V(800, 410)), r2 = G.ray(A, V(610, 120)), c = G.circ(O, dist(O, A));
+    const far = cur => lcI(cur, c).filter(q => !near(q, A))[0];
+    return { points: [A, O], curves: [r1, r2], goals: [[G.seg(far(r1), far(r2))]] };
+  },
+  sol: [['circle', 'O', 'A'], ['seg', { x: [2, 0], n: true }, { x: [2, 1], n: true }]] },
+{ id: 41, ch: 9, title: 'Spotkanie wysokości', task: 'Zbuduj trójkąt o wierzchołku A (pozostałe wierzchołki na ramionach kąta), w którym wszystkie wysokości przechodzą przez punkt H.', tools: T20, extra: true,
+  eu: ['Księga I, twierdzenie 12', 'Z punktu nieleżącego na prostej poprowadzić na nią prostopadłą.'],
+  euNote: 'Twierdzenia o tym, że trzy wysokości trójkąta spotykają się w jednym punkcie, nie ma w „Elementach”.',
+  lesson: 'Wyzwanie dla najzdolniejszych. Wysokość trójkąta to odcinek prostopadły poprowadzony z wierzchołka do prostej zawierającej przeciwległy bok. Euclidea 3.2.',
+  hint: ['Pod jakim kątem wysokość spotyka bok trójkąta?', 'Prostopadła do jednego ramienia przez H przecina drugie ramię w wierzchołku trójkąta.', 'Użyj narzędzia Prostopadła: wskaż dolne ramię kąta, a potem punkt H.'],
+  why: 'Prostopadła do jednego ramienia przez H przecina drugie ramię w wierzchołku, z którego wychodzi wysokość przez H. Tak samo jest z drugą prostopadłą. Dwie wysokości przechodzą przez H, a trzecia, z A, też musi tamtędy przejść.',
+  build() {
+    const A = P(270, 420, 'A'), H = P(560, 330, 'H'), r1 = G.ray(A, V(800, 430)), r2 = G.ray(A, V(560, 110));
+    const h1 = makeFigure('perp', [r1, H]).curve, h2 = makeFigure('perp', [r2, H]).curve;
+    return { points: [A, H], curves: [r1, r2], goals: [[G.seg(llI(h1, r2)[0], llI(h2, r1)[0])]] };
+  },
+  sol: [['perp', { curve: 0 }, 'H'], ['perp', { curve: 1 }, 'H'], ['seg', { x: [2, 1] }, { x: [3, 0] }]] },
+{ id: 42, ch: 9, title: 'Trzy równe odcinki', task: 'Na ramionach kąta wyznacz punkty X i Y tak, aby łamana od A przez X i M do Y miała trzy równe odcinki: AX = XM = MY. Narysuj odcinki XM i MY.', tools: T20, extra: true,
+  eu: ['Księga I, twierdzenie 10', 'Dany odcinek podzielić na połowy.'],
+  lesson: 'Wyzwanie. Uczniowie wykorzystują to, że punkt symetralnej jest tak samo daleko od obu końców odcinka. Euclidea 3.4.',
+  hint: ['X ma być tak samo daleko od A jak od M. Na jakiej prostej leży?', 'X leży na symetralnej AM, a Y na okręgu o środku M przechodzącym przez X.', 'Użyj narzędzia Symetralna na punktach A i M.'],
+  why: 'X leży na symetralnej AM, więc AX = XM. Y leży na okręgu o środku M przechodzącym przez X, więc MY = MX.',
+  build() {
+    const A = P(270, 420, 'A'), M = P(540, 300, 'M'), r1 = G.ray(A, V(820, 420)), r2 = G.ray(A, V(600, 100)), pb = makeFigure('perpBis', [A, M]).curve;
+    const goals = [];
+    [[r2, r1], [r1, r2]].forEach(([rx, ry]) => {
+      const X = llI(pb, rx)[0]; if (!X) return;
+      lcI(ry, G.circ(M, dist(M, X))).forEach(Y => { if (!near(Y, A)) goals.push([G.seg(X, M), G.seg(M, Y)]); });
+    });
+    return { points: [A, M], curves: [r1, r2], goals };
+  },
+  sol: [['perpBis', 'A', 'M'], ['point', { x: [2, 1] }], ['circle', 'M', 'B'], ['seg', 'B', 'M'], ['seg', 'M', { x: [3, 0], s: 'right' }]] },
+{ id: 43, ch: 9, title: 'Trójkąt opisany na okręgu', task: 'Opisz na okręgu trójkąt równoboczny, którego jeden bok dotyka okręgu w punkcie A.', tools: T20, extra: true,
+  eu: ['Księga IV, twierdzenie 3', 'Na danym okręgu opisać trójkąt o danych kątach.'],
+  lesson: 'Wyzwanie. Nawiązuje do poziomów 24 (trójkąt w okręgu) i 26 (styczna). Euclidea 4.3.',
+  hint: ['Jak daleko od O leży wierzchołek naprzeciw punktu A?', 'Ten wierzchołek leży na prostej AO, dwa promienie od O. Bok przy A jest prostopadły do AO.', 'Narysuj prostą przez A i O.'],
+  why: 'Wysokość trójkąta równobocznego ma trzy promienie okręgu wpisanego: jeden od A do O i dwa od O do wierzchołka. Bok przy A jest prostopadły do promienia OA, więc dotyka okręgu.',
+  build() {
+    const O = P(500, 320, 'O'), A = P(500, 420, 'A'), r = 100, T = V(500, 120), w = r * Math.sqrt(3);
+    return { points: [O, A], curves: [G.circ(O, r)], goals: [polySegs([T, V(500 - w, 420), V(500 + w, 420)])] };
+  },
+  sol: [['line', 'A', 'O'], ['circle', { x: [0, 1], n: true }, 'O'], ['perp', { curve: 1 }, 'A'], ['circle', 'A', { x: [0, 2], s: 'left' }],
+        ['seg', { x: [1, 2], n: true }, { x: [3, 4], s: 'left' }], ['seg', 'E', { x: [3, 4], s: 'right' }], ['seg', 'F', 'D']] },
+/* Λ */
+{ id: 44, ch: 10, title: 'Podwojony kąt', task: 'Narysuj półprostą o początku A tak, aby z półprostą AB tworzyła kąt dwa razy większy od kąta BAC.', tools: T20, extra: true,
+  eu: ['Księga I, twierdzenie 23', 'Przy danym punkcie danej prostej zbudować kąt równy danemu kątowi.'],
+  lesson: 'Wyzwanie (kąty to klasa 5). Rozdz. X, temat 1 „Oś symetrii”: odbicie punktu w prostej. Euclidea 2.4.',
+  hint: ['Gdzie trafi punkt B, gdy odbijesz go symetrycznie względem AC?', 'Odbicie punktu B leży na okręgu o środku A i na okręgu o środku na półprostej AC.', 'Narysuj okrąg o środku A przechodzący przez B.'],
+  why: 'Okrąg o środku A i okrąg o środku na AC przecinają się w punktach symetrycznych względem AC. Odbicie nie zmienia kąta, więc nowa półprosta tworzy z AC taki sam kąt jak AB. Razem to podwójny kąt.',
+  build() {
+    const A = P(320, 430, 'A'), B = P(560, 420, 'B'), v = sub(B, A), C = add(A, mul(rotV(v, -27.5), 1.1));
+    return { points: [A, B, P(C.x, C.y, 'C')], curves: [G.ray(A, B), G.ray(A, C)], goals: [[G.ray(A, add(A, rotV(v, -55)))]] };
+  },
+  sol: [['circle', 'A', 'B'], ['circle', { x: [1, 2] }, 'B'], ['ray', 'A', { x: [2, 3], n: true }]] },
+{ id: 45, ch: 10, title: 'Kąt 60° przez punkt', task: 'Przez punkt P poprowadź prostą, która przecina prostą l pod kątem 60°.', tools: T20, extra: true,
+  eu: ['Księga I, twierdzenia 1 i 31', 'Trójkąt równoboczny i prosta równoległa.'],
+  lesson: 'Wyzwanie (kąty to klasa 5). Przy prostych równoległych kąty się powtarzają, co uczniowie mogą sprawdzić kątomierzem. Euclidea 4.2.',
+  hint: ['Czy prosta przecina dwie proste równoległe pod tym samym kątem?', 'Poprowadź przez P równoległą do l i zbuduj przy niej kąt 60° jak w trójkącie równobocznym.', 'Użyj narzędzia Równoległa: wskaż prostą l, a potem punkt P.'],
+  why: 'Nowa prosta tworzy z równoległą do l taki sam kąt jak z samą prostą l. A 60° to kąt trójkąta równobocznego zbudowanego przy punkcie P.',
+  build() {
+    const Q0 = V(200, 450), Q = V(800, 420), B = add(Q0, mul(sub(Q, Q0), 0.5)), Pp = P(420, 290, 'P'), d = sub(Q, Q0);
+    return { points: [P(B.x, B.y, 'B'), Pp], curves: [Object.assign(G.line(Q0, Q), { lab: { x: 820, y: 408, text: 'l' } })],
+      goals: [[G.line(Pp, add(Pp, rotV(d, 60)))], [G.line(Pp, add(Pp, rotV(d, -60)))]] };
+  },
+  sol: [['parallel', { curve: 0 }, 'P'], ['circle', 'P', 'B'], ['circle', { x: [1, 2], s: 'right' }, 'P'], ['line', 'P', { x: [2, 3], s: 'up' }]] },
+{ id: 46, ch: 10, title: 'Kąt 15°', task: 'Narysuj półprostą o początku A, która z półprostą AB tworzy kąt 15°.', tools: T20, extra: true,
+  eu: ['Księga I, twierdzenia 1 i 9', 'Kąt trójkąta równobocznego dzielony na połowy, a potem jeszcze raz.'],
+  lesson: 'Wyzwanie (klasa 5). Ciąg dalszy poziomów 18 i 20. Euclidea 4.8.',
+  hint: ['Ile razy trzeba podzielić kąt 60° na połowy, żeby otrzymać 15°?', 'Zbuduj kąt 60° jak w trójkącie równobocznym i użyj dwusiecznej dwa razy.', 'Narysuj okrąg o środku A przechodzący przez B.'],
+  why: 'Kąt 60° z trójkąta równobocznego dzielimy dwusieczną na dwa kąty po 30°, a potem jeszcze raz na dwa kąty po 15°.',
+  build() {
+    const A = P(330, 430, 'A'), B = P(570, 425, 'B'), v = sub(B, A);
+    return { points: [A, B], curves: [G.ray(A, B)], goals: [[G.ray(A, add(A, rotV(v, -15)))], [G.ray(A, add(A, rotV(v, 15)))]] };
+  },
+  sol: [['circle', 'A', 'B'], ['circle', 'B', 'A'], ['bisector', 'B', 'A', { x: [1, 2], s: 'up' }], ['bisector', 'B', 'A', { x: [1, 3] }]] },
+{ id: 47, ch: 10, title: 'Przekątna kwadratu', task: 'Na półprostej AB wyznacz punkt, którego odległość od A jest równa przekątnej kwadratu o boku AB.', tools: T20, extra: true,
+  eu: ['Księga I, twierdzenie 47', 'W trójkącie prostokątnym kwadrat na przeciwprostokątnej równa się sumie kwadratów na przyprostokątnych.'],
+  lesson: 'Wyzwanie. Gdy AB = 1, przekątna ma długość √2, liczby, której nie da się zapisać ułamkiem. Uczniowie mogą zmierzyć, że jest dłuższa od boku, ale krótsza od dwóch boków. Euclidea 4.6.',
+  hint: ['Które trzy wierzchołki kwadratu wystarczą, żeby poznać jego przekątną?', 'Odłóż AB na prostopadłej w punkcie B. Okrąg o środku A przeniesie przekątną na półprostą.', 'Użyj narzędzia Prostopadła: wskaż półprostą AB, a potem punkt B.'],
+  why: 'A, B i nowy punkt to trzy wierzchołki kwadratu o boku AB, więc odcinek od A do nowego punktu jest przekątną. Okrąg o środku A przenosi jej długość na półprostą.',
+  build() {
+    const A = P(320, 400, 'A'), B = P(480, 400, 'B');
+    return { points: [A, B], curves: [G.ray(A, B)], goals: [[G.pt(add(A, mul(sub(B, A), Math.SQRT2)))]] };
+  },
+  sol: [['perp', { curve: 0 }, 'B'], ['circle', 'B', 'A'], ['circle', 'A', { x: [1, 2], s: 'up' }], ['point', { x: [0, 3] }]] },
+{ id: 48, ch: 10, title: 'Dwie wysokości', task: 'Na półprostej AB wyznacz punkt, którego odległość od A jest dwa razy większa od wysokości trójkąta równobocznego o boku AB.', tools: T20, extra: true,
+  eu: ['Księga XIII, twierdzenie 12', 'Kwadrat boku trójkąta równobocznego wpisanego w okrąg jest trzy razy większy od kwadratu promienia.'],
+  lesson: 'Wyzwanie. Gdy AB = 1, szukany odcinek ma długość √3. Euclidea 4.7.',
+  hint: ['Jak ustawić dwa trójkąty równoboczne, żeby ich wysokości leżały na jednej prostej?', 'Zbuduj je nad i pod AB. Odległość ich wierzchołków przenieś cyrklem.', 'Narysuj okrąg o środku A przechodzący przez B.'],
+  why: 'Wierzchołki obu trójkątów są od siebie odległe o dwie wysokości. Cyrkiel przenosi tę długość na półprostą.',
+  build() {
+    const A = P(320, 380, 'A'), B = P(460, 380, 'B');
+    return { points: [A, B], curves: [G.ray(A, B)], goals: [[G.pt(add(A, mul(sub(B, A), Math.sqrt(3))))]] };
+  },
+  sol: [['circle', 'A', 'B'], ['circle', 'B', 'A'], ['compass', { x: [1, 2], s: 'up' }, { x: [1, 2], s: 'down' }, 'A'], ['point', { x: [0, 3] }]] },
+{ id: 49, ch: 10, title: 'Prosta z dala od A i B', task: 'Przez punkt P poprowadź prostą, od której punkty A i B są tak samo daleko i leżą po tej samej jej stronie.', tools: T20,
+  eu: ['Księga I, twierdzenie 31', 'Przez dany punkt poprowadzić prostą równoległą do danej prostej.'],
+  lesson: 'Rozdz. IV, temat 2: odległość między prostymi równoległymi jest wszędzie taka sama. Euclidea 5.3.',
+  hint: ['Jaka prosta jest wszędzie tak samo daleko od prostej AB?', 'Szukana prosta jest równoległa do AB.', 'Narysuj prostą przez A i B.'],
+  why: 'Prosta równoległa do AB jest wszędzie tak samo daleko od prostej AB, więc punkty A i B są od niej jednakowo odległe.',
+  build() {
+    const A = P(300, 420, 'A'), B = P(530, 370, 'B'), Pp = P(610, 210, 'P');
+    return { points: [A, B, Pp], curves: [], goals: [[G.line(Pp, add(Pp, sub(B, A)))]] };
+  },
+  sol: [['line', 'A', 'B'], ['parallel', { curve: 0 }, 'P']] },
+{ id: 50, ch: 10, title: 'Prosta między A i B', task: 'Przez punkt P poprowadź prostą, od której punkty A i B są tak samo daleko, ale leżą po jej przeciwnych stronach.', tools: T20,
+  eu: ['Księga I, twierdzenie 10', 'Dany odcinek podzielić na połowy.'],
+  lesson: 'Para do poprzedniego poziomu. Euclidea 5.4.',
+  hint: ['Który punkt odcinka AB jest tak samo daleko od obu końców?', 'Prosta musi przejść przez środek odcinka AB.', 'Użyj narzędzia Środek na punktach A i B.'],
+  why: 'Po obrocie o pół obrotu wokół środka AB punkt A trafia na B, a prosta przez ten środek trafia sama na siebie. Dlatego A i B są od niej tak samo daleko.',
+  build() {
+    const A = P(300, 420, 'A'), B = P(560, 280, 'B'), Pp = P(790, 380, 'P');
+    return { points: [A, B, Pp], curves: [], goals: [[G.line(Pp, mid(A, B))]] };
+  },
+  sol: [['midpoint', 'A', 'B'], ['line', 'P', 'C']] },
+/* Μ */
+{ id: 51, ch: 11, title: 'Sam cyrkiel', task: 'Bez linijki, samymi okręgami, wyznacz na przedłużeniu odcinka AB punkt, który jest tak samo daleko od B jak punkt A.', tools: ['point', 'circle', 'compass'], newTool: 'circle', extra: true,
+  eu: ['Postulat 3', 'Z dowolnego środka dowolnym promieniem można zakreślić okrąg.'],
+  euNote: 'Georg Mohr (1672) i Lorenzo Mascheroni (1797) wykazali, że każdą konstrukcję cyrklem i linijką da się wykonać samym cyrklem. Prostą wyznaczają wtedy jej dwa punkty.',
+  lesson: 'Wyzwanie: w tym rozdziale nie ma linijki. Nawiązanie do rozety z rozdz. X, temat 2. Euclidea 4.1.',
+  hint: ['Na jakim okręgu leży szukany punkt?', 'Leży na okręgu o środku B, naprzeciw A. Pomoże trzeci okrąg, o środku w punkcie przecięcia dwóch pierwszych.', 'Narysuj okrąg o środku B przechodzący przez A.'],
+  why: 'Na okręgu o środku B punkty A, górny i dolny punkt przecięcia oraz szukany C są wierzchołkami sześciokąta foremnego. C leży naprzeciw A, więc AC jest średnicą, a B jej środkiem.',
+  build() { const A = P(410, 380, 'A'), B = P(520, 380, 'B'); return { points: [A, B], curves: [], goals: [[G.pt(sub(mul(B, 2), A))]] }; },
+  sol: [['circle', 'B', 'A'], ['circle', 'A', 'B'], ['circle', { x: [0, 1], s: 'up' }, { x: [0, 1], s: 'down' }], ['point', { x: [0, 2], s: 'right' }]] },
+{ id: 52, ch: 11, title: 'Kwadrat ze środków przeciwległych boków', task: 'Punkty M i N to środki dwóch przeciwległych boków kwadratu. Zbuduj ten kwadrat.', tools: T20, extra: true,
+  eu: ['Księga I, twierdzenie 46', 'Na danym odcinku zbudować kwadrat.'],
+  lesson: 'Wyzwanie. Rozdz. IV, temat 4. Euclidea 4.9.',
+  hint: ['Pod jakim kątem odcinek MN spotyka boki, na których leżą M i N?', 'Te boki są prostopadłe do MN i mają długość MN. Wierzchołki leżą pół MN od punktów M i N.', 'Narysuj prostą przez M i N.'],
+  why: 'Boki przez M i N są prostopadłe do MN, więc są równoległe i odległe od siebie o MN. Odkładając po pół MN w obie strony, dostajemy boki długości MN. Wszystkie boki są równe, a kąty proste.',
+  build() {
+    const M = P(390, 340, 'M'), N = P(610, 300, 'N'), n = mul(unit(perpV(sub(N, M))), dist(M, N) / 2);
+    return { points: [M, N], curves: [], goals: [polySegs([add(M, n), add(N, n), sub(N, n), sub(M, n)])] };
+  },
+  sol: [['line', 'M', 'N'], ['perp', { curve: 0 }, 'M'], ['perp', { curve: 0 }, 'N'], ['midpoint', 'M', 'N'], ['circle', 'M', 'A'], ['circle', 'N', 'A'],
+        ['seg', { x: [1, 3], s: 'up' }, { x: [2, 4], s: 'up' }], ['seg', 'C', { x: [2, 4], s: 'down' }], ['seg', 'D', { x: [1, 3], s: 'down' }], ['seg', 'E', 'B']] },
+{ id: 53, ch: 11, title: 'Kwadrat ze środków sąsiednich boków', task: 'Punkty M i N to środki dwóch sąsiednich boków kwadratu. Zbuduj ten kwadrat.', tools: T20, extra: true,
+  eu: ['Księga I, twierdzenie 46', 'Na danym odcinku zbudować kwadrat.'],
+  lesson: 'Wyzwanie. Są dwa takie kwadraty, każdy się liczy. Euclidea 4.10.',
+  hint: ['Jaki kąt tworzą odcinki poprowadzone z wierzchołka kwadratu do M i do N?', 'Wierzchołek między M i N leży na symetralnej MN i na okręgu o średnicy MN.', 'Użyj narzędzia Środek na punktach M i N.'],
+  why: 'Wspólny wierzchołek leży na symetralnej MN i na okręgu o średnicy MN, bo z niego widać MN pod kątem prostym. Drugi punkt przecięcia to środek kwadratu, a okrąg o tym środku przechodzi przez wszystkie wierzchołki.',
+  build() {
+    const M = P(430, 310, 'M'), N = P(570, 290, 'N'), K = mid(M, N), d = mul(perpV(sub(N, M)), 0.5);
+    const sq = (Vx, C) => polySegs([Vx, sub(mul(N, 2), Vx), sub(mul(C, 2), Vx), sub(mul(M, 2), Vx)]);
+    return { points: [M, N], curves: [], goals: [sq(add(K, d), sub(K, d)), sq(sub(K, d), add(K, d))] };
+  },
+  sol: [['midpoint', 'M', 'N'], ['perpBis', 'M', 'N'], ['circle', 'A', 'M'], ['circle', { x: [0, 1], s: 'down' }, { x: [0, 1], s: 'up' }], ['circle', 'M', 'C'], ['circle', 'N', 'C'],
+        ['seg', 'C', { x: [2, 4], n: true }], ['seg', 'D', { x: [0, 2], n: true }], ['seg', 'E', { x: [2, 3], n: true }], ['seg', 'F', 'C']] },
+{ id: 54, ch: 11, title: 'Kwadrat samym cyrklem', task: 'Bez linijki, samymi okręgami, wyznacz dwa pozostałe wierzchołki kwadratu o boku AB.', tools: ['point', 'circle'], newTool: 'circle', extra: true,
+  eu: ['Postulat 3', 'Z dowolnego środka dowolnym promieniem można zakreślić okrąg.'],
+  euNote: 'Każdy z siedmiu okręgów wzorca da się narysować zwykłym cyrklem: środek i punkt, przez który przechodzi okrąg.',
+  lesson: 'Najtrudniejsze wyzwanie w grze. Wzorcowe rozwiązanie znalazł program komputerowy (dilcue), przeszukując wszystkie możliwe ciągi okręgów. Euclidea 4.11.',
+  hint: ['Jak daleko od A i jak daleko od B leży wierzchołek nad B?', 'Leży na okręgu o środku B i na okręgu o środku A, którego promień jest równy przekątnej. Punkt odległy od A o przekątną znajdziesz w rozecie z okręgów.', 'Narysuj okrąg o środku A przechodzący przez B. Potem narysuj okrąg o środku B przechodzący przez A.'],
+  why: 'Wierzchołek nad B leży na okręgu o środku B (promień AB) i na okręgu o środku A, którego promień równa się przekątnej kwadratu. Punkt odległy od A dokładnie o przekątną wyznacza rozeta okręgów. Drugi wierzchołek jest odbiciem pierwszego względem symetralnej AB, więc leży na okręgu o środku na tej symetralnej.',
+  build() {
+    const A = P(440, 400, 'A'), B = P(570, 400, 'B'), u = V(0, 130);
+    return { points: [A, B], curves: [], goals: [[G.pt(sub(A, u)), G.pt(sub(B, u))], [G.pt(add(A, u)), G.pt(add(B, u))]] };
+  },
+  sol: [['circle', 'A', 'B'], ['circle', 'B', 'A'], ['circle', { x: [0, 1], s: 'down' }, 'A'], ['circle', { x: [0, 1], s: 'up' }, 'C'], ['circle', { x: [0, 2], n: true }, 'B'],
+        ['circle', 'A', { x: [3, 4], s: 'left' }], ['circle', 'C', { x: [1, 5], s: 'up' }], ['point', { x: [0, 6], s: 'right' }]] },
+{ id: 55, ch: 11, title: 'Kwadrat z przekątnej samym cyrklem', task: 'Bez linijki, samymi okręgami, wyznacz dwa pozostałe wierzchołki kwadratu, którego przekątną jest odcinek AB.', tools: ['point', 'circle'], newTool: 'circle', extra: true,
+  eu: ['Postulat 3', 'Z dowolnego środka dowolnym promieniem można zakreślić okrąg.'],
+  lesson: 'Wariant poprzedniego zadania, dodany przez autora programu dilcue. Także tu wzorzec ma siedem okręgów.',
+  hint: ['Na jakiej prostej leżą oba szukane wierzchołki?', 'Leżą na symetralnej AB. Szukaj dwóch równych okręgów o środkach po obu stronach odcinka, ułożonych symetrycznie.', 'Narysuj okrąg o środku A przechodzący przez B. Potem narysuj okrąg o środku B przechodzący przez A.'],
+  why: 'Dwa ostatnie okręgi mają równe promienie i środki symetryczne względem symetralnej AB, więc przecinają się na tej symetralnej. Rozeta wyznacza ich promień tak, że punkty przecięcia leżą tak samo daleko od środka AB jak A i B. Są więc wierzchołkami kwadratu.',
+  build() {
+    const A = P(440, 330, 'A'), B = P(560, 330, 'B');
+    return { points: [A, B], curves: [], goals: [[G.pt(V(500, 270)), G.pt(V(500, 390))]] };
+  },
+  sol: [['circle', 'A', 'B'], ['circle', 'B', 'A'], ['circle', { x: [0, 1], s: 'down' }, { x: [0, 1], s: 'up' }], ['circle', { x: [0, 2], n: true }, 'B'],
+        ['circle', 'C', { x: [1, 3], s: 'up' }], ['circle', 'E', { x: [0, 4], s: 'up' }], ['circle', { x: [1, 2], n: true }, 'F'],
+        ['point', { x: [5, 6], s: 'up' }], ['point', { x: [5, 6], s: 'down' }]] },
+];
+const FREE = { id: 0, ch: -1, title: 'Tablica — tryb swobodny', task: 'Rysuj dowolne konstrukcje wszystkimi poznanymi narzędziami.', tools: T20,
+  eu: ['„Elementy”, ok. 300 r. p.n.e.', 'Euklides z Aleksandrii zebrał geometrię w 13 księgach. Wszystko wynika w nich z kilku prostych zasad.'],
+  lesson: 'Tryb na tablicę interaktywną: pokaż konstrukcję z lekcji, przerysuj wzorek z okręgów albo sprawdź pomysł ucznia.',
+  hint: 'Tu nie ma celu. Przeciągnij, aby przesunąć rysunek, kółkiem myszy zmieniasz powiększenie.',
+  why: '', build() { return { points: [], curves: [], goals: [] }; }, sol: null };
+const ALL = [...LEVELS, FREE];
+const byId = id => ALL.find(l => l.id === id);
+
+/* wzorcowa liczba ruchów = liczba ruchów rozwiązania */
+function solve(L) { const S = newState(L); for (const st of L.sol) { const r = runStep(S, st); if (r.err) throw new Error('Poziom ' + L.id + ': ' + r.err); } return S; }
+for (const L of LEVELS) { const S = solve(L); L.target = S.moves; L.solOK = goalStatus(S).done; }
+/*CORE-END*/
+
+/* ================= UI ================= */
+const $ = id => document.getElementById(id);
+const svg = $('cv'), layer = $('layer');
+/* bez pojedynczych liter na końcu wiersza */
+const nb = t => String(t).replace(/(^|[\s(„])([aiouwzAIOUWZ])\s+/g, '$1$2 ');
+const ICONS = {
+  point: '<circle cx="12" cy="12" r="3.2" fill="currentColor"/>',
+  seg: '<line x1="5" y1="18" x2="19" y2="6" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="18" r="2.4" fill="currentColor"/><circle cx="19" cy="6" r="2.4" fill="currentColor"/>',
+  line: '<line x1="1" y1="22" x2="23" y2="2" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="16" r="2.2" fill="currentColor"/><circle cx="16" cy="8" r="2.2" fill="currentColor"/>',
+  ray: '<line x1="5" y1="18" x2="23" y2="3" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="18" r="2.6" fill="currentColor"/><circle cx="14" cy="10.5" r="2" fill="currentColor"/>',
+  circle: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="20.5" cy="12" r="2" fill="currentColor"/>',
+  compass: '<path d="M12 3 L6 21 M12 3 L18 21" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="4" r="2.2" fill="currentColor"/><path d="M4 17 Q12 23 20 17" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2" fill="none"/>',
+  perpBis: '<line x1="3" y1="16" x2="21" y2="16" stroke="currentColor" stroke-width="2"/><circle cx="3.5" cy="16" r="2" fill="currentColor"/><circle cx="20.5" cy="16" r="2" fill="currentColor"/><line x1="12" y1="2" x2="12" y2="22" stroke="#c46a35" stroke-width="2"/>',
+  midpoint: '<line x1="3" y1="15" x2="21" y2="9" stroke="currentColor" stroke-width="2"/><circle cx="3.5" cy="15" r="2" fill="currentColor"/><circle cx="20.5" cy="9" r="2" fill="currentColor"/><circle cx="12" cy="12" r="3" fill="#c46a35"/>',
+  perp: '<line x1="2" y1="18" x2="22" y2="18" stroke="currentColor" stroke-width="2"/><line x1="12" y1="2" x2="12" y2="18" stroke="#c46a35" stroke-width="2"/><path d="M12 14 H16 V18" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+  parallel: '<line x1="2" y1="16" x2="22" y2="8" stroke="currentColor" stroke-width="2"/><line x1="2" y1="22" x2="22" y2="14" stroke="#c46a35" stroke-width="2"/>',
+  bisector: '<line x1="3" y1="20" x2="22" y2="20" stroke="currentColor" stroke-width="2"/><line x1="3" y1="20" x2="16" y2="3" stroke="currentColor" stroke-width="2"/><line x1="3" y1="20" x2="22" y2="9" stroke="#c46a35" stroke-width="2"/>'
+};
+const icon = k => `<svg viewBox="0 0 24 24">${ICONS[k]}</svg>`;
+const NODEICON = {1:'seg',2:'line',3:'ray',4:'circle',5:'circle',6:'circle',7:'ray',8:'compass',9:'perpBis',10:'midpoint',11:'perp',12:'perp',13:'parallel',14:'perp',15:'perp',16:'parallel',17:'circle',18:'ray',19:'bisector',20:'bisector',21:'bisector',22:'compass',23:'circle',24:'circle',
+  25:'perpBis',26:'perp',27:'circle',28:'seg',29:'circle',30:'circle',31:'circle',32:'perpBis',33:'parallel',34:'line',35:'line',36:'midpoint',37:'midpoint',38:'bisector',
+  39:'bisector',40:'circle',41:'perp',42:'perpBis',43:'seg',44:'ray',45:'line',46:'bisector',47:'perp',48:'compass',49:'parallel',50:'midpoint',51:'compass',52:'perp',53:'perpBis',54:'compass',55:'compass'};
+LEVELS.forEach(l => l.icon = NODEICON[l.id]);
+
+const COIN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e6c37c" stroke="#9c7426" stroke-width="2"/><text x="12" y="16.5" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="13" fill="#9c7426">Δ</text></svg>';
+const FIRE = '<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#c46a35"/><path d="M12 13c1 1.5 3 2.5 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 2-3 0 .8.4 1.3 1 1.3 0-1.5-.5-2.3 0-3.3z" fill="#e6c37c"/></svg>';
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#c99a3e" stroke="#9c7426" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#dce8fb" stroke="#3f6dbd" stroke-width="2"/><path d="M12 7v5l3.5 2" stroke="#3f6dbd" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+const TARGET = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#4f9a62" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+const CROWN = '<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor"/></svg>';
+
+/* ---- portrety Euklidesa (emocje) ---- */
+const EMO = (n, face) => n === 'oryginal' ? (face ? 'img/euklides-twarz.jpg' : 'img/euklides-popiersie.jpg') : `img/emocje/${n}${face ? '-twarz' : ''}.jpg`;
+const EMO_NAME = { analiza: 'analiza', eureka: 'eureka!', sceptycyzm: 'sceptycyzm', spokoj: 'spokój', radosc: 'radość', gratulacje: 'gratulacje', zadowolenie: 'zadowolenie', rozbawienie: 'rozbawienie' };
+const MASC = ['oryginal', 'zadowolenie', 'analiza', 'eureka', 'radosc', 'sceptycyzm', 'gratulacje', 'rozbawienie'];
+['analiza','eureka','sceptycyzm','spokoj','radosc','gratulacje','zadowolenie','rozbawienie'].forEach(n => { const i = new Image(); i.src = EMO(n); });
+let emoNow = '', emoHold = 0;
+function setGuide(n, holdMs) {
+  if (holdMs) emoHold = Date.now() + holdMs; else if (Date.now() < emoHold) return;
+  if (n === emoNow) return;
+  emoNow = n; const im = $('guideImg'); im.src = EMO(n); $('emoTag').textContent = EMO_NAME[n];
+  im.classList.remove('emoAnim'); void im.offsetWidth; im.classList.add('emoAnim');
+}
+function moodGuide() {
+  if (!S) return;
+  if (L === FREE) return setGuide('spokoj');
+  const st = goalStatus(S);
+  if (st && st.done) return setGuide(S.moves <= L.target ? 'radosc' : 'zadowolenie');
+  if (S.moves > L.target) return setGuide('sceptycyzm');
+  if (st && st.n > 0) return setGuide('zadowolenie');
+  setGuide('analiza');
+}
+
+/* ---- zapis postępu ---- */
+const LS = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const SS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+/* każdy uczeń ma własny profil; wybrany profil i tryb nauczyciela pamięta tylko bieżąca karta */
+const TEACHER_ID = 'n', OLD_ID = '0';
+const TAB = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
+const pKey = (k, id) => id === OLD_ID ? k : k + '-' + id;
+const loadProg = id => LS(pKey('elementy-kl4-v1', id), {});
+const loadMeta = id => Object.assign({ xp: 0, days: [], granted: [], help: 0 }, LS(pKey('elementy-meta', id), {}));
+let cur = null, teacher = false, unlockAll = false, prog = {}, meta = loadMeta('');
+let memProfs = [];
+const getProfs = () => LS('elementy-profile', memProfs);
+const setProfs = l => { memProfs = l; SS('elementy-profile', l); };
+/* portrety do wyboru w profilu (img/portrety/<klucz>.jpg) */
+const FACES = {
+  hypatia: ['Hypatia z Aleksandrii', 'ok. 360–415', 'Matematyczka i filozofka. Uczyła w Aleksandrii, w tym samym mieście, w którym Euklides pisał „Elementy”.'],
+  gauss: ['Carl Friedrich Gauss', '1777–1855', 'Niemiecki matematyk. W wieku 18 lat odkrył, że siedemnastokąt foremny da się narysować cyrklem i linijką.'],
+  hilbert: ['David Hilbert', '1862–1943', 'Niemiecki matematyk. Na nowo uporządkował zasady geometrii Euklidesa i ułożył listę 23 słynnych problemów.'],
+  noether: ['Emmy Noether', '1882–1935', 'Niemiecka matematyczka, jedna z twórczyń nowoczesnej algebry. Odkryła, jak symetria łączy się z prawami fizyki.']
+};
+const faceSrc = k => `img/portrety/${k}.jpg`;
+const profOf = id => id === TEACHER_ID ? { id, name: 'Nauczyciel' } : getProfs().find(p => p.id === id);
+const saveAll = () => { if (cur == null) return; SS(pKey('elementy-kl4-v1', cur), prog); SS(pKey('elementy-meta', cur), meta); };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function streak() {
+  const set = new Set(meta.days); let n = 0; const d = new Date();
+  if (!set.has(today())) d.setDate(d.getDate() - 1);
+  for (;;) { const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if (!set.has(k)) break; n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function starsFor(l, pr = prog) { const b = pr[l.id]; if (b == null) return 0; return b <= l.target ? 2 : 1; }
+const starStr = n => '★'.repeat(n) + `<span class="off">${'★'.repeat(2 - n)}</span>`;
+const isOpen = l => (teacher && unlockAll) || l.id <= 1 || meta.granted.includes(l.id) || prog[l.id] != null || prog[l.id - 1] != null;
+const totalStars = () => LEVELS.reduce((s, l) => s + starsFor(l), 0);
+
+/* ---- ekrany ---- */
+function show(id) { const v = $('winVideo'); if (v && id !== 'done') v.pause(); ['home', 'lesson', 'done'].forEach(s => $(s).classList.toggle('hidden', s !== id)); window.scrollTo(0, 0); }
+
+const UCOL = ['var(--navy)', 'var(--sky1)', 'var(--cyp)', 'var(--navy3)', 'var(--terra)', '#7a5a2a', 'var(--gold)', 'var(--sky1d)', 'var(--cypd)', 'var(--terrad)', 'var(--navy2)', 'var(--goldd)'];
+const OFFS = [0, 62, 96, 62, 0, -62, -96, -62];
+const QUOTES = [
+  ['Postulat 1', 'Od dowolnego punktu do dowolnego punktu można poprowadzić odcinek.'],
+  ['Postulat 3', 'Z dowolnego środka dowolnym promieniem można zakreślić okrąg.'],
+  ['Pewien uczeń zapytał mnie, co zyska z geometrii', 'Daj mu monetę, skoro musi mieć zysk z tego, czego się uczy.'],
+  ['Do króla Ptolemeusza', 'Nie ma królewskiej drogi do geometrii.'],
+  ['Księga I, twierdzenie 1', 'Na danym odcinku zbudować trójkąt równoboczny.']
+];
+let popFor = null;
+
+function renderHome() {
+  // żetony
+  $('chips').innerHTML = `<div class="chip fire" title="Seria dni z rzędu">${FIRE}${streak()}</div>
+    <div class="chip coin" title="Drachmy (punkty)">${COIN}${meta.xp}</div>
+    <div class="chip star" title="Gwiazdki">${STAR}${totalStars()}</div>`;
+  const qi = new Date().getDate() % QUOTES.length, q = QUOTES[qi];
+  $('dailyQ').innerHTML = nb(q[1]) + `<div style="font-family:Nunito;font-style:normal;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--goldd);margin-top:6px">— ${q[0]}</div>`;
+  const done = LEVELS.filter(l => prog[l.id] != null).length;
+  $('progBox').innerHTML = `<h3>Twoja droga przez „Elementy”</h3><p>${done} z ${LEVELS.length} konstrukcji · ★ ${totalStars()}/${LEVELS.length * 2}</p><div class="pbar"><i style="width:${100 * done / LEVELS.length}%"></i></div>`;
+  const me = profOf(cur), nm = me ? me.name : '';
+  $('profName').textContent = nm;
+  $('profIc').innerHTML = me && FACES[me.face] ? `<img src="${faceSrc(me.face)}" alt="">` : '👤';
+  document.querySelectorAll('[data-tact="unlock"]').forEach(e => e.classList.toggle('on', unlockAll));
+  // ścieżka
+  const curL = LEVELS.find(l => prog[l.id] == null && isOpen(l));
+  let h = '', k = 0;
+  CHAPTERS.forEach((c, ci) => {
+    const lv = LEVELS.filter(l => l.ch === ci), dn = lv.filter(l => prog[l.id] != null).length;
+    h += `<section class="unit"><div class="ubanner" style="background:${UCOL[ci]}"><div class="gl">${c.g}</div><div><div class="k">Rozdział ${ci + 1}</div><div class="t">${c.t}</div></div><div class="cnt">${dn}/${lv.length}</div></div><div class="path">`;
+    lv.forEach((l, i) => {
+      const off = OFFS[k++ % OFFS.length], st = starsFor(l), open = isOpen(l), isCur = l === curL;
+      const cls = prog[l.id] != null ? 'done' : isCur ? 'cur' : open ? 'open' : '';
+      const ic = prog[l.id] != null ? (st === 2 ? CROWN : STAR.replace(/#c99a3e/, '#fff').replace(/#9c7426/, '#fff')) : open ? `<svg viewBox="0 0 24 24">${ICONS[l.icon || 'point']}</svg>` : LOCK;
+      h += `<div class="nodeW ${popFor === l.id ? 'popped' : ''}" style="transform:translateX(${off}px)">
+        ${isCur ? '<div class="startTip">START</div>' : ''}
+        <div class="ring ${isCur ? 'on' : ''}" style="${isCur ? '' : 'display:none'}"></div>
+        <button class="node ${cls} ${l.extra ? 'extra' : ''}" data-id="${l.id}" title="${l.title}">${ic}</button>
+        ${prog[l.id] != null ? `<div class="nstars">${starStr(st)}</div>` : ''}
+        ${popFor === l.id ? popHTML(l, open, ci) : ''}
+      </div>`;
+    });
+    h += `</div><img class="mascot" src="${EMO(MASC[ci % MASC.length])}" alt="" style="top:${ci % 2 ? 150 : 210}px;${ci % 2 ? 'left:0' : 'right:0'}"></section>`;
+  });
+  h += `<section class="unit"><div class="ubanner" style="background:var(--navy2)"><div class="gl">∞</div><div><div class="k">Bez celu</div><div class="t">Tablica — rysuj swobodnie</div></div></div>
+    <div class="treasure" style="padding-top:24px"><button class="b3 navy" id="freeBtn">✏️ Otwórz tablicę</button></div></section>`;
+  $('pathCol').innerHTML = h;
+  $('pathCol').querySelectorAll('.node').forEach(b => b.onclick = e => { e.stopPropagation(); const id = +b.dataset.id; popFor = popFor === id ? null : id; renderHome(); });
+  $('pathCol').querySelectorAll('[data-start]').forEach(b => b.onclick = e => { e.stopPropagation(); popFor = null; openLevel(+b.dataset.start); });
+  $('freeBtn').onclick = () => openLevel(0);
+}
+function popHTML(l, open, ci) {
+  if (!open) { const p = LEVELS.find(x => x.id === l.id - 1); return `<div class="pop locked"><img class="popFace" src="${EMO('sceptycyzm', 1)}" alt=""><h4>${nb(l.title)}</h4><p>${nb('Najpierw ukończ poziom „' + p.title + '”.')}</p><button class="b3" disabled>${LOCK.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-2px"')} Zablokowane</button></div>`; }
+  const d = prog[l.id] != null;
+  return `<div class="pop" style="background:${d ? 'var(--gold)' : l.extra ? 'var(--terra)' : UCOL[ci]}"><img class="popFace" src="${EMO(d ? 'zadowolenie' : 'eureka', 1)}" alt=""><h4>${l.id}. ${nb(l.title)}${l.extra ? ' <span style="font-size:13px;opacity:.85">(wyzwanie)</span>' : ''}</h4><p>${nb(l.task)}</p>
+    <button class="b3" data-start="${l.id}" style="color:${d ? 'var(--goldd)' : 'var(--navy)'}">${d ? 'Powtórz +5 Δ' : 'Start +' + (10) + ' Δ'}</button></div>`;
+}
+document.addEventListener('click', e => { if (popFor != null && !e.target.closest('.pop') && !e.target.closest('.node')) { popFor = null; renderHome(); } });
+
+/* ---- lekcja ---- */
+let L = LEVELS[0], S = null, tool = 'seg', hist = [], showGoal = true, hover = null, replaying = false, solShown = false, wonShown = false, tStart = 0;
+const DEFV = { x: 0, y: 0, w: 1000, h: 640 };
+let view = { ...DEFV };
+
+function openLevel(id) {
+  if (replaying) return;
+  L = byId(id) || LEVELS[0];
+  S = newState(L); hist = []; wonShown = false; solShown = false; view = { ...DEFV }; tStart = Date.now();
+  tool = L.tools.includes('seg') ? (L.id === 4 ? 'circle' : L.id === 2 ? 'line' : L.id === 3 ? 'ray' : 'seg') : L.tools[0];
+  if (L.newTool) tool = L.newTool;
+  if (hasTut()) tool = 'point';
+  try { history.replaceState(null, '', '#' + (L === FREE ? 'tablica' : 'poziom-' + L.id)); } catch (e) {}
+  $('sheet').classList.remove('show');
+  emoHold = 0; emoNow = '';
+  show('lesson'); renderToolbar(); renderInfo(); setView(); render();
+}
+function goHome() {
+  if (replaying) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  $('sheet').classList.remove('show');
+  show('home'); renderHome();
+  const c = document.querySelector('.node.cur'); if (c) c.scrollIntoView({ block: 'center' });
+}
+
+function renderToolbar() {
+  let h = '';
+  L.tools.forEach(k => {
+    const t = TOOLS[k];
+    if (k === 'compass' || k === 'perpBis') h += '<span class="tsep"></span>';
+    h += `<button class="tool ${t.derived ? 'derived' : ''} ${k === tool ? 'on' : ''}" data-t="${k}" title="${t.name}: ${t.free ? 'za darmo, nie zużywa ruchu' : 'każde użycie to 1 ruch'}">${icon(k)}${t.name}<span class="cost ${t.free ? 'free' : ''}">${t.free ? 'za darmo' : '1 ruch'}</span></button>`;
+  });
+  $('toolbar').innerHTML = h;
+  $('toolbar').querySelectorAll('.tool').forEach(b => b.onclick = () => { tool = b.dataset.t; S.pending = []; renderToolbar(); render(); });
+  $('bGoal').classList.toggle('hidden', !S.goals.length);
+  $('bGoal').style.background = showGoal ? 'var(--cyp3)' : '';
+}
+function renderInfo() {
+  $('lvKick').textContent = L === FREE ? 'Tryb swobodny' : `Rozdział ${CHAPTERS[L.ch].g} · poziom ${L.id}${L.extra ? ' · wyzwanie' : ''}`;
+  $('lvTitle').textContent = L.title;
+  $('lvTask').textContent = nb(L.task);
+  $('euRef').textContent = '— ' + L.eu[0];
+  $('euText').textContent = nb(L.eu[1]);
+  $('euNote').textContent = nb(L.euNote || '');
+  $('euNote').classList.toggle('hidden', !L.euNote);
+  $('lessonText').textContent = nb(L.lesson);
+  hintN = 0; renderHints();
+  $('teachDet').classList.toggle('hidden', L === FREE);
+  $('hintBox').classList.toggle('hidden', L === FREE);
+}
+/* wskazówki odkrywane po kolei: pytanie, pomysł, pierwszy krok */
+let hintN = 0;
+function renderHints() {
+  const h = [].concat(L.hint), n = h.length;
+  $('hintText').innerHTML = h.slice(0, hintN).map(t => `<li>${nb(t)}</li>`).join('');
+  $('hintText').classList.toggle('hidden', !hintN);
+  $('hintBtn').classList.toggle('hidden', hintN >= n);
+  $('hintBtn').textContent = `💡 ${hintN ? 'Kolejna wskazówka' : 'Wskazówka'} (${hintN + 1}/${n})`;
+}
+$('hintBtn').onclick = () => { hintN++; renderHints(); setGuide('eureka', 4000); setTimeout(moodGuide, 4100); };
+$('bUndo').onclick = undo;
+$('bReset').onclick = () => { if (replaying) return; pushHist(); S = newState(L); wonShown = false; solShown = false; tStart = Date.now(); $('sheet').classList.remove('show'); render(); };
+$('bGoal').onclick = () => { showGoal = !showGoal; renderToolbar(); render(); };
+$('btnClose').onclick = goHome;
+$('solBtn').onclick = replay;
+
+/* ---- widok ---- */
+function setView() { svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); }
+function pxScale() { const r = svg.getBoundingClientRect(); return Math.max(view.w / Math.max(1, r.width), view.h / Math.max(1, r.height)); }
+function toWorld(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return V(q.x, q.y); }
+function zoomAt(w, f) { view.x = w.x - (w.x - view.x) * f; view.y = w.y - (w.y - view.y) * f; view.w *= f; view.h *= f; setView(); render(); }
+
+/* ---- przyciąganie ---- */
+function snapPoint(w, R) {
+  let best = null, bd = Infinity;
+  S.points.forEach((p, i) => { const d = dist(p, w) - 0.35 * R; if (dist(p, w) < R && d < bd) { bd = d; best = { idx: i, x: p.x, y: p.y }; } });
+  for (let i = 0; i < S.curves.length; i++) for (let j = i + 1; j < S.curves.length; j++)
+    for (const q of intersect(S.curves[i], S.curves[j])) { const d = dist(q, w); if (d < R && d < bd) { bd = d; best = { x: q.x, y: q.y, kind: 'x' }; } }
+  if (best) return best;
+  let bc = null; bd = R;
+  S.curves.forEach(c => { const q = project(c, w), d = dist(q, w); if (d < bd) { bd = d; bc = q; } });
+  if (bc) return { x: bc.x, y: bc.y, kind: 'on' };
+  return { x: w.x, y: w.y, kind: 'free' };
+}
+function snapCurve(w, R) {
+  let bi = -1, bd = R;
+  S.curves.forEach((c, i) => { if (!isLin(c)) return; const d = dist(project(c, w), w); if (d < bd) { bd = d; bi = i; } });
+  return bi;
+}
+const snapR = pt => (pt === 'touch' ? 24 : 13) * pxScale();
+
+/* ---- historia ---- */
+function pushHist() { hist.push(JSON.stringify({ points: S.points, curves: S.curves, moves: S.moves, pending: S.pending })); if (hist.length > 200) hist.shift(); }
+function undo() { if (replaying || !hist.length) return; Object.assign(S, JSON.parse(hist.pop())); render(); }
+
+/* ---- samouczek w rozdziale I (poziomy 1–4) ---- */
+const TUT = {
+  1: { tool: 'seg', any: true, t: ['Kliknij punkt A', 'Teraz kliknij punkt B'] },
+  2: { tool: 'line', any: true, t: ['Kliknij punkt A', 'Teraz kliknij punkt B'] },
+  3: { tool: 'ray', t: ['Kliknij początek A', 'Teraz kliknij punkt B'] },
+  4: { tool: 'circle', t: ['Kliknij środek O', 'Teraz kliknij punkt A'] }
+};
+const hasTut = () => !!TUT[L.id] && prog[L.id] == null;
+function tutStep() {
+  if (!S || !hasTut() || replaying || solShown || goalStatus(S).done) return null;
+  const T = TUT[L.id];
+  if (tool !== T.tool) return { el: `.tool[data-t="${T.tool}"]`, t: 'Wybierz narzędzie ' + TOOLS[T.tool].name, ok: [] };
+  if (!S.pending.length) return { p: 0, t: T.t[0], ok: T.any ? [0, 1] : [0] };
+  const p = S.pending[0].p === 0 ? 1 : 0;
+  return { p, t: p ? T.t[1] : 'Teraz kliknij punkt A', ok: T.any ? [0, 1] : [p] };
+}
+function placeTut() {
+  const st = $('lesson').classList.contains('hidden') ? null : tutStep(), b = $('tut');
+  b.classList.toggle('hidden', !st);
+  if (!st) return;
+  let x, y;
+  if (st.el) { const r = document.querySelector(st.el).getBoundingClientRect(); x = r.left + r.width / 2; y = r.top - 12; }
+  else { const q = svg.createSVGPoint(), p = S.points[st.p]; q.x = p.x; q.y = p.y; const c = q.matrixTransform(svg.getScreenCTM()); x = c.x; y = c.y - 34; }
+  b.textContent = st.t;
+  const half = b.offsetWidth / 2 + 8;
+  b.style.left = Math.max(half, Math.min(innerWidth - half, x)) + 'px'; b.style.top = y + 'px';
+}
+window.addEventListener('scroll', placeTut, true);
+if (document.fonts) document.fonts.ready.then(placeTut);
+
+/* ---- kliknięcie ---- */
+function handleClick(w, ptype) {
+  if (replaying) return;
+  const T = TOOLS[tool], need = T.in[S.pending.length], R = snapR(ptype);
+  if (need === 'cur') {
+    const ci = snapCurve(w, R);
+    if (ci < 0) { flash('Wskaż prostą, odcinek lub półprostą.'); return; }
+    pushHist(); S.pending.push({ c: ci }); render(); return;
+  }
+  const s = snapPoint(w, R), tut = tutStep();
+  if (tut && !tut.ok.includes(s.idx)) { flash(tut.t + '.'); return; }
+  pushHist();
+  const idx = s.idx != null ? s.idx : addPoint(S, s);
+  if (tool === 'point') { finishAction(); return; }
+  const last = S.pending[S.pending.length - 1];
+  if (last && last.p === idx && !(tool === 'compass' && S.pending.length === 2) && tool !== 'bisector') { flash('Wskaż inny punkt.'); render(); return; }
+  S.pending.push({ p: idx });
+  if (S.pending.length === T.in.length) {
+    const r = applyTool(S, tool, S.pending);
+    S.pending = [];
+    if (r.err) flash(r.err);
+  }
+  finishAction();
+}
+function finishAction() {
+  render();
+  const st = goalStatus(S);
+  if (st && st.done && !wonShown) { wonShown = true; setTimeout(win, 300); }
+}
+
+/* ---- sukces: pasek, potem ekran podsumowania ---- */
+let lastResult = null;
+const PRAISE = ['Doskonale! Tak właśnie rysowaliśmy w Aleksandrii.', 'Pięknie! Ani jednej miary, tylko cyrkiel i linijka.', 'Brawo! Platon byłby z ciebie dumny.', 'Wyśmienicie! To jest geometria godna „Elementów”.', 'Znakomicie! Każdy krok wynika z poprzedniego, jak w mojej księdze.'];
+const ruchy = n => n === 1 ? 'ruchu' : 'ruchach';
+function win() {
+  const secs = Math.round((Date.now() - tStart) / 1000);
+  if (solShown) {
+    $('sheet').className = 'sheet sol show';
+    $('sheetIn').innerHTML = `<div class="ok face"><img src="${EMO('spokoj', 1)}" alt=""><span class="badge">${icon('compass')}</span></div><div><h3>Tak wygląda wzorcowa konstrukcja</h3><p>${nb('Ruchy: ' + S.moves + '. Teraz spróbuj sam!')}</p></div><div class="sp"></div><button class="b3 sky" id="sheetBtn">Spróbuj sam</button>`;
+    $('sheetBtn').onclick = () => $('bReset').click();
+    return;
+  }
+  const prev = prog[L.id], prevStars = starsFor(L);
+  if (prev == null || S.moves < prev) prog[L.id] = S.moves;
+  const stars = S.moves <= L.target ? 2 : 1, nowStars = starsFor(L);
+  let xp = prev == null ? 10 + (stars === 2 ? 5 : 0) : 5 + (nowStars > prevStars ? 5 : 0);
+  meta.xp += xp;
+  if (!meta.days.includes(today())) meta.days.push(today());
+  saveAll();
+  lastResult = { stars, xp, secs, moves: S.moves, first: prev == null };
+  const say = stars < 2 ? nb(`Dobrze! A czy potrafisz w ${L.target} ${ruchy(L.target)}? Ja potrafię.`)
+    : S.moves < L.target ? 'Niesłychane! Krócej niż ja!' : nb(PRAISE[(L.id * 7 + S.moves) % PRAISE.length]);
+  lastResult.say = say;
+  $('sheet').className = 'sheet show';
+  $('sheetIn').innerHTML = `<div class="ok face"><img src="${EMO(S.moves < L.target ? 'rozbawienie' : stars === 2 ? 'radosc' : 'zadowolenie', 1)}" alt=""><span class="badge">${CHECK}</span></div><div><h3>Świetnie! <span class="stars">${starStr(stars)}</span></h3><p>${say}</p></div><div class="sp"></div><button class="b3 cyp" id="sheetBtn">Dalej</button>`;
+  $('sheetBtn').onclick = showDone;
+}
+function fmtTime(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function showDone() {
+  $('sheet').classList.remove('show');
+  const r = lastResult, nxt = LEVELS.find(l => l.id === L.id + 1);
+  const anim = pickCelebration();
+  let unl = '';
+  if (L.unlock) unl = `<div class="unlock"><img class="face" src="${EMO('eureka', 1)}" alt=""><div class="ic">${icon(L.unlock)}</div><div><b>Nowe narzędzie: ${TOOLS[L.unlock].name}</b><br><span style="font-size:14.5px;font-weight:700">${nb('Udowodnione twierdzenie staje się narzędziem, tak jak u Euklidesa. Jedno użycie to 1 ruch.')}</span></div></div>`;
+  $('doneCol').innerHTML = `${anim.html()}
+    <h1>${r.first ? 'Konstrukcja ukończona!' : 'Powtórka zaliczona!'}</h1>
+    <p class="say">${r.say}</p>
+    <div class="bigStars">${starStr(r.stars)}</div>
+    <div class="tiles">
+      <div class="tile g"><div class="h">Drachmy</div><div class="v">${COIN}+${r.xp}</div></div>
+      <div class="tile n"><div class="h">Ruchy</div><div class="v"><span style="color:var(--navy)">${TARGET}</span>${r.moves}/${L.target}</div></div>
+      <div class="tile s"><div class="h">Czas</div><div class="v">${CLOCK}${fmtTime(r.secs)}</div></div>
+    </div>
+    ${unl}
+    <div class="box"><h3>Dlaczego to działa?</h3><p style="color:var(--ink)">${nb(L.why)}</p></div>
+    <div class="btnRow"><button class="b3" id="dRetry">Powtórz</button><button class="b3 navy" id="dNext">${nxt ? 'Kontynuuj' : 'Na ścieżkę'}</button></div>`;
+  show('done');
+  if (anim.after) anim.after();
+  $('dRetry').onclick = () => openLevel(L.id);
+  $('dNext').onclick = () => nxt ? openLevel(nxt.id) : goHome();
+}
+/* animacje po dobrze wykonanym zadaniu: losowo jedna z listy */
+const CELEBRATIONS = [
+  { id: 'portret', weight: 1, html: () => `<div class="media"><img src="img/euklides-szeroki.jpg" alt="Euklides gratuluje"></div>` },
+  { id: 'gratulacje', weight: 1, html: () => `<div class="media"><img class="sq" src="${EMO('gratulacje')}" alt="Euklides bije brawo"></div>` },
+  { id: 'radosc', weight: 1, html: () => `<div class="media"><img class="sq" src="${EMO(lastResult && lastResult.stars < 2 ? 'zadowolenie' : 'radosc')}" alt="Euklides się cieszy"></div>` },
+  { id: 'film-brawo', weight: 2,
+    html: () => `<div class="media"><video id="winVideo" src="vid/euklides-brawo.mp4" poster="vid/euklides-brawo.jpg" playsinline preload="auto"></video><button class="snd hidden" id="sndBtn">🔊 Włącz dźwięk</button></div>`,
+    after() {
+      const v = $('winVideo'), b = $('sndBtn'); if (!v) return;
+      v.muted = false;
+      v.play().catch(() => { v.muted = true; v.play().catch(() => {}); b.classList.remove('hidden'); });
+      b.onclick = () => { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); b.classList.add('hidden'); };
+      v.onclick = () => { v.currentTime = 0; v.play().catch(() => {}); };
+    } }
+];
+let lastCeleb = null;
+function pickCelebration() {
+  if (lastCeleb === null) { const f = CELEBRATIONS.find(c => c.id === 'film-brawo'); lastCeleb = f.id; return f; }
+  const pool = lastCeleb !== 'portret' ? CELEBRATIONS.filter(c => c.id !== lastCeleb) : CELEBRATIONS;
+  let r = Math.random() * pool.reduce((a, c) => a + c.weight, 0);
+  for (const c of pool) { r -= c.weight; if (r <= 0) { lastCeleb = c.id; return c; } }
+  lastCeleb = pool[0].id; return pool[0];
+}
+
+/* ---- rozwiązanie wzorcowe ---- */
+function replay() {
+  if (replaying || !L.sol) return;
+  S = newState(L); hist = []; wonShown = false; solShown = true; replaying = true; $('sheet').classList.remove('show'); render();
+  let i = 0;
+  const step = () => {
+    if (i >= L.sol.length) { replaying = false; finishAction(); return; }
+    const st = L.sol[i++];
+    runStep(S, st);
+    render(true);
+    $('msg').innerHTML = `Rozwiązanie: krok ${i} z ${L.sol.length} · <b>${TOOLS[st[0]].name}</b>`;
+    setTimeout(step, st[0] === 'point' ? 450 : 900);
+  };
+  setTimeout(step, 400);
+}
+
+/* ---- rysowanie ---- */
+function shapeSVG(c, cls) {
+  const big = 6000;
+  if (c.t === 'pt') return '';
+  if (c.t === 'circ') return `<circle class="c ${cls}" cx="${c.c.x}" cy="${c.c.y}" r="${c.r}"/>`;
+  const d = unit(dirOf(c));
+  let a = c.p, b = c.q;
+  if (c.t === 'line') { a = sub(c.p, mul(d, big)); b = add(c.p, mul(d, big)); }
+  if (c.t === 'ray') b = add(c.p, mul(d, big));
+  return `<line class="c ${cls}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
+}
+function render(noStatus) {
+  if (!S) return;
+  const s = pxScale();
+  let h = '';
+  const st = goalStatus(S);
+  if (st) S.goals[st.best].forEach((g, i) => {
+    const done = st.sats[i];
+    if (!done && !showGoal) return;
+    if (g.t === 'pt') h += `<circle class="pt ${done ? 'goaldone' : 'goal'}" cx="${g.p.x}" cy="${g.p.y}" r="${(done ? 7 : 9) * s}"/>`;
+    else h += shapeSVG(g, done ? 'goaldone' : 'goal');
+  });
+  const pendC = new Set(S.pending.filter(p => p.c != null).map(p => p.c));
+  S.curves.forEach((c, i) => {
+    h += shapeSVG(c, pendC.has(i) ? 'sel' : c.given ? 'given' : 'user');
+    if (c.lab) h += `<text class="clbl" x="${c.lab.x}" y="${c.lab.y}" font-size="${22 * s}">${c.lab.text}</text>`;
+  });
+  if (hover && !replaying) {
+    const T = TOOLS[tool], need = T.in[S.pending.length];
+    if (need === 'cur') { if (hover.ci >= 0) h += shapeSVG(S.curves[hover.ci], 'hov'); }
+    else if (hover.pt) {
+      const ins = S.pending.map(a => a.p != null ? S.points[a.p] : S.curves[a.c]).concat([hover.pt]);
+      if (ins.length === T.in.length && tool !== 'point') {
+        const r = makeFigure(tool, ins);
+        if (r.curve) h += shapeSVG(r.curve, 'prev');
+        if (r.point) h += `<circle class="snap" cx="${r.point.x}" cy="${r.point.y}" r="${6 * s}"/>`;
+      } else if (tool === 'compass' && ins.length === 2) h += `<line class="c prev" x1="${ins[0].x}" y1="${ins[0].y}" x2="${ins[1].x}" y2="${ins[1].y}"/>`;
+      h += `<circle class="snap" cx="${hover.pt.x}" cy="${hover.pt.y}" r="${(hover.pt.kind === 'free' ? 5 : 10) * s}"/>`;
+    }
+  }
+  const pendP = new Set(S.pending.filter(p => p.p != null).map(p => p.p));
+  S.points.forEach((p, i) => {
+    const cls = pendP.has(i) ? 'pend' : p.given ? 'given' : 'user';
+    h += `<circle class="pt ${cls}" cx="${p.x}" cy="${p.y}" r="${(pendP.has(i) ? 6.5 : p.given ? 5.4 : 4.3) * s}"/>`;
+    if (p.label) h += `<text class="lbl ${p.given ? 'given' : ''}" x="${p.x + 9 * s}" y="${p.y - 9 * s}" font-size="${(p.given ? 23 : 20) * s}">${p.label}</text>`;
+  });
+  layer.innerHTML = h;
+  if (!noStatus && !replaying) $('msg').innerHTML = `<b>${TOOLS[tool].name}:</b> ${nb(TOOLS[tool].steps[Math.min(S.pending.length, TOOLS[tool].steps.length - 1)])}`;
+  const over = L !== FREE && S.moves > L.target;
+  $('mvPill').className = 'mvPill' + (over ? ' over' : '');
+  $('mvPill').innerHTML = L === FREE ? `${TARGET} ${S.moves}` : `${TARGET} ${S.moves}/${L.target}`;
+  $('mvPill').title = 'Ruchy / wzorzec';
+  moodGuide();
+  placeTut();
+  $('lpBar').style.width = st ? (100 * st.n / st.total) + '%' : (L === FREE ? '0%' : '0%');
+}
+
+let flashT = null;
+function flash(t) { setGuide('sceptycyzm', 2200); setTimeout(moodGuide, 2300); const f = $('flash'); f.textContent = t; f.classList.add('show'); clearTimeout(flashT); flashT = setTimeout(() => f.classList.remove('show'), 1800); }
+
+function modal(html, cb) {
+  const root = $('modalRoot');
+  root.innerHTML = `<div class="modalBg"><div class="modal">${html}</div></div>`;
+  const close = a => { root.innerHTML = ''; cb && cb(a); };
+  root.querySelector('.modalBg').onclick = e => { if (e.target.classList.contains('modalBg')) close('stay'); };
+  root.querySelectorAll('[data-a]').forEach(b => b.onclick = () => close(b.dataset.a));
+}
+/* filmowe wprowadzenie: 9 krótkich filmów po kolei, z napisami */
+const INTRO = [
+  ['Poznaj Euklidesa', 'Jestem Euklides. Około 300 lat przed naszą erą napisałem „Elementy”, trzynaście ksiąg geometrii.'],
+  ['Cyrkiel i linijka', 'Wszystko w nich zbudowałem z kilku prostych zasad i dwóch przyrządów: linijki bez podziałki i cyrkla. Pokażę ci, jak to działa.'],
+  ['Ścieżka', 'Idź ścieżką: każdy ukończony poziom otwiera następny.'],
+  ['Narzędzia i punkty', 'Wybierz narzędzie i klikaj punkty. Punkty przecięcia linii powstają same, gdy w nie klikniesz.'],
+  ['Co to jest ruch', 'Ruch to narysowanie odcinka, prostej, półprostej lub okręgu albo jedno użycie narzędzia złożonego. Stawianie punktów jest za darmo.'],
+  ['Gwiazdki i drachmy', 'Gwiazdka za wykonanie konstrukcji, druga za zmieszczenie się w liczbie ruchów wzorca. Za każdy poziom zdobywasz drachmy Δ.'],
+  ['Nowe narzędzia', 'Po niektórych konstrukcjach dostajesz nowe narzędzie. Ja też korzystałem z twierdzeń, które wcześniej udowodniłem.'],
+  ['Przesuwanie i powiększanie', 'Przeciągnij, aby przesunąć rysunek. Powiększenie zmieniasz kółkiem myszy, dwoma palcami albo przyciskami +/−. Ctrl+Z cofa ruch.'],
+  ['Do dzieła!', 'To już wszystko na dzisiaj. Znasz już zasady gry. Teraz pora na ciebie. Baw się dobrze i powodzenia!']
+];
+const introSrc = n => `vid/wstep/wstep-${n + 1}.mp4`;
+function introModal(then) {
+  modal(`<div class="scr"><video id="inVid" poster="vid/wstep/wstep.jpg" playsinline preload="auto"></video><button class="play hidden" id="inPlay" aria-label="Odtwórz">▶</button><button class="snd hidden" id="inSnd">🔊 Włącz dźwięk</button></div>
+    <div class="segs">${INTRO.map((c, i) => `<button class="seg" data-i="${i}" title="${i + 1}. ${c[0]}" aria-label="Film ${i + 1}: ${c[0]}"><span><i></i></span></button>`).join('')}</div>
+    <div class="mc"><div class="kick" id="inKick"></div><div class="ltitle" id="inTitle"></div><p class="cap" id="inCap"></p>
+    <div class="btnRow"><button class="b3 ghost" id="inText">📜 Przeczytaj</button><span class="sp"></span><button class="b3" id="inPrev" aria-label="Poprzedni film">←</button><button class="b3" data-a="skip" id="inSkip">Pomiń</button><button class="b3 navy" id="inNext"></button></div></div>`,
+    () => { v.pause(); meta.help = 1; saveAll(); if (then) then(); });
+  const root = $('modalRoot'), v = $('inVid'), segs = [...root.querySelectorAll('.seg')], bars = segs.map(b => b.querySelector('i')), next = document.createElement('video');
+  const playB = $('inPlay'), last = INTRO.length - 1;
+  let n = 0;
+  root.querySelector('.modal').classList.add('film');
+  root.querySelector('.modalBg').onclick = null;   // przypadkowe kliknięcie obok nie przerywa filmu
+  const play = () => v.play().catch(e => {
+    if (e.name !== 'NotAllowedError' || v.muted) return;
+    v.muted = true; $('inSnd').classList.remove('hidden'); v.play().catch(() => {});   // przeglądarka blokuje dźwięk
+  });
+  const go = i => {
+    n = i; v.src = introSrc(n); play();
+    if (n < last) { next.preload = 'auto'; next.src = introSrc(n + 1); }
+    segs.forEach((b, k) => { b.classList.toggle('on', k === n); bars[k].style.width = k < n ? '100%' : '0'; });
+    $('inKick').textContent = `Jak grać · ${n + 1} z ${INTRO.length}`; $('inTitle').textContent = INTRO[n][0]; $('inCap').textContent = nb(INTRO[n][1]);
+    $('inPrev').disabled = !n; $('inSkip').classList.toggle('hidden', n === last); $('inNext').textContent = n === last ? 'Zaczynamy!' : 'Dalej';
+  };
+  v.ontimeupdate = () => { if (!v.isConnected) return v.pause(); if (v.duration) bars[n].style.width = 100 * v.currentTime / v.duration + '%'; };
+  v.onended = () => { if (n < last) go(n + 1); };
+  v.onplay = () => playB.classList.add('hidden');
+  v.onpause = () => playB.classList.toggle('hidden', v.ended);
+  v.onclick = playB.onclick = () => { if (v.paused) play(); else v.pause(); };
+  $('inSnd').onclick = () => { v.muted = false; v.currentTime = 0; $('inSnd').classList.add('hidden'); play(); };
+  segs.forEach((b, k) => b.onclick = () => go(k));
+  $('inPrev').onclick = () => go(n - 1);
+  $('inNext').onclick = () => n < last ? go(n + 1) : $('inSkip').click();
+  $('inText').onclick = () => { v.pause(); helpModal(then); };
+  go(0);
+}
+function helpModal(then) {
+  modal(`<div class="hero"><h2>Witaj w Aleksandrii!</h2></div><div class="mc">
+  <div class="bubble up" style="background:var(--gold3);border-color:var(--gold2)"><span class="q">${nb('Jestem Euklides. Około 300 lat przed naszą erą napisałem „Elementy”, trzynaście ksiąg geometrii. Wszystko w nich zbudowałem z kilku prostych zasad i dwóch przyrządów: linijki bez podziałki i cyrkla. Pokażę ci, jak to działa.')}</span></div>
+  <ul>
+    <li>${nb('Idź ścieżką: każdy ukończony poziom otwiera następny.')}</li>
+    <li>${nb('Wybierz narzędzie i klikaj punkty. Punkty przecięcia linii powstają same, gdy w nie klikniesz.')}</li>
+    <li>${nb('Ruch to narysowanie odcinka, prostej, półprostej lub okręgu albo jedno użycie narzędzia złożonego. Stawianie punktów jest za darmo. Pod każdym narzędziem widać, czy zużywa ruch.')}</li>
+    <li>${nb('★ za wykonanie konstrukcji, ★ za zmieszczenie się w liczbie ruchów wzorca. Za każdy poziom zdobywasz drachmy Δ.')}</li>
+    <li>${nb('Po niektórych konstrukcjach dostajesz nowe narzędzie. Ja też korzystałem z twierdzeń, które wcześniej udowodniłem.')}</li>
+    <li>${nb('Przeciągnij, aby przesunąć rysunek. Powiększenie zmieniasz kółkiem myszy, dwoma palcami albo przyciskami +/−. Ctrl+Z cofa ruch.')}</li>
+  </ul>
+  <button class="b3 navy wide" data-a="ok">Zaczynamy!</button></div>`, () => { meta.help = 1; saveAll(); if (then) then(); });
+}
+
+/* ---- nawigacja ---- */
+$('nPath').onclick = goHome;
+$('nFree').onclick = () => openLevel(0);
+$('nHelp').onclick = () => introModal();
+const closeModal = () => { $('modalRoot').innerHTML = ''; };
+const H3 = t => `<h3 style="font-size:24px;color:var(--navy2);margin:6px 0">${t}</h3>`;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* tryb nauczyciela włącza się kodem i trwa do wyjścia albo zamknięcia karty */
+const TEACHER_CODE = 'edugeo';
+function setUnlock(on) { unlockAll = on; TAB.set('elementy-odblokuj', on ? '1' : null); }
+function setTeacher(on) { if (!on) setUnlock(false); teacher = on; TAB.set('elementy-nauczyciel', on ? '1' : null); document.body.classList.toggle('teacher', on); }
+function codeModal(text, ok, cancel) {
+  modal(`<form class="mc" id="codeForm">${H3('Kod nauczyciela')}<p>${nb(text)}</p>
+    <input class="codeInp" id="codeInp" type="password" autocomplete="off" autocapitalize="none" aria-label="Kod nauczyciela">
+    <p class="codeErr" id="codeErr" role="alert"></p>
+    <div class="btnRow"><button class="b3" type="button" data-a="no">Anuluj</button><button class="b3 gold" type="submit">Zatwierdź</button></div></form>`, () => cancel && cancel());
+  const inp = $('codeInp'); inp.focus();
+  inp.oninput = () => { $('codeErr').textContent = ''; };
+  $('codeForm').onsubmit = e => {
+    e.preventDefault();
+    if (inp.value.trim().toLowerCase() === TEACHER_CODE) { closeModal(); ok(); }
+    else { $('codeErr').textContent = 'Nieprawidłowy kod. Spróbuj jeszcze raz.'; inp.select(); }
+  };
+}
+$('nTeach').onclick = () => {
+  const t = $('teachBox');
+  if (getComputedStyle(t).display !== 'none') return t.scrollIntoView({ behavior: 'smooth' });
+  modal(`<div class="mc">${t.innerHTML}<p><button class="b3 navy wide" data-a="ok">Zamknij</button></p></div>`);
+};
+const TACT = {
+  unlock() { setUnlock(!unlockAll); renderHome(); },
+  profiles() { profileModal(); },
+  exit() { setTeacher(false); closeModal(); const back = TAB.get('elementy-powrot'); if (cur !== TEACHER_ID) renderHome(); else if (back != null && profOf(back)) enterProfile(back); else leaveProfile(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-tact]'); if (b) TACT[b.dataset.tact](); });
+
+/* profile uczniów */
+function enterProfile(id) {
+  cur = id; TAB.set('elementy-profil', id); prog = loadProg(id); meta = loadMeta(id); popFor = null; closeModal();
+  if (meta.help || id === TEACHER_ID) return fromHash();
+  show('home'); renderHome(); introModal(fromHash);
+}
+function leaveProfile() { cur = null; TAB.set('elementy-profil', null); prog = {}; meta = loadMeta(''); popFor = null; show('home'); renderHome(); profileModal(); }
+function profileModal() {
+  const list = [...(teacher ? [profOf(TEACHER_ID)] : []), ...getProfs()];
+  modal(`<div class="mc">${H3('Kto dziś gra?')}
+    ${list.length ? `<div class="profs">${list.map((p, i) => { const pr = loadProg(p.id); return `<div class="prof"><button class="b3 ${p.id === cur ? 'on' : ''}" data-p="${p.id}"><img src="${FACES[p.face] ? faceSrc(p.face) : EMO(MASC[i % MASC.length], 1)}" alt=""><span class="nm">${esc(p.name)}</span><span class="st">★ ${LEVELS.reduce((n, l) => n + starsFor(l, pr), 0)}</span></button>${teacher && p.id !== TEACHER_ID ? `<button class="xbtn" data-del="${p.id}" title="Usuń profil" aria-label="Usuń profil ${esc(p.name)}">✕</button>` : ''}</div>`; }).join('')}</div>` : `<p>${nb('Każdy uczeń ma swój profil, a w nim własne gwiazdki i drachmy.')}</p>`}
+    <form class="addProf" id="addProf"><input class="codeInp" id="newName" maxlength="20" autocomplete="off" placeholder="Imię lub pseudonim" aria-label="Imię lub pseudonim nowego ucznia"><button class="b3 gold" type="submit">Dodaj</button></form>
+    <p class="codeErr" id="nameErr" role="alert"></p>
+    <div class="row">${cur != null && cur !== TEACHER_ID ? '<button class="b3" id="faceCh">Zmień portret</button>' : ''}${teacher ? '' : '<button class="b3 ghost" id="teachIn">🎓 Tryb nauczyciela</button>'}${cur != null ? '<button class="b3" data-a="ok">Zamknij</button>' : ''}</div></div>`);
+  const root = $('modalRoot');
+  if (cur == null) root.querySelector('.modalBg').onclick = null;   // bez wybranego profilu nie ma gdzie zapisywać
+  if (!list.length) $('newName').focus();
+  root.querySelectorAll('[data-p]').forEach(b => b.onclick = () => enterProfile(b.dataset.p));
+  root.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteProfile(b.dataset.del));
+  if ($('teachIn')) $('teachIn').onclick = () => codeModal('Wpisz kod, aby włączyć tryb nauczyciela.', () => { TAB.set('elementy-powrot', cur); setTeacher(true); enterProfile(TEACHER_ID); }, () => profileModal());
+  if ($('faceCh')) $('faceCh').onclick = () => faceModal('Zmień portret', (profOf(cur) || {}).face, k => {
+    setProfs(getProfs().map(p => p.id === cur ? { ...p, face: k } : p)); renderHome(); profileModal();
+  }, profileModal);
+  $('newName').oninput = () => { $('nameErr').textContent = ''; };
+  $('addProf').onsubmit = e => {
+    e.preventDefault();
+    const name = $('newName').value.trim(), all = getProfs();
+    if (!name) { $('nameErr').textContent = 'Wpisz imię lub pseudonim.'; return; }
+    if (all.some(p => p.name.toLowerCase() === name.toLowerCase())) { $('nameErr').textContent = 'Taki profil już jest. Wybierz go z listy albo wpisz inną nazwę.'; return; }
+    faceModal(`${esc(name)}, wybierz swój portret`, null, face => {
+      const id = 'u' + Date.now().toString(36);
+      setProfs([...getProfs(), { id, name, face }]); enterProfile(id);
+    }, () => { profileModal(); $('newName').value = name; });
+  };
+}
+/* wybór portretu: nowy profil albo zmiana w istniejącym */
+function faceModal(title, sel, ok, cancel) {
+  modal(`<div class="mc">${H3(title)}<div class="faces">${Object.entries(FACES).map(([k, f]) => `<button class="b3 ${k === sel ? 'on' : ''}" data-face="${k}" aria-pressed="${k === sel}"><img src="${faceSrc(k)}" alt=""><span><b>${f[0]}</b><i>${f[1]}</i><span>${nb(f[2])}</span></span></button>`).join('')}</div>
+    <button class="b3" data-a="no">Wróć</button></div>`, cancel);
+  const root = $('modalRoot');
+  root.querySelector('.modal').classList.add('wide');
+  root.querySelectorAll('[data-face]').forEach(b => b.onclick = () => { closeModal(); ok(b.dataset.face); });
+}
+function deleteProfile(id) {
+  const p = profOf(id); if (!p) return profileModal();
+  modal(`<div class="mc">${H3('Usunąć profil „' + esc(p.name) + '”?')}<p>${nb('Znikną jego gwiazdki, drachmy i seria. Tego nie da się cofnąć.')}</p><div class="btnRow"><button class="b3" data-a="no">Anuluj</button><button class="b3 gold" data-a="yes">Usuń</button></div></div>`, a => {
+    if (a === 'yes') {
+      setProfs(getProfs().filter(x => x.id !== id));
+      ['elementy-kl4-v1', 'elementy-meta'].forEach(k => { try { localStorage.removeItem(pKey(k, id)); } catch (e) {} });
+      if (cur === id) return leaveProfile();
+    }
+    profileModal();
+  });
+}
+$('nProf').onclick = () => profileModal();
+
+/* ---- zdarzenia wskaźnika ---- */
+let down = null, pinch = null;
+const fingers = new Map();
+function startPinch() {
+  const [a, b] = [...fingers.values()], m = mid(a, b), r = svg.getBoundingClientRect();
+  down = null; hover = null; svg.classList.remove('panning');
+  pinch = { d: Math.max(1, dist(a, b)), w: toWorld({ clientX: m.x, clientY: m.y }), s: pxScale(), v: { ...view }, c: V(r.left + r.width / 2, r.top + r.height / 2) };
+}
+function movePinch() {
+  if (fingers.size < 2) return;
+  const [a, b] = [...fingers.values()], m = mid(a, b), P0 = pinch;
+  const f = Math.max(80 / P0.v.w, Math.min(8000 / P0.v.w, P0.d / Math.max(1, dist(a, b))));
+  const c = sub(P0.w, mul(sub(m, P0.c), P0.s * f));   // punkt między palcami zostaje między palcami
+  view = { x: c.x - P0.v.w * f / 2, y: c.y - P0.v.h * f / 2, w: P0.v.w * f, h: P0.v.h * f };
+  setView(); render();
+}
+/* po geście dwoma palcami ostatni podniesiony palec nie liczy się jako kliknięcie */
+function liftFinger(e) { fingers.delete(e.pointerId); const was = !!pinch; if (!fingers.size) pinch = null; return was; }
+svg.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch') { fingers.set(e.pointerId, V(e.clientX, e.clientY)); try { svg.setPointerCapture(e.pointerId); } catch (x) {} if (fingers.size === 2) startPinch(); if (pinch) return; }
+  down = { cx: e.clientX, cy: e.clientY, v: { ...view }, pan: false, s: pxScale() }; try { svg.setPointerCapture(e.pointerId); } catch (x) {} });
+svg.addEventListener('pointermove', e => {
+  if (fingers.has(e.pointerId)) fingers.set(e.pointerId, V(e.clientX, e.clientY));
+  if (pinch) { movePinch(); return; }
+  if (down) {
+    const dx = e.clientX - down.cx, dy = e.clientY - down.cy;
+    if (!down.pan && Math.hypot(dx, dy) > 8) { down.pan = true; svg.classList.add('panning'); hover = null; }
+    if (down.pan) { view.x = down.v.x - dx * down.s; view.y = down.v.y - dy * down.s; setView(); render(); return; }
+  }
+  if (e.pointerType === 'touch') return;
+  const w = toWorld(e), R = snapR(e.pointerType), need = TOOLS[tool].in[S.pending.length];
+  hover = need === 'cur' ? { ci: snapCurve(w, R) } : { pt: snapPoint(w, R) };
+  render();
+});
+svg.addEventListener('pointercancel', e => { liftFinger(e); down = null; svg.classList.remove('panning'); });
+svg.addEventListener('pointerup', e => { if (liftFinger(e) || !down) return; const wasPan = down.pan; down = null; svg.classList.remove('panning'); if (!wasPan) handleClick(toWorld(e), e.pointerType); });
+svg.addEventListener('pointerleave', () => { if (!down) { hover = null; render(); } });
+svg.addEventListener('wheel', e => { e.preventDefault(); zoomAt(toWorld(e), e.deltaY > 0 ? 1.12 : 1 / 1.12); }, { passive: false });
+$('zIn').onclick = () => zoomAt(V(view.x + view.w / 2, view.y + view.h / 2), 1 / 1.25);
+$('zOut').onclick = () => zoomAt(V(view.x + view.w / 2, view.y + view.h / 2), 1.25);
+$('zFit').onclick = () => { view = { ...DEFV }; setView(); render(); };
+document.addEventListener('keydown', e => {
+  if ($('lesson').classList.contains('hidden')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+  if (e.key === 'Escape') { S.pending = []; render(); }
+});
+window.addEventListener('resize', () => render());
+window.addEventListener('hashchange', fromHash);
+function fromHash() {
+  if (cur == null || replaying) return;
+  const h = location.hash.slice(1);
+  if (h === 'tablica') return openLevel(0);
+  const m = h.match(/^poziom-(\d+)$/), l = m && byId(+m[1]);
+  if (l && (teacher || isOpen(l))) return openLevel(l.id);
+  if (!l) { show('home'); renderHome(); }
+  else {
+    goHome();
+    codeModal(`Poziom ${l.id} „${l.title}” jest jeszcze zablokowany. Aby go otworzyć, potrzebny jest kod nauczyciela.`, () => { meta.granted.push(l.id); saveAll(); openLevel(l.id); });
+  }
+}
+/* postęp sprzed wprowadzenia profili trafia do profilu „Uczeń 1” */
+if (!LS('elementy-profile', null) && (Object.keys(loadProg(OLD_ID)).length || loadMeta(OLD_ID).xp)) setProfs([{ id: OLD_ID, name: 'Uczeń 1' }]);
+unlockAll = TAB.get('elementy-odblokuj') === '1';
+setTeacher(TAB.get('elementy-nauczyciel') === '1');
+const lastProf = TAB.get('elementy-profil');
+if (lastProf != null && profOf(lastProf) && (lastProf !== TEACHER_ID || teacher)) enterProfile(lastProf);
+else { show('home'); renderHome(); profileModal(); }
+</script>
+</body>
+</html>

@@ -638,6 +638,34 @@ a { color: inherit; }
 }
 .grades--cats { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
 .grades--cats .grade li + li { margin-top: 14px; }
+.grades--cats .grade--game {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 22px;
+  align-items: center;
+  transform: rotate(-0.8deg);
+}
+.grades--cats .grade--game:hover,
+.grades--cats .grade--game:focus-within { transform: rotate(0) translateY(-4px); }
+.grades--cats .grade--game .grade__icon { grid-row: 1 / span 2; margin: 0; }
+.grades--cats .grade--game h2 { min-height: 0; }
+.grades--cats .grade--game ul { margin-top: 8px; }
+@media (max-width: 640px) {
+  .grades--cats .grade--game { column-gap: 14px; }
+  .grades--cats .grade--game .grade__icon { width: 72px; height: 72px; }
+}
+.grade__icon {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 0 14px;
+  object-fit: cover;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--paper);
+}
 .news {
   margin-top: clamp(32px, 4vw, 48px);
   padding: 20px 24px 22px;
